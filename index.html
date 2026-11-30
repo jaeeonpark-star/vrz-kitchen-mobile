@@ -3355,7 +3355,7 @@ function parseShape(data) {
       }
       doorBounds.set(doorIndex,bounds);
     }
-    return {points, triangles, doorIndex, edges:[...boundaries.values()].flat(), color:/도어|문짝|목찬넬/.test(name) ? '#c6a581' : '#b5c3c2'};
+    return {points, triangles, doorIndex, edges:[...boundaries.values()].flat(), color:/도어|문짝|목찬넬/.test(name) ? '#e8e1d5' : '#c5c5c4'};
   });
   return {inputs: options, meshes, bounds, doorBounds};
 }
