@@ -966,11 +966,12 @@ select[data-inline-picker][hidden]{display:none!important}
   color:#174b9e;
 }
 #cabinet-toolbar #move-cabinet[aria-pressed=true]:not([hidden]){background:#edf5ff;border-color:#82aef2;color:#174b9e}
+#plan-view #plan > :is(#room,#empty-plan-width,#empty-plan-depth){display:none}
 </style>
 <main>
 
 <div class="plan" id="plan-view">
-<svg id="plan" viewBox="-780 -440 5160 3680" aria-label="가로 3600mm 세로 2800mm 주방 평면">
+<svg id="plan" viewBox="-780 -440 5160 3680" aria-label="빈 주방 평면">
 <defs><pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#dbe5e5" stroke-width="8"/></pattern></defs>
 <rect id="room" width="3600" height="2800" fill="url(#grid)" stroke="#59616a" stroke-width=".85" vector-effect="non-scaling-stroke"/>
 <text id="empty-plan-width" x="1800" y="-255" text-anchor="middle" dominant-baseline="central" font-size="265" font-weight="700" fill="#243444">3600</text>
