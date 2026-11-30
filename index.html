@@ -2832,12 +2832,31 @@ function requestPreviewRender(rotating=false){
     : pinch || flatGesture || panDragging ? renderGestureFrame : render3d;
   pendingPreviewFrame=requestAnimationFrame(frame);
 }
+const cabinetGeometryCache=new WeakMap();
 function buildPreviewMeshes(items){
   return items.flatMap(item => {
+    const height=bodyHeight(item);
+    const key=JSON.stringify([item.width,item.depth,height,common.kick_height,
+      item.quarterTurn,item.mirrored,doorsOpen,item.options.door_options?.map(door=>[door?.hinge,door?.open])]);
+    let cached=cabinetGeometryCache.get(item);
+    if(cached?.key!==key || cached?.shape!==item.shape){
+      cached={key,shape:item.shape,meshes:buildCabinetGeometry(item,height)};
+      cabinetGeometryCache.set(item,cached);
+    }
+    const outline=(accessoryMode ? accessoryTargets.has(item.id) : item===selected) ? '#4f79a8' : '#62686d';
+    const x=item.x,y=walls ? 0 : item.freeY??0;
+    if(cached.x!==x || cached.y!==y){
+      cached.x=x;cached.y=y;
+      cached.placed=cached.meshes.map(mesh=>({...mesh,vertices:mesh.vertices.map(([vx,vy,z])=>[vx+x,vy+y,z])}));
+    }
+    return cached.placed.map(mesh=>({...mesh,item,outline}));
+  });
+}
+function buildCabinetGeometry(item,height){
+    const local={...item,x:0,freeY:0};
     const source = item.shape.inputs;
     const widthMap = value => resizeAxis(value, source.width, item.width, 24);
     const depthMap = value => resizeAxis(value, source.depth, item.depth, 75);
-    const height = bodyHeight(item);
     const zMap = value => common.kick_height + resizeAxis(value-source.kick_height, source.body_height, height, 65);
     return item.shape.meshes.map(mesh => {
       const door = mesh.doorIndex === null ? null : item.shape.doorBounds.get(mesh.doorIndex);
@@ -2850,8 +2869,6 @@ function buildPreviewMeshes(items){
       const cos = Math.cos(angle), sin = Math.sin(angle);
       return {
         ...mesh,
-        item,
-        outline:(accessoryMode ? accessoryTargets.has(item.id) : item === selected) ? '#4f79a8' : '#62686d',
         vertices:mesh.points.map(([px,py,pz]) => {
           let tx = widthMap(px), ty = depthMap(py);
           if (angle) {
@@ -2859,11 +2876,10 @@ function buildPreviewMeshes(items){
             tx = hingeX+dx*cos-dy*sin;
             ty = hingeY+dx*sin+dy*cos;
           }
-          return [...cabinetPoint(item,tx,item.depth-ty),zMap(pz)];
+          return [...cabinetPoint(local,tx,item.depth-ty),zMap(pz)];
         })
       };
     });
-  });
 }
 let rotationBuffers=null;
 function releaseRotationBuffers(){
@@ -3088,7 +3104,17 @@ function render3d(rotating) {
     for(let i=1;i<face.vertices.length-1;i++)triangles.push(0,i,i+1);
     drawVertices(face.vertices,triangles,gl.TRIANGLES,face.color,true);
   });
-  rendered.forEach(mesh => drawVertices(mesh.vertices,mesh.triangles,gl.TRIANGLES,mesh.color,true));
+  let fillColor=null, fillVertices=[], fillIndices=[];
+  for(const mesh of rendered){
+    if(fillColor!==mesh.color){
+      if(fillIndices.length)drawVertices(fillVertices,fillIndices,gl.TRIANGLES,fillColor,true);
+      fillColor=mesh.color;fillVertices=[];fillIndices=[];
+    }
+    const offset=fillVertices.length;
+    for(const vertex of mesh.vertices)fillVertices.push(vertex);
+    for(const index of mesh.triangles)fillIndices.push(offset+index);
+  }
+  if(fillIndices.length)drawVertices(fillVertices,fillIndices,gl.TRIANGLES,fillColor,true);
   gl.disable(gl.POLYGON_OFFSET_FILL);
   // A shared edge is drawn once, even when two faces meet there.
   const strokes = new Map();
