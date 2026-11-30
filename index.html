@@ -2692,11 +2692,15 @@ function resizeAxis(value, original, resized, margin) {
 let moveCabinetArmed=false, cabinetTap=null;
 function syncCabinetMove(){
   const button=byId('move-cabinet');
-  button.hidden=viewMode!=='3d'||!selected||accessoryMode;
+  button.hidden=!selected||accessoryMode;
   button.setAttribute('aria-pressed',String(moveCabinetArmed));
 }
 byId('move-cabinet').onclick=()=>{
-  if(!selected||viewMode!=='3d'||accessoryMode)return;
+  if(!selected||accessoryMode)return;
+  if(viewMode!=='3d'){
+    byId('status').textContent='선택한 장을 도면에서 끌어 옮기세요.';
+    return;
+  }
   moveCabinetArmed=!moveCabinetArmed;
   if(moveCabinetArmed)setPanMode(false);
   syncCabinetMove();
