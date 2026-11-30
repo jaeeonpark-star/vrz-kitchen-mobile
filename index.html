@@ -846,6 +846,7 @@ select[data-inline-picker][hidden]{display:none!important}
 #storage-card .quick-options .common-picker>button{height:23px;padding-block:0;line-height:1}
 #cabinet-toolbar{display:flex;align-items:center;gap:6px;min-width:0}
 #cabinet-toolbar #modules:empty{display:none}
+#cabinet-toolbar:has(#modules:empty):has(#selection-tools[hidden]){display:none}
 #cabinet-toolbar #modules{
   display:flex;flex:1;gap:4px;min-width:0;flex-wrap:nowrap;
   overflow-x:auto;scrollbar-width:none;
@@ -878,7 +879,6 @@ select[data-inline-picker][hidden]{display:none!important}
 #module-options #family-tall button{min-height:40px}
 #module-options .vrz-json-c04-grid .vrz-module-icon{width:16px;height:16px}
 #module-options :is(#family-base,#family-wall) .vrz-json-c04-btn.has-icon .vrz-json-c04-label{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
-#cabinet-toolbar #quick-add-cabinet{flex:none;min-height:30px;padding:2px 5px;border-radius:4px;white-space:nowrap;font-size:11px;font-weight:700;color:#9a3412}
 .cabinet-snap-guide{position:absolute;height:2px;background:#ea580c;transform-origin:0 50%;pointer-events:none;z-index:2}
 #cabinet-toolbar #modules button[aria-pressed=true]{background:#edf5ff;border-color:#82aef2;color:#174b9e}
 #cabinet-toolbar #selection-tools :is(#rotate-cabinet,#move-cabinet){
@@ -910,7 +910,6 @@ select[data-inline-picker][hidden]{display:none!important}
   #accessory-tools{row-gap:4px}
   #accessory-tools .detail-options :is(input:not([type=checkbox]),select,button),
   #accessory-tools .detail-options .inline-check{min-height:29px}
-  #cabinet-toolbar #quick-add-cabinet,
   #cabinet-toolbar :is(#modules,#selection-tools) button{
     min-height:28px;padding-block:1px;font-size:13px;
   }
@@ -922,10 +921,6 @@ select[data-inline-picker][hidden]{display:none!important}
 }
 #selection-editor{row-gap:8px;color:#202a36}
 #cabinet-toolbar{min-height:42px;gap:5px}
-#cabinet-toolbar #quick-add-cabinet{
-  min-height:36px;padding:0 9px;border:1px solid #2458a7;border-radius:8px;
-  background:#2458a7;color:#fff;font-size:12px;
-}
 #cabinet-toolbar :is(#modules,#selection-tools) button{border-color:#d7dfe9;border-radius:7px}
 #cabinet-toolbar #modules button[aria-pressed=true]{background:#eaf2ff;border-color:#9dbdf1;color:#174b9e}
 #editor,#accessory-panel,#common-options{
@@ -948,6 +943,25 @@ select[data-inline-picker][hidden]{display:none!important}
 #module-options .vrz-json-c04-btn.has-icon:not([aria-disabled=true]){border-color:#9dbdf1;background:#edf5ff;color:#174b9e;box-shadow:none}
 </style>
 <main>
+
+<div class="plan" id="plan-view">
+<svg id="plan" viewBox="-780 -440 5160 3680" aria-label="가로 3600mm 세로 2800mm 주방 평면">
+<defs><pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#dbe5e5" stroke-width="8"/></pattern></defs>
+<rect id="room" width="3600" height="2800" fill="url(#grid)" stroke="#59616a" stroke-width=".85" vector-effect="non-scaling-stroke"/>
+<text id="empty-plan-width" x="1800" y="-255" text-anchor="middle" dominant-baseline="central" font-size="265" font-weight="700" fill="#243444">3600</text>
+<text id="empty-plan-depth" x="-425" y="1400" text-anchor="middle" dominant-baseline="central" font-size="265" font-weight="700" fill="#243444">2800</text>
+<g id="cabinet" hidden><rect fill="#b6ded5" stroke="#006c62" stroke-width="30"/><text text-anchor="middle" fill="#164941" font-size="110" pointer-events="none">하부장</text></g>
+</svg>
+</div>
+<div class="view3d" id="view-3d" hidden>
+<canvas id="preview" aria-label="주방 평면과 3D 미리보기"></canvas><div id="wall-markers" aria-label="벽 길이 편집" hidden></div><div id="zone-markers" aria-hidden="true"></div>
+<nav id="camera-controls" aria-label="카메라 조작">
+<button id="orbit-mode" type="button" aria-label="회전" aria-pressed="true"><span class="camera-icon camera-orbit" aria-hidden="true"></span></button>
+<button id="pan-mode" type="button" aria-label="손바닥" aria-pressed="false"><span class="camera-icon camera-pan" aria-hidden="true"></span></button>
+<button id="reset-view" type="button" aria-label="시점 초기화"><span class="camera-icon camera-reset" aria-hidden="true"></span></button>
+<span id="camera-tools-tip" class="toolbar-tip" role="tooltip" hidden></span>
+</nav>
+</div>
 
 <div id="toolbar-shell"><div id="front-tools" role="group" aria-label="VRZ 작업 도구"><div id="front-tools-left">
 <button id="open-common" type="button" aria-expanded="false" aria-controls="common-options" aria-label="공통사항"><span class="toolbar-glyph tool-common" aria-hidden="true"></span></button>
@@ -1007,25 +1021,6 @@ select[data-inline-picker][hidden]{display:none!important}
 <p id="wall-status" role="status" hidden></p>
 </div>
 </form></section>
-<div class="plan" id="plan-view">
-<svg id="plan" viewBox="-780 -440 5160 3680" aria-label="가로 3600mm 세로 2800mm 주방 평면">
-<defs><pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#dbe5e5" stroke-width="8"/></pattern></defs>
-<rect id="room" width="3600" height="2800" fill="url(#grid)" stroke="#59616a" stroke-width=".85" vector-effect="non-scaling-stroke"/>
-<text id="empty-plan-width" x="1800" y="-255" text-anchor="middle" dominant-baseline="central" font-size="265" font-weight="700" fill="#243444">3600</text>
-<text id="empty-plan-depth" x="-425" y="1400" text-anchor="middle" dominant-baseline="central" font-size="265" font-weight="700" fill="#243444">2800</text>
-<g id="cabinet" hidden><rect fill="#b6ded5" stroke="#006c62" stroke-width="30"/><text text-anchor="middle" fill="#164941" font-size="110" pointer-events="none">하부장</text></g>
-</svg>
-</div>
-<div class="view3d" id="view-3d" hidden>
-<canvas id="preview" aria-label="주방 평면과 3D 미리보기"></canvas><div id="wall-markers" aria-label="벽 길이 편집" hidden></div><div id="zone-markers" aria-hidden="true"></div>
-<nav id="camera-controls" aria-label="카메라 조작">
-<button id="orbit-mode" type="button" aria-label="회전" aria-pressed="true"><span class="camera-icon camera-orbit" aria-hidden="true"></span></button>
-<button id="pan-mode" type="button" aria-label="손바닥" aria-pressed="false"><span class="camera-icon camera-pan" aria-hidden="true"></span></button>
-<button id="reset-view" type="button" aria-label="시점 초기화"><span class="camera-icon camera-reset" aria-hidden="true"></span></button>
-<span id="camera-tools-tip" class="toolbar-tip" role="tooltip" hidden></span>
-</nav>
-</div>
-
 <section id="module-options" class="workspace-panel" aria-label="모듈 선택" hidden>
 <nav id="vrz_family_nav" class="vrz-family-nav" role="tablist" aria-label="장 유형" data-vrz-family-active="base">
           <div class="vrz-family-tabs" id="family-tabs">
@@ -1103,7 +1098,7 @@ select[data-inline-picker][hidden]{display:none!important}
 
 
 <div id="selection-editor">
-<div id="cabinet-toolbar"><button id="quick-add-cabinet" type="button" aria-controls="module-options">+ 장 추가</button><nav id="modules" aria-label="하부수납장 선택"></nav><nav id="selection-tools" aria-label="선택한 하부장 작업" hidden>
+<div id="cabinet-toolbar"><nav id="modules" aria-label="하부수납장 선택"></nav><nav id="selection-tools" aria-label="선택한 하부장 작업" hidden>
 <button id="move-cabinet" type="button" aria-label="장 이동" aria-pressed="false" title="장 이동" hidden>✥</button><button id="rotate-cabinet" type="button" aria-label="장 90도 회전" title="장 90도 회전" hidden>↻</button><button id="edit-module" aria-pressed="true">장 수정</button>
 <button id="edit-accessories" aria-pressed="false" aria-label="선택 부속 작업">부속 작업</button>
 </nav></div>
@@ -1343,10 +1338,6 @@ function showWorkspaceMenu(panel) {
   }
 }
 byId('open-modules').onclick = () => showWorkspaceMenu(byId('module-options').hidden ? 'module-options' : null);
-byId('quick-add-cabinet').onclick = () => {
-  showWorkspaceMenu('module-options');
-  byId('family-tabs').querySelector('[aria-selected=true]').focus({preventScroll:true});
-};
 byId('open-common').onclick = () => showWorkspaceMenu(byId('common-options').hidden ? 'common-options' : null);
 byId('family-tabs').querySelectorAll('button').forEach(button => {
   button.onclick = () => {
