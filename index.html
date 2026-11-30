@@ -1,0 +1,3156 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRZ 키친 모듈러</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ecf1f1;color:#15242b;font:16px system-ui}main{max-width:560px;margin:auto;background:#fff;min-height:100dvh}header{background:#172a33;color:white;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}h1,h2{margin:0;font-size:1.15rem}button,input{font:inherit;min-height:46px;border-radius:10px;border:1px solid #aebcbd;padding:8px 12px;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}.primary{background:#006c62;color:white;border-color:#006c62}.view-tabs{display:flex;gap:8px;padding:12px 12px 0}.view-tabs button{flex:1}.view-tabs button[aria-pressed="true"]{background:#006c62;color:white}.view3d{position:relative;background:#eaf0f1}.view3d canvas{width:100%;aspect-ratio:1.2;display:block;touch-action:none}.view3d nav{position:absolute;bottom:10px;right:10px;display:flex;gap:5px}.view3d nav[hidden]{display:none}.view3d button[aria-pressed="true"]{background:#006c62;color:white}.plan{padding:12px;background:#f4f7f7}svg{width:100%;display:block;touch-action:none}section{padding:16px;display:grid;gap:12px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}label{display:grid;gap:5px;font-size:.9rem}input{width:100%;min-width:0}p{margin:0;color:#415658;font-size:.9rem}[hidden]{display:none}
+form{display:grid;gap:9px}form[hidden]{display:none}#modules{display:flex;gap:6px;flex-wrap:wrap}#modules button[aria-pressed="true"]{background:#006c62;color:white}
+#common-options{border:1px solid #aebcbd;border-radius:10px;padding:0 12px}#common-options summary{cursor:pointer;min-height:46px;padding:12px 0;font-weight:650}#common-options form{padding-bottom:12px}
+#storage-card{display:grid;gap:5px}#storage-card details{border:1px solid #aebcbd;border-radius:9px}#storage-card summary{min-height:46px;padding:12px;cursor:pointer;font-weight:600}#storage-card summary span{float:right;font-weight:400;color:#415658}#storage-card dl{margin:0;padding:0 12px 10px}#storage-card dl div{display:flex;justify-content:space-between;gap:8px;padding:5px 0}#storage-card dd{margin:0;text-align:right}
+#editor .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}.height-field{display:grid;gap:5px;min-width:0}.height-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}.height-controls button{font-size:.75rem;padding:6px;white-space:nowrap}.height-controls input{padding-inline:5px}@media(max-width:380px){#editor .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.height-field{grid-column:1/-1}}
+select{font:inherit;color:inherit;background:white;border:1px solid #aebcbd;border-radius:8px;min-height:42px;padding:4px}.inline-check{display:inline-flex;align-items:center;min-height:44px;gap:5px;white-space:nowrap;font-size:.79rem;cursor:pointer}.inline-check input{width:18px;height:18px;min-height:0;margin:0;accent-color:#006c62}#storage-card summary{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#storage-card summary::before{content:"▸";color:#527073}#storage-card details[open] summary::before{content:"▾"}#storage-card summary span{float:none;font-weight:650;color:inherit}.quick-options{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}.detail-options{display:grid;gap:5px;padding:4px 12px 12px}.detail-options label{grid-template-columns:minmax(0,1fr) minmax(80px,40%);align-items:center}.height-controls .inline-check{padding-inline:6px}
+#selection-tools{display:flex;flex-wrap:wrap;gap:6px}#selection-tools[hidden]{display:none}#selection-tools button[aria-pressed="true"]{background:#006c62;color:white}#accessory-tools{display:grid;gap:6px;margin-block:8px}#accessory-tools details{border:1px solid #aebcbd;border-radius:9px}#accessory-tools summary{cursor:pointer;padding:12px;min-height:46px;font-weight:650}
+#editor,#accessory-panel{padding:14px;border-radius:17px;background:#f3f7f6}
+#editor h2{font-size:1.05rem}
+#editor .fields{padding:0}
+#editor .fields input:not([type=checkbox]){border:1px solid #d6e3e1;background:#fff;box-shadow:0 1px 2px #193d3510}
+#editor .fields input[readonly]{background:#e8efee;color:#355653}
+#storage-card,#accessory-tools{gap:1px;background:#e4eeec;border-radius:13px;border:1px solid #e4eeec}
+#storage-card details,#accessory-tools details{border:0;border-radius:0;background:#fff}
+#storage-card summary,#accessory-tools summary{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:53px;list-style:none}
+#storage-card summary::-webkit-details-marker,#accessory-tools summary::-webkit-details-marker{display:none}
+#storage-card summary::before{content:none}
+#storage-card summary::after,#accessory-tools summary::after{content:"";width:6px;height:6px;border-right:1.5px solid #516b68;border-bottom:1.5px solid #516b68;transform:rotate(-45deg);flex:none;margin-left:3px}
+#storage-card details[open] summary::after,#accessory-tools details[open] summary::after{transform:rotate(45deg)}
+#storage-card details[open] summary,#accessory-tools details[open] summary{background:#f5faf9}
+#storage-card summary .option-label,#accessory-tools summary .option-label{font-size:.9rem;font-weight:650;color:#183934;flex:0 1 auto}
+#accessory-tools summary .option-label{flex:1}
+.quick-options{flex:1 1 auto;margin-left:auto;gap:4px}
+.quick-options select{border:0;background:#eaf3f1;color:#214e45;border-radius:8px;min-height:42px;padding-inline:6px;font-size:.83rem;max-width:100%}
+.detail-options{background:#f5faf9;padding:5px 12px 12px}
+.detail-options input,.detail-options select{border-color:#dae6e4}
+@media(max-width:380px){.option-icon{flex-basis:26px;width:26px;height:26px}#storage-card summary,#accessory-tools summary{gap:5px;padding-inline:7px}.quick-options select{padding-inline:4px}}
+#editor,#accessory-panel{border:1px solid #ED9874;border-radius:12px;background:#F4F3F2}
+#storage-card,#accessory-tools{border:0;background:transparent;border-radius:0;gap:1px}
+#storage-card details,#accessory-tools details{background:transparent}
+#storage-card details[open] summary,#accessory-tools details[open] summary,.detail-options{background:#fafafa}
+#editor .fields input:not([type=checkbox]),.quick-options select{background:#fff;border:1px solid #a5b2c2;color:#172334;box-shadow:none}
+#editor .fields input[readonly]{background:#dfe4ea;color:#172334}
+.option-icon{display:block;width:19px;height:19px;flex:0 0 19px}
+#wall-joint .wall-joint-icon{
+  display:inline-block;position:relative;width:15px;height:15px;
+  border-top:2px solid currentColor;border-left:2px solid currentColor;
+}
+.wall-joint-icon::before{
+  content:"";position:absolute;inset:0 auto auto 0;width:7px;height:7px;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+}
+.wall-joint-icon::after{
+  content:"";position:absolute;top:0;left:0;width:10.6px;height:1.5px;
+  background:currentColor;transform-origin:left center;transform:rotate(45deg);
+}
+#wall-joint[aria-pressed=true] .wall-joint-icon::after{width:7.5px;transform:none;top:7px}
+#view-tools #wall-joint[hidden]{display:none}
+</style>
+<style id="vrz-shared-appearance">
+/* SketchUp 2024 VRZ shared card values. */
+:root {
+  --vrz-suit-ui-bold: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Malgun Gothic", sans-serif !important;
+  --vrz-json-shared-text: #334155;
+  --vrz-json-shared-text-strong: #111827;
+  --vrz-json-shared-text-muted: #64748b;
+  --vrz-json-shared-section-title-fw: 700;
+  --vrz-json-shared-title-color: #111111;
+  --vrz-json-shared-toggle-border: #98A3B3;
+  --vrz-json-shared-toggle-bg: #ffffff;
+  --vrz-json-shared-toggle-text: #334155;
+  --vrz-json-shared-toggle-active-border: #f59e0b;
+  --vrz-json-shared-toggle-active-bg: #fff7ed;
+  --vrz-json-shared-toggle-active-text: #9a3412;
+  --vrz-json-shared-option-sel-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath fill='none' stroke='%23000000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M1 1.2 4 3.8 7 1.2'/%3E%3C/svg%3E");
+  --vrz-json-shared-select-fw: 500;
+  --vrz-json-shared-detail-panel-border: #ED9874;
+  --vrz-generate-btn-border: #7cb8e8;
+  --vrz-generate-btn-bg: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 42%, #7dd3fc 100%);
+  --vrz-generate-btn-color: #1e40af;
+  --vrz-generate-btn-shadow: 0 1px 3px rgba(59, 130, 246, 0.28);
+  --vrz-generate-btn-focus-outline: #93c5fd;
+}
+#editor,#accessory-panel,#selection-tools,#modules,#common-options{
+  font-family:var(--vrz-suit-ui-bold);
+  color:var(--vrz-json-shared-text);
+}
+#editor h2{color:var(--vrz-json-shared-title-color)}
+#storage-card summary .option-label,#accessory-tools summary .option-label,#common-options summary{
+  color:var(--vrz-json-shared-text);
+  font-weight:var(--vrz-json-shared-section-title-fw);
+}
+#storage-card summary::after,#accessory-tools summary::after{border-color:var(--vrz-json-shared-text-muted)}
+#editor .fields input:not([type=checkbox]),.quick-options select,.detail-options input,.detail-options select,
+#common-options input,#selection-tools button,#modules button{
+  background:var(--vrz-json-shared-toggle-bg);
+  border:1px solid var(--vrz-json-shared-toggle-border);
+  color:var(--vrz-json-shared-toggle-text);
+}
+#editor .fields input[readonly]{background:#dfe4ea;color:var(--vrz-json-shared-text-strong)}
+#storage-card select,#accessory-tools select{
+  appearance:none;
+  background-image:var(--vrz-json-shared-option-sel-chevron);
+  background-repeat:no-repeat;
+  background-position:right 8px center;
+  background-size:8px 5px;
+  padding-right:22px;
+  font-weight:var(--vrz-json-shared-select-fw);
+}
+#selection-tools button[aria-pressed="true"],#modules button[aria-pressed="true"]{
+  border-color:var(--vrz-json-shared-toggle-active-border);
+  background:var(--vrz-json-shared-toggle-active-bg);
+  color:var(--vrz-json-shared-toggle-active-text);
+}
+#add,#accessory-tools button[type="submit"]{
+  font-family:var(--vrz-suit-ui-bold);
+  border-color:var(--vrz-generate-btn-border);
+  background:var(--vrz-generate-btn-bg);
+  color:var(--vrz-generate-btn-color);
+  box-shadow:var(--vrz-generate-btn-shadow);
+}
+#add:focus-visible,#accessory-tools button[type="submit"]:focus-visible{outline:2px solid var(--vrz-generate-btn-focus-outline)}
+#editor,#accessory-panel{border-color:var(--vrz-json-shared-detail-panel-border)}
+#editor input[type="checkbox"],#accessory-panel input[type="checkbox"]{accent-color:auto}
+#editor .fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+#editor .height-field{display:contents}
+#editor .dimension-pair{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px;min-width:0;font-weight:700}
+#editor .dimension-pair input{appearance:textfield;font-weight:500;padding-inline:4px;text-align:center}
+#editor .dimension-pair input::-webkit-inner-spin-button,#editor .dimension-pair input::-webkit-outer-spin-button{appearance:none;margin:0}
+#editor .fields .inline-check{font-size:.75rem;gap:4px;padding-inline:0}
+@media(max-width:360px){#editor .fields{gap:3px}#editor .dimension-pair{gap:2px}#editor .fields .inline-check{gap:2px}}
+#accessory-tools .detail-options{background:#fafafa;border-top:1px solid #e5e7eb}
+#accessory-tools .vrz-ep-grid{display:grid;grid-template-columns:auto minmax(0,1.25fr) repeat(3,minmax(0,1fr));gap:4px;align-items:center}
+#accessory-tools .vrz-ep-grid>span{text-align:center;font-size:.74rem;font-weight:700}
+#accessory-tools .vrz-ep-grid input[type=number],#accessory-tools .vrz-ep-grid select,
+#accessory-tools .vrz-accessory-dim-row input{width:100%;min-width:0;padding-inline:4px;text-align:center;font-size:.83rem}
+#accessory-tools .vrz-ep-grid select{padding-right:16px;background-position:right 4px center}
+#accessory-tools .vrz-ep-grid .inline-check{display:flex;gap:3px;font-size:.7rem}
+#accessory-tools .vrz-ep-grid .inline-check input{width:15px;height:15px}
+#accessory-tools .vrz-accessory-dim-row{display:flex;gap:8px;flex-wrap:wrap}
+#accessory-tools .vrz-accessory-dim-row label{display:grid;grid-template-columns:auto minmax(45px,1fr);gap:5px;flex:1 1 auto;font-size:.76rem;font-weight:650}
+#accessory-tools .vrz-accessory-dim-row input[readonly]{background:#dfe4ea}
+#accessory-tools input:disabled,#accessory-tools select:disabled{opacity:.55}
+#front-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:10px 12px 0}
+#front-tools button{display:flex;justify-content:center;align-items:center;gap:3px;padding:4px 2px;min-width:0;font-size:.72rem;font-family:var(--vrz-suit-ui-bold);color:var(--vrz-json-shared-toggle-text);border-color:var(--vrz-json-shared-toggle-border)}
+#front-tools img{width:17px;height:17px}
+#front-tools button[aria-pressed=true]{background:var(--vrz-json-shared-toggle-active-bg);color:var(--vrz-json-shared-toggle-active-text)}
+@media(max-width:380px){#front-tools img{width:13px;height:13px}#front-tools button{font-size:.66rem}}
+#mobile-help{width:min(92vw,440px);max-height:85dvh;border:1px solid var(--vrz-json-shared-detail-panel-border);border-radius:12px;background:#f4f3f2;color:var(--vrz-json-shared-text);padding:16px}#mobile-help::backdrop{background:#172a3380}#mobile-help ul{margin:4px 0;padding-left:20px}#mobile-help li{margin:7px 0}#mobile-help button{justify-self:end}@media(max-width:440px){#front-tools button{flex-direction:column;text-align:center;line-height:1.15;overflow-wrap:anywhere}}
+#workspace-menu{display:flex;gap:6px;padding:10px 12px 0}
+#workspace-menu button,#family-tabs button{font-family:var(--vrz-suit-ui-bold);font-weight:700;border-color:var(--vrz-json-shared-toggle-border);color:var(--vrz-json-shared-text)}
+#workspace-menu button[aria-expanded=true],#family-tabs button[aria-pressed=true]{border-color:var(--vrz-json-shared-toggle-active-border);background:var(--vrz-json-shared-toggle-active-bg);color:var(--vrz-json-shared-toggle-active-text)}
+.workspace-panel{margin:8px 12px 0;padding:10px;border:1px solid var(--vrz-json-shared-detail-panel-border);border-radius:12px;background:#f4f3f2}
+.workspace-panel[hidden],.module-family[hidden]{display:none}
+#family-tabs,.module-family{display:flex;gap:5px;flex-wrap:wrap}
+#family-tabs button,.module-family button{font-size:.82rem;padding:6px 8px}
+#family-tabs button[data-family=wall][aria-pressed=true]{border-color:#7eb3e0;background:#ebf4ff;color:#24659c}
+#family-tabs button[data-family=tall][aria-pressed=true]{border-color:#b08cc8;background:#f5edfc;color:#694481}
+#front-tools #save:not(:disabled){background:var(--vrz-generate-btn-bg);border-color:var(--vrz-generate-btn-border);color:var(--vrz-generate-btn-color)}#front-tools .save-icon{position:relative;display:block;width:23px;height:23px;flex:none}
+#front-tools .save-icon::before{content:"";position:absolute;inset:3px;border:1.6px solid currentColor;border-radius:3px;clip-path:polygon(0 0,75% 0,100% 25%,100% 100%,0 100%);background:linear-gradient(45deg,transparent 48%,currentColor 50% 62%,transparent 64%) right top/5px 5px no-repeat}
+#front-tools .save-icon::after{content:"";position:absolute;left:7px;top:4px;width:9px;height:5px;border:1.5px solid currentColor;border-top:0;border-radius:0 0 1px 1px;box-shadow:0 8px 0 -1px currentColor}
+#wall-settings{padding:12px 16px 0}
+#wall-settings details{border:1px solid var(--vrz-json-shared-detail-panel-border);border-radius:12px;background:#f4f3f2;padding:0 10px}
+#wall-settings summary{min-height:44px;padding:12px 0;cursor:pointer;font-weight:700}
+#wall-form{padding-bottom:10px}#wall-controls{display:grid;gap:8px}#wall-controls[hidden]{display:none}
+.wall-actions{display:flex;gap:6px;flex-wrap:wrap}.wall-actions button[aria-pressed=true]{background:#fff7ed;color:#9a3412}
+.wall-vertical.fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#wall-markers{position:absolute;inset:0;pointer-events:none}#wall-markers[hidden]{display:none}#wall-markers button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:28px;padding:3px 6px;font-size:.73rem;background:#fff;border:1px solid #a5b2c2;border-radius:7px}
+#zone-panel[hidden]{display:none}#zone-panel{padding:12px;border:1px solid #ed9874;border-radius:12px;background:#f4f3f2;gap:8px}
+#zone-panel .dimension-pair{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+#zone-composition{border-top:1px solid #d3cdc9;padding-top:6px}
+#zone-composition summary{cursor:pointer;font-weight:700;min-height:40px;padding-top:7px}
+#zone-bay-actions,.bay-actions{display:flex;gap:4px;flex-wrap:wrap}
+#zone-bay-actions button,.bay-actions button{font-size:.76rem;padding:3px 6px}
+#zone-bays{display:grid;gap:5px;margin:8px 0}
+.zone-bay{display:grid;grid-template-columns:minmax(0,1fr) minmax(50px,72px) auto;align-items:center;gap:4px}
+.zone-bay span{font-size:.82rem}.zone-bay input{padding-inline:4px;text-align:center}
+#confirm-zone{margin-top:7px;background:var(--vrz-generate-btn-bg);border-color:var(--vrz-generate-btn-border);color:var(--vrz-generate-btn-color)}
+#zone-markers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#zone-markers span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:.7rem;font-weight:700;color:#25313f;text-shadow:0 1px white}
+#toolbar-shell{position:relative;z-index:2}
+#front-tools{display:flex;gap:2px;padding:5px 5px 0;align-items:center}#front-tools button{flex:0 0 42px}#front-tools-right{display:flex;align-items:center;gap:2px;margin-left:auto}#front-tools-right button{width:42px}#front-tools button[hidden]{display:none}
+#front-tools button{display:grid;place-items:center;border:1px solid transparent;border-radius:6px;background:transparent;min-width:0;min-height:42px;padding:0;color:var(--vrz-json-shared-text)}
+#front-tools button img{width:23px;height:23px}
+#front-tools button:hover:not(:disabled),#front-tools button[aria-expanded=true],#front-tools button[aria-pressed=true]{background:var(--vrz-json-shared-toggle-active-bg);border-color:var(--vrz-json-shared-toggle-active-border);color:var(--vrz-json-shared-toggle-active-text)}
+#front-tools #save:not(:disabled){background:transparent;border-color:transparent;box-shadow:none}
+#front-tools #save:hover:not(:disabled){background:var(--vrz-json-shared-toggle-active-bg)}
+.toolbar-tip{position:absolute;top:100%;transform:translateX(-50%);margin-top:3px;padding:5px 8px;border-radius:6px;background:#243447;color:white;font-size:.75rem;white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.toolbar-glyph{position:relative;display:block;width:19px;height:19px}
+.tool-modules{border:1.6px solid currentColor;border-radius:3px}
+.tool-modules::after{content:"";position:absolute;inset:0;background:linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat}
+.tool-common{background:linear-gradient(currentColor,currentColor) center 20%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center 50%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center 80%/100% 1.5px no-repeat}
+.tool-common::after{content:"";position:absolute;top:2px;left:4px;width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:7px 6px currentColor,2px 12px currentColor}
+.view-tabs{width:max-content;max-width:100%;gap:4px;padding:5px 8px}
+.view-tabs button{flex:none;min-width:58px;min-height:36px;padding:3px 9px;border-radius:7px;font-size:.82rem}
+.view3d canvas,.plan svg{height:clamp(180px,40dvh,360px);aspect-ratio:auto}
+.plan{padding:4px 8px}
+.view3d nav{bottom:6px;right:6px}
+.view3d nav button{min-height:36px;padding:4px 7px;font-size:.76rem}
+#view-toolbar-shell{position:relative;z-index:1}
+#view-tools{width:max-content;max-width:100%;justify-content:flex-start;align-items:center;gap:3px;padding:5px 8px}
+#view-tools button{display:grid;place-items:center;min-width:38px;width:38px;min-height:38px;padding:0;border:1px solid transparent;background:transparent;color:var(--vrz-json-shared-text)}
+#view-tools button[aria-pressed=true]{border-color:transparent;background:transparent;color:var(--vrz-json-shared-toggle-active-text)}
+#view-tools #open-wall-settings{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:30px;padding:0 5px;margin-left:3px;border:0;background:transparent;font-weight:650}
+#view-tools #open-wall-settings[aria-expanded=true]{color:var(--vrz-json-shared-toggle-active-text)}
+.wall-chevron{width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#open-wall-settings[aria-expanded=true] .wall-chevron{transform:translateY(1px) rotate(225deg)}
+#wall-settings{margin:0;padding:0 10px}
+#wall-form{padding-bottom:5px}
+#wall-types{display:grid;gap:0;width:min(100%,188px);margin-left:118px;max-width:calc(100% - 118px)}
+#wall-types[hidden],#wall-types button[hidden]{display:none}
+#wall-types button{border:0;border-bottom:1px solid #e1e8e7;border-radius:0;background:transparent;text-align:left;min-height:38px;padding:4px 8px}
+#wall-types button[aria-pressed=true]{color:var(--vrz-json-shared-toggle-active-text);font-weight:700}
+#wall-controls{padding:2px 0 5px}
+#wall-settings[hidden]{display:none}
+.view-icon{position:relative;display:block;width:20px;height:20px}
+.view-icon::before,.view-icon::after{content:"";position:absolute;box-sizing:border-box}
+.view-icon-plan::before{inset:3px 2px;border:1.6px solid currentColor;border-radius:2px}
+.view-icon-plan::after{width:8px;height:8px;left:4px;top:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor}
+.view-icon-elevation::before{inset:3px 2px 4px;border:1.6px solid currentColor;border-bottom:0;border-radius:2px 2px 0 0}
+.view-icon-elevation::after{inset:8px 1px 3px;background:linear-gradient(currentColor,currentColor) center bottom/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat}
+.view-icon-3d::before{width:13px;height:13px;top:3px;left:3.5px;border:1.6px solid currentColor;border-radius:2px;transform:rotate(45deg) skew(-8deg,-8deg)}
+.view-icon-3d::after{inset:6px 5px;background:linear-gradient(90deg,transparent 42%,currentColor 43% 57%,transparent 58%);opacity:.8}
+main{position:relative}
+#wall-settings.wall-menu-only,#wall-settings.wall-menu-only #wall-form{padding:0;gap:0}
+#wall-types{width:max-content;min-width:88px;max-width:100%;margin:0;gap:0;padding:2px 0;background:#fff;border:1px solid var(--vrz-json-shared-toggle-border);border-radius:4px;box-shadow:0 3px 8px #172a3330}
+#wall-types button{min-height:31px;padding:3px 9px;border:0;font-size:.83rem;white-space:nowrap}
+#wall-types button:hover,#wall-types button:focus-visible,#wall-types button[aria-pressed=true]{background:#1d68d8;color:#fff}
+#wall-controls{gap:3px;padding:1px 0 3px}
+#wall-lengths{display:flex;align-items:center;gap:5px;min-width:0;min-height:32px}
+#wall-lengths>label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px;flex:0 1 61px;min-width:0;font-size:.72rem;font-weight:700;color:var(--vrz-json-shared-text)}
+#wall-lengths>label[hidden],
+#wall-lengths:not(.room-dimensions) .room-dimension,
+#wall-lengths.room-dimensions > :not(.room-dimension){display:none}
+#wall-lengths input{height:30px;min-height:30px;min-width:0;padding:2px;font-size:.76rem;font-weight:500;text-align:center;border-radius:5px;appearance:textfield}
+#wall-lengths input::-webkit-inner-spin-button,#wall-lengths input::-webkit-outer-spin-button{appearance:none;margin:0}
+#wall-lengths .wall-actions{display:flex;flex:none;gap:2px;flex-wrap:nowrap}
+#wall-lengths .wall-actions button{display:grid;place-items:center;min-height:32px;width:26px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--vrz-json-shared-text);font-size:1.15rem}
+#wall-lengths .wall-actions button[aria-pressed=true]{color:var(--vrz-json-shared-toggle-active-text)}
+.wall-mirror-icon{width:16px;height:15px;background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat;position:relative}
+.wall-mirror-icon::before,.wall-mirror-icon::after{content:"";position:absolute;top:4px;border:1.3px solid currentColor;width:5px;height:6px;transform:skewY(-24deg)}
+.wall-mirror-icon::before{left:0}.wall-mirror-icon::after{right:0;transform:skewY(24deg)}
+#wall-status{color:#a23f24;font-size:.75rem}
+@media(max-width:360px){#wall-lengths{gap:3px}#wall-lengths>label{gap:2px}#wall-lengths input{font-size:.69rem}#wall-lengths .wall-actions button{width:24px}}
+#wall-lengths .selected-wall-length{color:#a3411c}
+#wall-lengths .selected-wall-length input,#wall-markers button[aria-pressed=true]{border-color:#ce7449;background:#fff3e7;color:#8c3519}
+#elevation-wall-control{position:relative;display:inline-flex;align-items:center;flex:none;margin-left:-2px;margin-right:3px;background:transparent;color:#23394b}
+#elevation-wall-control[hidden]{display:none}
+#elevation-wall{appearance:none;min-height:27px;padding:0 15px 0 0;border:0;border-radius:0;background:transparent;color:inherit;font-size:.8rem;font-weight:700;cursor:pointer}.elevation-wall-chevron{position:absolute;right:3px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+#wall-settings{padding-inline:8px}
+#wall-form{padding-bottom:2px}
+#wall-controls{padding:0 0 2px}
+#wall-lengths{gap:7px}
+#wall-lengths>label{display:flex;flex:0 1 auto;gap:1px}#wall-lengths>label input{width:5ch;text-align:left;padding-left:1px}#wall-lengths .wall-actions{margin-left:auto}
+#wall-lengths input,#wall-lengths .selected-wall-length input{
+  height:25px;min-height:25px;padding:0 1px;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;
+}
+#wall-lengths input:hover{border-bottom-color:#a9b8bf}
+#wall-lengths input:focus{border-bottom-color:#b75931;outline:none}
+#wall-lengths .selected-wall-length input{color:#9a3412;font-weight:700}
+#wall-lengths .wall-actions button{min-height:27px}
+#wall-markers button,#wall-markers button[aria-pressed=true]{
+  min-height:25px;padding:1px 3px;border:0;border-radius:0;background:transparent;white-space:nowrap;
+  font-size:.72rem;font-weight:700;color:#243444;text-shadow:0 1px 2px #fff,0 -1px 2px #fff;
+}
+#wall-markers button[aria-pressed=true]{color:#852e12}
+@media(max-width:360px){#wall-lengths{gap:4px}}
+#front-tools img,#front-tools .save-icon{width:25px;height:25px}
+#front-tools .toolbar-glyph{scale:.86}
+#front-tools #open-help img{scale:1.12}
+#front-tools .save-icon{scale:.86}
+#view-tools .view-icon{scale:.8}
+.tool-modules,#front-tools .save-icon::before{border-width:2px}
+.view-icon{width:22px;height:22px}
+.view-icon-plan::before,.view-icon-plan::after,.view-icon-elevation::before,.view-icon-3d::before{border-width:2px}
+.view-icon-elevation::after{background:linear-gradient(currentColor,currentColor) center bottom/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
+#wall-lengths>label{font-size:.81rem}
+#wall-lengths>label input{font-size:.86rem;width:5.6ch}#wall-lengths>label input[name=thickness]{width:3.8ch}#wall-lengths>label input[name=height]{width:4.9ch}
+#wall-lengths .wall-actions button{font-size:1.3rem;font-weight:700}
+.wall-mirror-icon{width:17px;height:16px;background-size:2px 100%}
+.wall-mirror-icon::before,.wall-mirror-icon::after{border-width:1.8px}
+#wall-markers button,#wall-markers button[aria-pressed=true]{font-size:.83rem}
+@media(max-width:330px){#wall-lengths>label input{font-size:.79rem;width:5.6ch}}
+#wall-lengths>label input,#wall-markers button{font-weight:700;font-variant-numeric:tabular-nums}
+#wall-lengths .selected-wall-length input,#wall-markers button[aria-pressed=true]{font-weight:800}
+#view-tools #elevation-wall{display:inline-flex;align-items:center;gap:5px;width:auto;min-width:0;min-height:30px;padding:0 3px;border:0;border-radius:0;background:transparent;font-size:.8rem;font-weight:700;white-space:nowrap;outline-offset:2px}
+#view-tools #elevation-wall:focus:not(:focus-visible){outline:none}
+#elevation-wall .elevation-wall-chevron{position:static;flex:none}
+#elevation-wall[aria-expanded=true] .elevation-wall-chevron{transform:translateY(1px) rotate(225deg)}
+#elevation-wall-list{position:absolute;top:100%;left:0;display:grid;min-width:67px;z-index:5;padding:2px 0;background:white;border:1px solid var(--vrz-json-shared-toggle-border);border-radius:5px;box-shadow:0 3px 8px #172a3330}
+#elevation-wall-list[hidden]{display:none}
+#view-tools #elevation-wall-list button{display:block;width:100%;min-height:31px;padding:2px 7px;border:0;border-radius:0;background:transparent;text-align:left;white-space:nowrap}
+#view-tools #elevation-wall-list button:hover,#view-tools #elevation-wall-list button[aria-pressed=true]{background:#fff3e7;color:#9a3412}
+#front-tools #open-modules{color:#3168a5}
+#front-tools #open-common{color:#087d72}
+#front-tools #save:not(:disabled){color:#2457ad}
+#view-tools #show-plan{color:#087c73}
+#view-tools #show-elevation{color:#376db0}
+#view-tools #show-3d{color:#7951af}
+#view-tools #show-plan[aria-pressed=true],
+#view-tools #show-elevation[aria-pressed=true],
+#view-tools #show-3d[aria-pressed=true]{color:#c04b1b}
+#view-tools #open-wall-settings{color:#9d4b2a}
+#view-tools #open-wall-settings[aria-expanded=true],#view-tools #elevation-wall{color:#b54b24}
+#wall-lengths #wall-rotate{color:#376db0}
+#wall-lengths #wall-mirror{color:#7951af}
+#wall-lengths #wall-mirror[aria-pressed=true]{color:#c04b1b}
+#view-tools .view-icon{width:24px;height:24px}
+#view-tools .view-icon i{position:absolute;display:block}
+#view-tools .view-icon-plan::before{inset:3px 2px 3px;border:2px solid currentColor;border-radius:3px;background:color-mix(in srgb,currentColor 13%,transparent)}
+#view-tools .view-icon-plan::after{bottom:3px;right:4px;width:7px;height:2px;background:#fff;border:0;top:auto;left:auto}
+#view-tools .plan-partition{top:5px;left:10px;width:10px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor}
+#view-tools .plan-door{bottom:4px;right:5px;width:6px;height:6px;border-left:1px solid currentColor;border-top:1px solid currentColor;border-radius:6px 0 0 0}
+#view-tools .view-icon-elevation::before{inset:5px 2px 4px;border:2px solid currentColor;border-radius:2px;background:color-mix(in srgb,currentColor 14%,transparent)}
+#view-tools .view-icon-elevation::after{inset:auto 1px 2px;height:2px;background:currentColor;border-radius:1px}
+#view-tools .elevation-doors{top:8px;bottom:5px;left:11px;border-left:2px solid currentColor}
+#view-tools .elevation-hardware{top:10px;left:7px;width:2px;height:3px;background:currentColor;border-radius:1px;box-shadow:8px 0 currentColor}
+#view-tools .view-icon-3d::before,#view-tools .view-icon-3d::after{content:none}
+#view-tools .view-icon-3d i{inset:0;background:currentColor}
+#view-tools .cube-top{clip-path:polygon(50% 5%,94% 29%,50% 53%,6% 29%);opacity:.6}
+#view-tools .cube-left{clip-path:polygon(6% 33%,48% 56%,48% 98%,6% 73%);opacity:.82}
+#view-tools .cube-right{clip-path:polygon(52% 56%,94% 33%,94% 73%,52% 98%)}
+#wall-types button{font-weight:700}
+#wall-types button[aria-pressed=true]{font-weight:800}
+#selection-editor{display:grid;gap:10px}#selection-editor[hidden]{display:none}#module-options,#common-options{margin-top:6px}
+#common-options{padding:8px 10px;background:#f4f3f2;border-color:#ed9874}
+#common-options #common-height{gap:3px;padding:0}
+.vrz-common-card>summary{display:flex;align-items:center;gap:6px;padding:6px 4px;min-height:36px;cursor:pointer;font-weight:700}
+.vrz-common-card>summary::after{content:"▸";margin-left:auto;color:#64748b}
+.vrz-common-card[open]>summary::after{content:"▾"}
+#common-options .common-main-v2-icon{width: 14px; height: 14px; border-radius: 3px; border: 1px solid #d4b05f; background: #fff3c4; color: #b7791f; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1;}
+#common-options .common-main-v2-icon.spec{border-color: #9dc8a6; background: #eaf6ed; color: #4f8a5b;}
+#common-options .common-main-v2-icon.base{border-color: #b7a7dd; background: #f2edff; color: #7a5db5;}
+.vrz-common-fields{display:grid;gap:3px;padding:2px 5px 7px}
+.vrz-common-fields>label{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,105px);align-items:center;gap:6px;font-size:.82rem;font-weight:650}
+.vrz-common-fields>label[hidden]{display:none}
+.vrz-common-fields input:not([type=checkbox]),.vrz-common-fields select,.vrz-common-fields output{width:100%;min-height:30px;padding:3px 6px;border:1px solid #98a3b3;border-radius:4px;font-size:.82rem}
+#common-options .vrz-common-fields input:not([type=checkbox]),
+#common-options .vrz-common-fields select,
+#common-options .vrz-common-fields output,
+#common-options .common-picker>button{
+  background:#fff;border-color:#c8d2e0;color:#475569;
+}
+#common-options .vrz-common-fields>label{color:#334155}
+#common-options .vrz-common-card>summary{color:#0f172a}
+#common-options .vrz-common-fields input:not([type=checkbox]){text-align:right;appearance:textfield}
+#common-options .vrz-common-fields input::-webkit-inner-spin-button,
+#common-options .vrz-common-fields input::-webkit-outer-spin-button{appearance:none;margin:0}
+#common-options .vrz-common-fields output{justify-content:flex-end}
+#common-options .vrz-common-fields input:is([name=counter_height],[name=top_thickness],[name=kick_height]),
+#common-options label:has(select:is([name=thickness],[name=door_thickness])) .common-picker>button{
+  color:#c2410c;font-weight:700;
+}
+#common-options .common-picker>button{justify-content:space-between;text-align:left}
+#common-options .common-picker>button::after{color:#64748b}
+.vrz-common-fields output{display:flex;align-items:center}
+#common-options .vrz-common-fields input[type=checkbox]{width:18px;height:18px;min-height:0;justify-self:start}
+#common-options select[hidden]{display:none}
+.common-picker{position:relative;display:block;min-width:0}
+.common-picker>button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:30px;padding:3px 6px;border:1px solid #98a3b3;border-radius:4px;font-size:.82rem;font-weight:650}
+.common-picker>button::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.common-picker>button[aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
+.common-picker-list{position:absolute;top:100%;left:0;right:0;z-index:8;display:grid;padding:2px 0;background:#fff;border:1px solid #98a3b3;border-radius:4px;box-shadow:0 3px 8px #172a3330}
+.common-picker-list[hidden]{display:none}
+.common-picker-list button{min-height:32px;padding:3px 6px;border:0;border-radius:0;background:transparent;text-align:left;font-size:.82rem;font-weight:650}
+.common-picker-list button[aria-pressed=true],.common-picker-list button:hover{background:#fff3e7;color:#9a3412}
+main{max-width:min(560px,100%);overflow-x:clip}#wall-markers{overflow:hidden}
+#front-tools,#front-tools-right{gap:0}
+#front-tools button{position:relative;flex:0 0 34px;width:34px;min-height:38px}
+#front-tools button:hover:not(:disabled),#front-tools button[aria-expanded=true],#front-tools button[aria-pressed=true]{
+  border-color:transparent;background:transparent;
+}
+#front-tools button:hover:not(:disabled)::before,#front-tools button[aria-expanded=true]::before,#front-tools button[aria-pressed=true]::before{
+  content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;box-sizing:border-box;transform:translate(-50%,-50%);border:1px solid var(--vrz-json-shared-toggle-active-border);
+  border-radius:5px;pointer-events:none;
+}
+#view-tools button[aria-pressed]{position:relative}
+@media(hover:hover) and (pointer:fine){
+  #view-tools button[aria-pressed]:hover::before{
+    content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;box-sizing:border-box;
+    transform:translate(-50%,-50%);border:1px solid var(--vrz-json-shared-toggle-active-border);
+    border-radius:5px;pointer-events:none;
+  }
+}
+.plan,.view3d{background:#f5f6f7}#grid path{stroke:#e4e5e6}#wall-markers button[aria-pressed=true]{color:#a24424}
+#camera-controls{bottom:5px;right:5px;gap:0}
+#camera-controls button{position:relative;display:grid;place-items:center;width:28px;min-height:34px;padding:0;border:1px solid transparent;border-radius:5px;background:transparent;color:#3d6280}
+#camera-controls button[aria-pressed=true]{background:transparent;color:#c04b1b}
+#camera-controls button:hover:not(:disabled){background:transparent;border-color:transparent}
+@media(hover:hover) and (pointer:fine){
+  #camera-controls button:hover:not(:disabled)::before{
+    content:"";position:absolute;left:50%;top:50%;width:25px;height:25px;box-sizing:border-box;
+    transform:translate(-50%,-50%);border:1px solid #ed9874;border-radius:4px;pointer-events:none;
+  }
+}
+#camera-tools-tip{top:auto;bottom:100%;margin:0 0 3px}
+.camera-icon{position:relative;display:block;width:20px;height:20px}
+.camera-orbit::before,.camera-orbit::after,.camera-reset::before,.camera-reset::after{content:"";position:absolute;box-sizing:border-box}
+.camera-orbit::before{inset:4px 0;border:1.6px solid currentColor;border-radius:50%;transform:rotate(-24deg)}
+.camera-orbit::after{inset:0 5px;border:1.6px solid currentColor;border-radius:50%;transform:rotate(26deg)}
+.camera-pan{background:currentColor;clip-path:polygon(12% 45%,22% 41%,35% 55%,35% 18%,45% 13%,50% 18%,50% 40%,53% 8%,64% 9%,65% 40%,71% 13%,81% 16%,80% 45%,88% 26%,97% 31%,92% 65%,86% 81%,73% 94%,46% 94%,32% 79%)}
+.camera-reset::before{inset:2px;border:1.7px solid currentColor;border-left-color:transparent;border-radius:50%}
+.camera-reset::after{top:2px;left:1px;width:7px;height:7px;border-left:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(-8deg)}
+#wall-lengths input:hover{border-bottom-color:transparent}
+#wall-lengths input:focus,#wall-lengths .selected-wall-length input:focus{
+  border-bottom-color:transparent;border-radius:3px;outline:1px solid #c5744d;outline-offset:0;background:#fff8f3;
+}
+#wall-lengths>label input,#wall-lengths .selected-wall-length input,#wall-lengths>label input[name=height],#wall-lengths>label input[name=thickness]{
+  width:calc(var(--wall-digits,4)*1ch + 4px);height:19px;min-height:19px;padding:0 2px;border:0;
+}
+#wall-lengths>label{min-height:27px;cursor:text}
+#wall-lengths input:focus,#wall-lengths .selected-wall-length input:focus{outline-offset:-1px}
+#wall-settings.wall-type-popup #wall-types{position:absolute;left:var(--wall-menu-left,130px);top:var(--wall-menu-top);max-width:calc(100% - var(--wall-menu-left,130px) - 6px);z-index:4}
+@media(max-width:350px){#wall-lengths.wall-box-row{gap:2px}#wall-lengths.wall-box-row>label{gap:1px;font-size:.72rem}#wall-lengths.wall-box-row>label input{font-size:.73rem;padding:0 1px;width:calc(var(--wall-digits,4)*1ch + 2px)}#wall-lengths.wall-box-row .wall-actions button{width:22px}}
+#wall-opening{font-size:.77rem;color:#394a5b}
+#wall-opening summary{width:max-content;cursor:pointer;font-weight:700;padding:3px 0}
+.opening-row{display:flex;gap:5px;flex-wrap:wrap;align-items:end;padding:2px 0}
+.opening-row label{font-size:.75rem;gap:2px}.opening-row label[hidden]{display:none}
+.opening-row input{width:55px}.opening-row input,.opening-row select,.opening-row button{min-height:28px;padding:2px 5px;font-size:.77rem;border-radius:4px}
+#opening-error{font-size:.75rem;color:#a23f24}
+#wall-opening{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#wall-opening[hidden],#wall-opening #opening-row[hidden]{display:none}
+#opening-row{gap:4px;padding:0;align-items:center}
+#opening-row label{display:flex;align-items:center;gap:2px;white-space:nowrap}
+#opening-row label[hidden]{display:none}
+#opening-row input{width:43px}
+#opening-row button{padding-inline:4px}
+#opening-error{flex-basis:100%}
+#opening-row{gap:3px}
+#opening-row label{font-size:.69rem}
+#opening-row select{width:88px;padding-inline:4px}
+#opening-row input{width:36px;padding-inline:2px}
+#opening-row button{font-size:.71rem;padding-inline:3px}
+#wall-opening #opening-title,#opening-row label,#opening-row select,#opening-row input,#opening-row button{
+  font-family:var(--vrz-suit-ui-bold);font-size:.75rem;font-weight:700;color:#334155;
+}
+#opening-row input{font-variant-numeric:tabular-nums;text-align:center;appearance:textfield}
+#opening-row input::-webkit-inner-spin-button,#opening-row input::-webkit-outer-spin-button{appearance:none;margin:0}
+#opening-row button{padding-inline:2px}
+#opening-row :is(select,input,button){
+  border-color:transparent;background:transparent;box-shadow:none;
+}
+#opening-row :is(select,input,button):focus,
+#opening-row button:active{
+  color:var(--wall-control-accent);outline:none;
+}
+#opening-row button:disabled{color:#657486;opacity:.65}
+#wall-settings{--wall-control-accent:#9a3412}
+#wall-settings #wall-lengths .selected-wall-length,
+#wall-settings #wall-lengths .selected-wall-length input,
+#wall-settings #wall-lengths input:focus{color:var(--wall-control-accent)}
+#wall-settings #wall-lengths input:focus,
+#wall-settings #wall-lengths .selected-wall-length input:focus{background:transparent;outline:none}
+#wall-settings :is(#wall-lengths input,#opening-row select,#opening-row input,#opening-row button):focus-visible{
+  outline:1px solid var(--wall-control-accent);outline-offset:-1px;
+}
+#opening-position option{color:#334155;background:#fff}
+#opening-row #opening-position{
+  width:calc(3em + 25px);padding-inline:2px;
+}
+#opening-row #opening-position:is([data-position=left],[data-position=right]){
+  width:calc(4em + 25px);
+}
+#opening-row #opening-position[data-position=offset]{width:calc(4.33em + 25px)}
+@supports (field-sizing:content){
+  #opening-row #opening-position[data-position]{field-sizing:content;width:auto}
+}
+#opening-title{display:inline-flex;align-items:center;gap:3px;min-height:27px;white-space:nowrap}
+#wall-joint .wall-joint-icon{
+  display:inline-block;position:relative;width:15px;height:15px;
+  border-top:2px solid currentColor;border-left:2px solid currentColor;
+}
+.wall-joint-icon::before{
+  content:"";position:absolute;inset:0 auto auto 0;width:7px;height:7px;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+}
+.wall-joint-icon::after{
+  content:"";position:absolute;top:0;left:0;width:10.6px;height:1.5px;
+  background:currentColor;transform-origin:left center;transform:rotate(45deg);
+}
+#wall-joint[aria-pressed=true] .wall-joint-icon::after{width:7.5px;transform:none;top:7px}
+#view-tools #wall-joint[hidden]{display:none}
+          .vrz-family-nav {
+            display: block;
+            padding: 2px 6px 0;
+            margin: 0;
+            min-width: 0;
+            box-sizing: border-box;
+          }
+          .vrz-family-tabs {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            width: 100%;
+            min-width: 0;
+            gap: 0;
+          }
+          .vrz-family-tab {
+            flex: 1 1 0;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            min-width: 0;
+            margin: 0;
+            padding: 0 2px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            font-family: var(--vrz-suit-ui-regular);
+            line-height: 1;
+          }
+          .vrz-family-tab:focus-visible {
+            outline: 2px solid #93c5fd;
+            outline-offset: 1px;
+            border-radius: 4px;
+          }
+          .vrz-family-tab.is-disabled,
+          .vrz-family-tab:disabled,
+          .vrz-family-tab[aria-disabled="true"] {
+            cursor: not-allowed;
+            opacity: 0.42;
+            pointer-events: none;
+          }
+          .vrz-family-tab.is-disabled[data-family="tall"],
+          .vrz-family-tab[data-family="tall"]:disabled,
+          .vrz-family-tab[data-family="tall"][aria-disabled="true"] {
+            opacity: 1;
+          }
+          .vrz-family-tab.is-disabled .vrz-family-tab-ko,
+          .vrz-family-tab.is-disabled .vrz-family-tab-en,
+          .vrz-family-tab:disabled .vrz-family-tab-ko,
+          .vrz-family-tab:disabled .vrz-family-tab-en,
+          .vrz-family-tab[aria-disabled="true"] .vrz-family-tab-ko,
+          .vrz-family-tab[aria-disabled="true"] .vrz-family-tab-en {
+            color: #94a3b8 !important;
+          }
+          .vrz-family-tab.is-disabled .vrz-family-tab-icon,
+          .vrz-family-tab:disabled .vrz-family-tab-icon,
+          .vrz-family-tab[aria-disabled="true"] .vrz-family-tab-icon {
+            color: #94a3b8 !important;
+          }
+          .vrz-family-tab-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            flex: 0 0 14px;
+            margin-right: 4px;
+            overflow: visible;
+            color: #6f7d92;
+          }
+          .vrz-family-tab-icon svg {
+            display: block;
+            width: 14px;
+            height: 14px;
+            overflow: visible;
+          }
+          .vrz-family-tab-ko {
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1;
+            color: #6f7d92;
+            white-space: nowrap;
+            flex: 0 0 auto;
+            margin-right: 2px;
+          }
+          .vrz-family-tab-en {
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 600;
+            line-height: 1;
+            color: #94a3b8;
+            white-space: nowrap;
+            flex: 0 0 auto;
+          }
+          .vrz-family-tab[data-family="wall"]:not(.active) .vrz-family-tab-ko,
+          .vrz-family-tab[data-family="wall"]:not(.active) .vrz-family-tab-en,
+          .vrz-family-tab[data-family="base"]:not(.active) .vrz-family-tab-ko,
+          .vrz-family-tab[data-family="base"]:not(.active) .vrz-family-tab-en,
+          .vrz-family-tab[data-family="tall"]:not(.active) .vrz-family-tab-ko,
+          .vrz-family-tab[data-family="tall"]:not(.active) .vrz-family-tab-en {
+            color: #111111;
+          }
+          .vrz-family-tab[data-family="wall"]:not(.active) .vrz-family-tab-icon { color: #5a6fb8; }
+          .vrz-family-tab[data-family="base"]:not(.active) .vrz-family-tab-icon { color: #7a5db5; }
+          .vrz-family-tab[data-family="tall"]:not(.active) .vrz-family-tab-icon { color: #5e3f7a; }
+          .vrz-family-tab.is-disabled[data-family="tall"] .vrz-family-tab-ko,
+          .vrz-family-tab.is-disabled[data-family="tall"] .vrz-family-tab-en,
+          .vrz-family-tab[data-family="tall"]:disabled .vrz-family-tab-ko,
+          .vrz-family-tab[data-family="tall"]:disabled .vrz-family-tab-en {
+            color: #111111 !important;
+          }
+          .vrz-family-tab.is-disabled[data-family="tall"] .vrz-family-tab-icon,
+          .vrz-family-tab[data-family="tall"]:disabled .vrz-family-tab-icon {
+            color: #5e3f7a !important;
+          }
+          #vrz_family_nav[data-vrz-family-active="base"] .vrz-family-tab[data-family="base"] .vrz-family-tab-ko {
+            color: #c2410c !important;
+          }
+          #vrz_family_nav[data-vrz-family-active="tall"] .vrz-family-tab[data-family="tall"] .vrz-family-tab-ko {
+            color: #5e3f7a !important;
+          }
+          #vrz_family_nav[data-vrz-family-active="wall"] .vrz-family-tab[data-family="wall"] .vrz-family-tab-ko {
+            color: #3D6FA8 !important;
+          }
+          #vrz_family_nav[data-vrz-family-active="base"] .vrz-family-tab[data-family="base"] .vrz-family-tab-en {
+            color: #ea580c !important;
+          }
+          #vrz_family_nav[data-vrz-family-active="tall"] .vrz-family-tab[data-family="tall"] .vrz-family-tab-en {
+            color: #7d5a9a !important;
+          }
+          #vrz_family_nav[data-vrz-family-active="wall"] .vrz-family-tab[data-family="wall"] .vrz-family-tab-en {
+            color: #5B8FC9 !important;
+          }
+          #vrz_family_nav[data-vrz-family-active="base"] .vrz-family-tab[data-family="base"] .vrz-family-tab-icon {
+            color: #c2410c !important;
+          }
+          #vrz_family_nav[data-vrz-family-active="tall"] .vrz-family-tab[data-family="tall"] .vrz-family-tab-icon {
+            color: #5e3f7a !important;
+          }
+          #vrz_family_nav[data-vrz-family-active="wall"] .vrz-family-tab[data-family="wall"] .vrz-family-tab-icon {
+            color: #4A7EC4 !important;
+          }
+          .vrz-family-track {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            width: 100%;
+            height: 3px;
+            margin-top: 2px;
+            gap: 0;
+          }
+          .vrz-family-track-seg {
+            flex: 1 1 0;
+            height: 3px;
+            border-radius: 2px;
+            background: #e2e8f0;
+          }
+          #vrz_family_nav[data-vrz-family-active="base"] .vrz-family-track-seg[data-vrz-family-track="base"] {
+            background: #f08f69;
+          }
+          #vrz_family_nav[data-vrz-family-active="tall"] .vrz-family-track-seg[data-vrz-family-track="tall"] {
+            background: #b08cc8;
+          }
+          #vrz_family_nav[data-vrz-family-active="wall"] .vrz-family-track-seg[data-vrz-family-track="wall"] {
+            background: #7EB3E0;
+          }
+          :is(#family-base,#family-wall) .vrz-json-c04-btn {
+            height: var(--vrz04-submenu-item-height);
+            border-radius: var(--vrz04-submenu-item-radius);
+            border: 1px solid var(--vrz04-submenu-item-border);
+            background: var(--vrz04-submenu-item-bg);
+            color: var(--vrz04-submenu-item-text);
+            font-family: var(--vrz04-submenu-item-font-family);
+            font-size: var(--vrz04-submenu-item-font-size);
+            font-weight: var(--vrz04-submenu-item-font-weight);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 0 6px;
+          }
+          :is(#family-base,#family-wall) .vrz-json-c04-btn.has-icon {
+            justify-content: flex-start;
+            text-align: left;
+            font-size: var(--vrz04-submenu-grid-label-fs);
+            padding: 0 3px;
+            gap: 2px;
+          }
+          :is(#family-base,#family-wall) .vrz-json-c04-btn .vrz-json-c04-label,
+          :is(#family-base,#family-wall) .vrz-json-c04-btn.has-icon .vrz-json-c04-label {
+            font-family: var(--vrz-suit-ui-bold);
+            font-size: var(--vrz04-submenu-grid-label-fs);
+            font-weight: 700 !important;
+            font-synthesis: weight !important;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+#module-options{padding:0 6px 6px;border:0;background:transparent}
+#module-options #family-tabs{gap:0;flex-wrap:nowrap}
+#module-options #family-tabs .vrz-family-tab{border:0;padding:0 2px;background:transparent}
+#module-options .vrz-family-tab-icon svg{display:block;width:100%;height:100%}
+:is(#family-base,#family-wall).vrz-json-c04-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:3px;
+  --vrz04-submenu-item-height:28px;--vrz04-submenu-item-radius:6px;
+  --vrz04-submenu-item-border:#B8B2A8;--vrz04-submenu-item-bg:#F4F3F2;
+  --vrz04-submenu-item-text:#5B544A;--vrz04-submenu-grid-label-fs:10px;
+  --vrz04-submenu-item-font-family:var(--vrz-suit-ui-bold);--vrz04-submenu-item-font-size:11px;
+  --vrz04-submenu-item-font-weight:700;
+}
+:is(#family-base,#family-wall)[hidden]{display:none}
+:is(#family-base,#family-wall) .vrz-json-c04-btn{width:100%;min-width:0;min-height:0;box-sizing:border-box;letter-spacing:-.02em}
+:is(#family-base,#family-wall) .vrz-json-c04-btn[aria-disabled=true]{cursor:default}
+:is(#family-base,#family-wall) .vrz-module-icon{width:14px;height:14px;flex:none}
+:is(#family-base,#family-wall) .vrz-module-icon svg{display:block;width:100%;height:100%}
+#status:empty{display:none}
+#front-tools{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:5px 5px 3px}
+#front-tools-left,#front-tools-right{display:flex;align-items:center}
+#front-tools #view-toolbar-shell{justify-self:center}
+#front-tools-right{margin:0;justify-self:end}
+#front-tools #view-tools{display:flex;flex-wrap:nowrap;justify-content:center;gap:0;padding:0}
+#front-tools #view-tools :is(#show-plan,#show-elevation,#show-3d,#wall-joint){min-width:0;width:28px;flex:0 0 28px}
+#front-tools #view-tools :is(#elevation-wall,#open-wall-settings){display:inline-flex;flex-flow:row nowrap;align-items:center;gap:4px;width:auto;flex:none;white-space:nowrap}
+#front-tools #view-tools .wall-chevron{flex:none}
+#front-tools #view-tools #open-wall-settings{margin-left:0}
+#front-tools #view-tools :is(#elevation-wall,#open-wall-settings){gap:2px}
+@media(max-width:380px){
+  #front-tools-left>button,#front-tools-right>button{width:26px;flex:0 0 26px}
+  #front-tools #view-tools :is(#show-plan,#show-elevation,#show-3d,#wall-joint){width:24px;flex-basis:24px}
+  #front-tools #view-tools :is(#elevation-wall,#open-wall-settings){padding-inline:2px}
+}
+#front-tools-left>button,#front-tools-right>button{width:26px;flex-basis:26px}
+#front-tools #view-tools :is(#show-plan,#show-elevation,#show-3d,#wall-joint){width:24px;flex-basis:24px}
+#editor .fields{
+  grid-template-columns:repeat(3,max-content) max-content;
+  column-gap:6px;row-gap:0;justify-content:start;align-items:center;
+}
+#editor .dimension-pair{grid-template-columns:auto max-content;gap:4px;font-size:12px}
+#editor .fields input:not([type=checkbox]){
+  box-sizing:border-box;width:calc(5ch + 10px);height:24px;min-height:24px;
+  padding:0 3px;border-radius:4px;font-size:12px;color:#334155;
+}
+#editor .fields input[readonly]{background:#dfe4ea;color:#334155}
+#editor .fields .inline-check{font-size:11px;gap:4px;min-height:24px}
+#editor .fields .inline-check input{width:15px;height:15px;margin:0}
+#storage-card summary,#accessory-tools summary{min-height:34px;padding:3px 4px;gap:5px}
+#storage-card summary .option-label,#accessory-tools summary .option-label{font-size:12px;font-weight:700}
+#storage-card .quick-options{gap:4px}
+#storage-card .quick-options select{
+  min-height:23px;height:23px;padding:0 18px 0 4px;border-radius:4px;
+  background-position:right 5px center;font-size:11px;color:#334155;
+}
+#selection-tools button,#modules button{min-height:28px;padding:3px 7px;border-radius:6px;font-size:11px}
+#selection-editor{gap:5px}
+#editor{padding-block:7px;gap:0}
+#editor h2{margin:0 0 4px;line-height:1.2}
+#editor .fields{margin:0 0 3px}
+#storage-card,#accessory-tools{margin:0;gap:0}
+#storage-card summary,#accessory-tools summary{min-height:28px;padding:1px 3px;gap:4px}
+#storage-card .option-icon,#accessory-tools .option-icon{width:16px;height:16px;flex-basis:16px}
+#storage-card .quick-options .inline-check{min-height:23px} #storage-card .quick-options input[type=checkbox]{width:15px;height:15px;margin:0}
+#accessory-panel{padding-block:7px}
+#accessory-tools .detail-options{padding:4px}
+#accessory-tools .detail-options :is(input:not([type=checkbox]),select,button){min-height:24px;padding-block:0}
+#accessory-tools .detail-options .inline-check{min-height:24px}
+#modules button,#selection-tools button{font-weight:500}
+#modules button[aria-pressed=true],#selection-tools button[aria-pressed=true]{font-weight:700}
+select[data-inline-picker][hidden]{display:none!important}
+.common-picker-list{right:auto;min-width:100%;width:max-content;max-width:min(180px,70vw)}
+.common-picker-list button{white-space:normal}
+#storage-card .common-picker>button,#accessory-tools .common-picker>button{
+  min-height:23px;padding:0 4px;background:#fff;color:#334155;border-radius:4px;
+  font-size:11px;gap:5px;white-space:nowrap;
+}
+#storage-card .common-picker-list{left:auto;right:0}
+#opening-row .common-picker>button{min-height:28px;gap:4px;white-space:nowrap}
+#opening-row .common-picker-list{min-width:86px}
+#opening-row .common-picker-list button{width:100%;text-align:left}
+/* VRZ card 05 shared field dimensions (ui/main_dialog.html). */
+#storage-card{
+  --card-field-h:22px;--card-field-fs:12px;
+  --card-notch-w:calc(3ch + 8px);--card-inset-w:calc(3ch + 10px);
+  --card-shelf-w:calc(5ch + 8px);--card-state-w:calc(7ch + 22px);
+  --card-side-w:calc(2ch + 22px);
+}
+#storage-card .detail-options{padding:4px 8px;gap:4px}
+#storage-card .quick-options select,#storage-card .detail-options :is(input[type=number],select){
+  box-sizing:border-box;height:var(--card-field-h);min-height:var(--card-field-h);
+  min-width:0;margin:0;padding:0 4px;font:500 var(--card-field-fs)/20px var(--vrz-suit-ui-bold);
+  border:1px solid #98a3b3;border-radius:4px;background-color:#fff;color:#334155;
+}
+#storage-card :is(.quick-options,.detail-options) select{
+  padding-right:18px;background-position:right 5px center;background-size:8px 5px;
+}
+#storage-card .quick-options select{text-align-last:right}
+#storage-card .detail-options input[type=number]{text-align:center;appearance:textfield}
+#storage-card .detail-options input::-webkit-inner-spin-button{appearance:none}
+#storage-card .detail-options input[readonly]{background:#f0f2f5}
+#storage-card [data-key=channel] .quick-options select{width:84px}
+#storage-card :is([data-key=door],[data-key=shelf]) .quick-options select:last-child{width:var(--card-state-w)}
+#storage-card :is(.channel-notch,.hinge-params){grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px}
+#storage-card :is(.channel-notch,.hinge-params) label,#storage-card .hinge-positions label{
+  display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;font-weight:700;color:#3a4049;
+}
+#storage-card .channel-notch input{width:var(--card-notch-w)}
+#storage-card :is(.hinge-params,.hinge-positions) input[type=number]{width:var(--card-inset-w)}
+#storage-card .hinge-options{padding:0}
+#storage-card .hinge-positions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:0 8px 4px}
+#storage-card .hinge-positions>div{display:grid;gap:3px;justify-items:center}
+#storage-card .hinge-positions>div+div{border-left:1px solid #d8dde4}
+#storage-card .hinge-params .inline-check{min-height:22px;white-space:normal}
+#storage-card .hinge-params .inline-check input{height:15px;min-height:15px;width:15px}
+#storage-card .door-detail-row{
+  display:grid;grid-template-columns:calc(2ch + 4px) var(--card-notch-w) var(--card-notch-w) calc(4ch + 8px) var(--card-side-w) var(--card-state-w);
+  justify-content:space-between;align-items:center;text-align:center;
+}
+#storage-card .door-detail-row.no-swing-side{
+  grid-template-columns:calc(2ch + 4px) var(--card-notch-w) var(--card-notch-w) calc(4ch + 8px) var(--card-state-w);
+}
+#storage-card :is(.door-detail-row,.shelf-tier)>:is(input,select){width:100%}
+#storage-card .door-detail select{text-align-last:center}
+#storage-card .shelf-tier{
+  display:grid;grid-template-columns:minmax(48px,1fr) var(--card-shelf-w) var(--card-shelf-w) var(--card-state-w);
+  gap:4px;align-items:center;
+}
+#storage-card .shelf-tier input[type=number]{text-align:right}
+#storage-card :is(.door-detail-head,.channel-notch,.hinge-positions,.shelf-tier){font-size:11px;font-weight:700;color:#3a4049}
+#storage-card .common-picker>button{
+  box-sizing:border-box;height:var(--card-field-h);min-height:var(--card-field-h);
+  padding:0 18px 0 4px;display:block;position:relative;line-height:20px;
+  border:1px solid #98a3b3;border-radius:4px;background:#fff;color:#334155;
+  font-size:var(--card-field-fs);font-weight:500;text-align:center;
+}
+#storage-card .common-picker>button::after{
+  position:absolute;right:5px;top:50%;margin-top:-2.5px;
+}
+#storage-card .quick-options .common-picker>button{text-align:right}
+#storage-card .quick-options .common-picker>button:disabled{opacity:.5}
+#storage-card [data-key=channel] .quick-options .common-picker{width:84px}
+#storage-card :is([data-key=door],[data-key=shelf]) .quick-options .common-picker:last-child{width:var(--card-state-w)}
+#storage-card .common-picker:has(>button[aria-expanded=true]){z-index:10}
+#storage-card :is(input,select):disabled{opacity:.5}
+#storage-card .column-split{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;font-weight:700}
+#storage-card .column-split button{min-height:30px;padding:2px 8px;font-size:12px}
+#storage-card .column-split button[aria-pressed=true]{background:#fff0df;border-color:#c68142}
+#storage-card details[data-no-expand] summary{cursor:default}
+#storage-card details[data-no-expand] summary::after{opacity:.42}
+@media (max-width:600px), (pointer:coarse){
+  #selection-editor{row-gap:10px}
+  #selection-tools{row-gap:8px}
+  #accessory-tools{row-gap:8px}
+  #storage-card .detail-options,#storage-card .hinge-positions>div,
+  #accessory-tools .detail-options,#accessory-tools .vrz-ep-grid,
+  #accessory-tools .vrz-accessory-dim-row{row-gap:8px}
+}
+#storage-card>details{margin:0;padding:0}
+#storage-card>details>summary{box-sizing:border-box;height:34px;min-height:34px;margin:0}
+#storage-card summary .inline-check{min-height:23px}
+#storage-card .quick-options{flex-wrap:nowrap}
+#storage-card .quick-options .common-picker>button{height:23px;padding-block:0;line-height:1}
+#cabinet-toolbar{display:flex;align-items:center;gap:6px;min-width:0}
+#cabinet-toolbar #modules:empty{display:none}
+#cabinet-toolbar #modules{
+  display:flex;flex:1;gap:4px;min-width:0;flex-wrap:nowrap;
+  overflow-x:auto;scrollbar-width:none;
+}
+#cabinet-toolbar #modules::-webkit-scrollbar{display:none}
+#cabinet-toolbar #selection-tools{flex:none;margin:0;align-items:center}
+#cabinet-toolbar #selection-tools :is(#edit-module,#edit-accessories)[aria-pressed=true]{display:none}
+#cabinet-toolbar :is(#modules,#selection-tools) button{
+  flex:none;min-height:30px;padding:2px 6px;border-radius:4px;
+  white-space:nowrap;
+}
+#cabinet-toolbar #modules.accessory-selection button{display:inline-flex;align-items:center;gap:4px}
+#cabinet-toolbar #modules.accessory-selection button::before{
+  content:"";width:9px;height:9px;flex:none;box-sizing:border-box;
+  border:1px solid currentColor;border-radius:50%;
+}
+#cabinet-toolbar #modules.accessory-selection button[aria-pressed=true]::before{background:currentColor}
+#module-options{--module-gap:clamp(6px,1.8vw,10px)}
+#module-options #family-tabs .vrz-family-tab{min-height:44px;gap:2px}
+#module-options .vrz-family-tab-ko{font-size:clamp(12px,3.65vw,15px)}
+#module-options .vrz-family-tab-en{font-size:clamp(9px,2.65vw,11px)}
+#module-options :is(#family-base,#family-wall).vrz-json-c04-grid{
+  gap:var(--module-gap);margin-top:var(--module-gap);--vrz04-submenu-item-height:40px;
+  --vrz04-submenu-grid-label-fs:clamp(12px,3.4vw,14px);
+}
+#module-options :is(#family-base,#family-wall) .vrz-json-c04-btn.has-icon{
+  gap:4px;padding-inline:4px;
+}
+#module-options #family-tall:not([hidden]){margin-top:var(--module-gap)}
+#module-options #family-tall button{min-height:40px}
+#module-options .vrz-json-c04-grid .vrz-module-icon{width:16px;height:16px}
+#module-options :is(#family-base,#family-wall) .vrz-json-c04-btn.has-icon .vrz-json-c04-label{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+#cabinet-toolbar #quick-add-cabinet{flex:none;min-height:30px;padding:2px 5px;border-radius:4px;white-space:nowrap;font-size:11px;font-weight:700;color:#9a3412}
+.cabinet-snap-guide{position:absolute;height:2px;background:#ea580c;transform-origin:0 50%;pointer-events:none;z-index:2}
+#cabinet-toolbar #modules button[aria-pressed=true]{background:#edf5ff;border-color:#82aef2;color:#174b9e}
+#cabinet-toolbar #selection-tools :is(#rotate-cabinet,#move-cabinet){
+  display:grid;place-items:center;box-sizing:border-box;width:24px;height:30px;min-height:30px;padding:0;color:#1763d6;font-size:17px;line-height:1;
+}
+#cabinet-toolbar #selection-tools :is(#rotate-cabinet,#move-cabinet)[hidden]{display:none}
+
+@media (max-width:600px), (pointer:coarse){
+  .view3d canvas,.plan svg{height:clamp(170px,36dvh,320px)}
+  #editor,#accessory-panel{padding-block:8px}
+  #editor .fields{margin-bottom:6px}
+  #editor .fields .dimension-pair{font-size:15px}
+  #editor .fields .inline-check{font-size:13px}
+  #editor .fields input:not([type=checkbox]){
+    width:46px;height:26px;min-height:26px;font-size:16px;font-weight:600;
+    font-variant-numeric:tabular-nums;
+  }
+  #storage-card>details>summary,#accessory-tools>details>summary{
+    height:auto;min-height:44px;padding-block:4px;
+  }
+  #storage-card summary .option-label,#accessory-tools summary .option-label{
+    font-size:clamp(13px,3.85vw,15px);
+  }
+  #storage-card{--card-field-h:29px;--card-field-fs:13px}
+  #storage-card .quick-options .common-picker>button,#storage-card .quick-options select{
+    height:29px;min-height:29px;font-size:13px;
+  }
+  #storage-card summary .inline-check{min-height:36px}
+  #accessory-tools{row-gap:4px}
+  #accessory-tools .detail-options :is(input:not([type=checkbox]),select,button),
+  #accessory-tools .detail-options .inline-check{min-height:29px}
+  #cabinet-toolbar #quick-add-cabinet,
+  #cabinet-toolbar :is(#modules,#selection-tools) button{
+    min-height:28px;padding-block:1px;font-size:13px;
+  }
+  #cabinet-toolbar #selection-tools :is(#rotate-cabinet,#move-cabinet){
+    width:26px;height:28px;min-height:28px;padding:0;font-size:17px;
+  }
+  #module-options :is(#family-base,#family-wall).vrz-json-c04-grid{--vrz04-submenu-item-height:44px;--vrz04-submenu-grid-label-fs:clamp(13px,3.7vw,15px)}
+  #module-options #family-tall button{min-height:44px;font-size:14px}
+}
+#selection-editor{row-gap:8px;color:#202a36}
+#cabinet-toolbar{min-height:42px;gap:5px}
+#cabinet-toolbar #quick-add-cabinet{
+  min-height:36px;padding:0 9px;border:1px solid #2458a7;border-radius:8px;
+  background:#2458a7;color:#fff;font-size:12px;
+}
+#cabinet-toolbar :is(#modules,#selection-tools) button{border-color:#d7dfe9;border-radius:7px}
+#cabinet-toolbar #modules button[aria-pressed=true]{background:#eaf2ff;border-color:#9dbdf1;color:#174b9e}
+#editor,#accessory-panel,#common-options{
+  background:#fff;border:1px solid #dce3ec;border-radius:12px;box-shadow:0 2px 8px #1e344b0a;
+}
+#editor{padding:8px 10px}
+#editor .fields{margin:0}
+#cabinet-details{margin-top:7px;border-top:1px solid #e8edf3}
+#cabinet-details>summary{
+  display:flex;align-items:center;justify-content:space-between;min-height:32px;
+  color:#334155;font-size:12px;font-weight:700;cursor:pointer;list-style:none;
+}
+#cabinet-details>summary::-webkit-details-marker{display:none}
+#cabinet-details>summary::after{
+  content:"";width:6px;height:6px;margin-right:5px;border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;transform:rotate(45deg);
+}
+#cabinet-details[open]>summary::after{transform:rotate(225deg)}
+#module-options .vrz-json-c04-btn.has-icon{background:#f8fafc;border-color:#d8e1ec;color:#273649}
+#module-options .vrz-json-c04-btn.has-icon:not([aria-disabled=true]){border-color:#9dbdf1;background:#edf5ff;color:#174b9e;box-shadow:none}
+</style>
+<main>
+
+<div id="toolbar-shell"><div id="front-tools" role="group" aria-label="VRZ 작업 도구"><div id="front-tools-left">
+<button id="open-common" type="button" aria-expanded="false" aria-controls="common-options" aria-label="공통사항"><span class="toolbar-glyph tool-common" aria-hidden="true"></span></button>
+<button id="open-modules" type="button" aria-expanded="false" aria-controls="module-options" aria-label="모듈"><span class="toolbar-glyph tool-modules" aria-hidden="true"></span></button>
+
+  
+
+
+
+
+</div><div id="view-toolbar-shell">
+<nav id="view-tools" class="view-tabs" aria-label="보기와 벽체 설정">
+<button id="show-plan" type="button" aria-label="평면" aria-pressed="true"><span class="view-icon view-icon-plan" aria-hidden="true"><i class="plan-partition"></i><i class="plan-door"></i></span></button>
+<button id="show-elevation" type="button" aria-label="입면" aria-pressed="false"><span class="view-icon view-icon-elevation" aria-hidden="true"><i class="elevation-doors"></i><i class="elevation-hardware"></i></span></button>
+<div id="elevation-wall-control" hidden><button id="elevation-wall" type="button" aria-label="입면 벽 선택" aria-expanded="false" aria-controls="elevation-wall-list"><span id="elevation-wall-label">A 벽</span><span class="elevation-wall-chevron" aria-hidden="true"></span></button><div id="elevation-wall-list" role="group" aria-label="입면 벽 목록" hidden></div></div>
+<button id="show-3d" type="button" aria-label="3D" aria-pressed="false"><span class="view-icon view-icon-3d" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span></button>
+<button id="open-wall-settings" type="button" aria-label="벽체" aria-expanded="false" aria-controls="wall-settings"><span id="wall-type-label">벽체</span> <span class="wall-chevron" aria-hidden="true"></span></button><button id="wall-joint" type="button" aria-label="모서리 직각 연결" aria-pressed="false" title="현재 사선 연결 · 눌러서 직각 연결" hidden><span class="wall-joint-icon" aria-hidden="true"></span></button>
+</nav>
+<div id="view-tools-tip" class="toolbar-tip" role="tooltip" hidden></div>
+</div><div id="front-tools-right" role="group" aria-label="모델 보기와 저장"><button hidden id="preview-door-toggle" aria-pressed="false" type="button" disabled aria-label="문 열기"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjwhLS0gcGVuLWV4cG9ydCAyMDI2LTA2LTE4IDE0OjE3OjUxIGZyb20gdnJ6X3Rvb2xiYXJfaWNvbnMucGVuIC0tPg0KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPHJlY3QgeD0iNiIgeT0iMy41IiB3aWR0aD0iMjAiIGhlaWdodD0iMjEiIHJ4PSIxIiBmaWxsPSIjRjJGMkYyIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMC43NSIvPg0KICA8cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iNy41IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSIxNi41IiB5PSI2IiB3aWR0aD0iNy41IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cGF0aCBkPSJNIDggNiBMIDIgMTEgTCAyIDIyLjUgTCA4IDIzLjUgWiIgZmlsbD0iI0ZGN0ExOCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNyIvPg0KICA8cGF0aCBkPSJNIDI0IDYgTCAzMCAxMSBMIDMwIDIyLjUgTCAyNCAyMy41IFoiIGZpbGw9IiNGRjdBMTgiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIwLjciLz4NCiAgPHJlY3QgeD0iNC43NSIgeT0iMTQiIHdpZHRoPSIwLjUiIGhlaWdodD0iNCIgcng9IjEiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZT0ibm9uZSIvPg0KICA8cmVjdCB4PSIyNi43NSIgeT0iMTQiIHdpZHRoPSIwLjUiIGhlaWdodD0iNCIgcng9IjEiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZT0ibm9uZSIvPg0KPC9zdmc+DQo=" alt=""></button><button hidden id="preview-drawer-toggle" type="button" disabled data-disabled-hint="서랍장 형상이 추가되면 사용할 수 있습니다." aria-label="서랍 열기"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjwhLS0gcGVuLWV4cG9ydCAyMDI2LTA2LTE4IDE0OjE3OjUxIGZyb20gdnJ6X3Rvb2xiYXJfaWNvbnMucGVuIC0tPg0KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPHJlY3QgeD0iNiIgeT0iMy41IiB3aWR0aD0iMjAiIGhlaWdodD0iMjEiIHJ4PSIxIiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMC43NSIvPg0KICA8cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI4IiB5PSIxMC44IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI4IiB5PSIxNS4zNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjAuNTUiIHJ4PSIxIiBmaWxsPSIjRDhEOEQ4IiBzdHJva2U9Im5vbmUiLz4NCiAgPHJlY3QgeD0iNCIgeT0iMTciIHdpZHRoPSIyNCIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iI0ZGN0ExOCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNyIvPg0KICA8cmVjdCB4PSI0IiB5PSIxNyIgd2lkdGg9IjIuNiIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iI0U4NUQwNCIgc3Ryb2tlPSJub25lIi8+DQogIDxyZWN0IHg9IjExIiB5PSIyMC4yIiB3aWR0aD0iOSIgaGVpZ2h0PSIwLjg1IiByeD0iMSIgZmlsbD0iIzFFMUUxRSIgc3Ryb2tlPSJub25lIi8+DQo8L3N2Zz4NCg==" alt=""></button><button id="save" type="button" aria-label="파일 저장" disabled><span class="save-icon" aria-hidden="true"></span></button><button type="button" id="open-help" aria-label="도움말"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjwhLS0gcGVuLWV4cG9ydCAyMDI2LTA2LTE4IDE0OjE3OjUxIGZyb20gdnJ6X3Rvb2xiYXJfaWNvbnMucGVuIC0tPg0KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPHJlY3QgeD0iNiIgeT0iMy41IiB3aWR0aD0iMjAiIGhlaWdodD0iMjEiIHJ4PSIxIiBmaWxsPSIjRjJGMkYyIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMC43NSIvPg0KICA8cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI4IiB5PSIxMC44IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI3IiB5PSIxNi41IiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjEiIGZpbGw9IiNGRjdBMTgiIHN0cm9rZT0ibm9uZSIvPg0KICA8Y2lyY2xlIGN4PSI3LjUiIGN5PSI1IiByPSI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjdBMTgiIHN0cm9rZS13aWR0aD0iMS4yNSIvPg0KICA8cmVjdCB4PSIzLjYiIHk9IjEwLjIiIHdpZHRoPSIzLjQiIGhlaWdodD0iMS4xIiByeD0iMC41IiBmaWxsPSIjRkY3QTE4IiBzdHJva2U9Im5vbmUiIHRyYW5zZm9ybT0icm90YXRlKDU0LjcgNS4zIDEwLjc1KSIvPg0KICA8dGV4dCB4PSIxNiIgeT0iMjEuNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjUuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0ZGRkZGRiI+SEVMUDwvdGV4dD4NCjwvc3ZnPg0K" alt=""></button></div></div><div id="toolbar-tip" class="toolbar-tip" role="tooltip" hidden></div></div>
+
+<section id="wall-settings" aria-label="벽체 설정" hidden><form id="wall-form">
+<input type="hidden" name="type" value="">
+<div id="wall-types" role="group" aria-label="벽체 모양" hidden>
+<button type="button" data-wall-type="line" aria-pressed="false">일자형</button>
+<button type="button" data-wall-type="l" aria-pressed="false">ㄱ자형</button>
+<button type="button" data-wall-type="u" aria-pressed="false">ㄷ자형</button>
+<button type="button" data-wall-type="box" aria-pressed="false">ㅁ자형</button>
+<button type="button" data-wall-type="" aria-pressed="false">없음</button>
+</div>
+<div id="wall-controls" hidden>
+<div id="wall-lengths" class="wall-dim-row">
+<label class="room-dimension">A<input name="room_width" aria-label="A 평면 가로" type="number" min="300" max="15000" value="3600" required></label>
+<label class="room-dimension">B<input name="room_depth" aria-label="B 평면 세로" type="number" min="300" max="15000" value="2800" required></label>
+<label data-wall-length="a">A<input name="a" aria-label="A 기준 벽 길이" type="number" min="300" max="15000" value="5000" required></label>
+<label data-wall-length="b">B<input name="b" aria-label="B 오른쪽 벽 길이" type="number" min="300" max="15000" value="2400" required></label>
+<label data-wall-length="c">C<input name="c" aria-label="C 왼쪽 벽 길이" type="number" min="300" max="15000" value="1200" required></label>
+<label data-wall-length="d" hidden>D<input name="d" aria-label="D 맞은편 벽 길이" type="number" min="300" max="15000" value="3600" required disabled></label>
+<label>H<input name="height" aria-label="벽 높이" type="number" min="300" max="6000" value="2300" required></label>
+<label>T<input name="thickness" aria-label="벽 두께" type="number" min="50" max="600" value="200" required></label>
+<div class="wall-actions" role="group" aria-label="벽체 방향">
+<button type="button" id="wall-rotate" aria-label="90° 회전" title="90° 회전"><span aria-hidden="true">↻</span></button>
+<button type="button" id="wall-mirror" aria-label="좌우 반전" title="좌우 반전" aria-pressed="false"><span class="wall-mirror-icon" aria-hidden="true"></span></button>
+</div>
+</div>
+<div id="wall-opening" hidden>
+<span id="opening-title">개구부 · <span id="opening-wall-name">A 벽</span></span>
+<div id="opening-row" class="opening-row">
+<label>위치<select id="opening-position"><option value="left">왼쪽 끝</option><option value="center" selected>가운데</option><option value="right">오른쪽 끝</option><option value="offset">직접 지정</option></select></label>
+<label>폭<input id="opening-width" type="number" min="1" value="900"></label>
+<label id="opening-offset-field" hidden>시작<input id="opening-offset" type="number" min="0" value="0"></label>
+<button type="button" id="apply-opening">적용</button>
+<button type="button" id="remove-opening" disabled>삭제</button>
+</div>
+<p id="opening-error" role="status" hidden></p>
+</div>
+<p id="wall-status" role="status" hidden></p>
+</div>
+</form></section>
+<div class="plan" id="plan-view">
+<svg id="plan" viewBox="-780 -440 5160 3680" aria-label="가로 3600mm 세로 2800mm 주방 평면">
+<defs><pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#dbe5e5" stroke-width="8"/></pattern></defs>
+<rect id="room" width="3600" height="2800" fill="url(#grid)" stroke="#59616a" stroke-width=".85" vector-effect="non-scaling-stroke"/>
+<text id="empty-plan-width" x="1800" y="-255" text-anchor="middle" dominant-baseline="central" font-size="265" font-weight="700" fill="#243444">3600</text>
+<text id="empty-plan-depth" x="-425" y="1400" text-anchor="middle" dominant-baseline="central" font-size="265" font-weight="700" fill="#243444">2800</text>
+<g id="cabinet" hidden><rect fill="#b6ded5" stroke="#006c62" stroke-width="30"/><text text-anchor="middle" fill="#164941" font-size="110" pointer-events="none">하부장</text></g>
+</svg>
+</div>
+<div class="view3d" id="view-3d" hidden>
+<canvas id="preview" aria-label="주방 평면과 3D 미리보기"></canvas><div id="wall-markers" aria-label="벽 길이 편집" hidden></div><div id="zone-markers" aria-hidden="true"></div>
+<nav id="camera-controls" aria-label="카메라 조작">
+<button id="orbit-mode" type="button" aria-label="회전" aria-pressed="true"><span class="camera-icon camera-orbit" aria-hidden="true"></span></button>
+<button id="pan-mode" type="button" aria-label="손바닥" aria-pressed="false"><span class="camera-icon camera-pan" aria-hidden="true"></span></button>
+<button id="reset-view" type="button" aria-label="시점 초기화"><span class="camera-icon camera-reset" aria-hidden="true"></span></button>
+<span id="camera-tools-tip" class="toolbar-tip" role="tooltip" hidden></span>
+</nav>
+</div>
+
+<section id="module-options" class="workspace-panel" aria-label="모듈 선택" hidden>
+<nav id="vrz_family_nav" class="vrz-family-nav" role="tablist" aria-label="장 유형" data-vrz-family-active="base">
+          <div class="vrz-family-tabs" id="family-tabs">
+            <button type="button" class="vrz-family-tab" data-family="wall" role="tab" id="vrz_family_tab_wall" aria-selected="false" aria-controls="family-wall">
+              <span class="vrz-family-tab-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/></svg></span>
+              <span class="vrz-family-tab-ko">상부장</span><span class="vrz-family-tab-en">Wall</span>
+            </button>
+            <button type="button" class="vrz-family-tab active" data-family="base" role="tab" id="vrz_family_tab_base" aria-selected="true" aria-controls="family-base">
+              <span class="vrz-family-tab-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 15h18"/></svg></span>
+              <span class="vrz-family-tab-ko">하부장</span><span class="vrz-family-tab-en">Base</span>
+            </button>
+            <button type="button" class="vrz-family-tab" data-family="tall" role="tab" id="vrz_family_tab_tall" aria-selected="false" aria-controls="family-tall">
+              <span class="vrz-family-tab-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="6" height="14" x="3" y="5" rx="2"/><rect width="6" height="14" x="15" y="5" rx="2"/></svg></span>
+              <span class="vrz-family-tab-ko">키큰장</span><span class="vrz-family-tab-en">Tower</span>
+            </button>
+          </div>
+          <div class="vrz-family-track" aria-hidden="true">
+            <span class="vrz-family-track-seg" data-vrz-family-track="wall"></span>
+            <span class="vrz-family-track-seg" data-vrz-family-track="base"></span>
+            <span class="vrz-family-track-seg" data-vrz-family-track="tall"></span>
+          </div>
+        </nav>
+<div id="family-wall" class="module-family vrz-json-c04-grid" hidden>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-wall-module="upper_storage" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#5a6fb8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 14h16"/></g></svg></span><span class="vrz-json-c04-label">상부수납장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-wall-module="upper_corner" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16"/><path d="M4 20h8"/><path d="M4 12v8"/></g></svg></span><span class="vrz-json-c04-label">상부코너장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-wall-module="hood_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-2 4H7z"/><path d="M8 12v6"/><path d="M16 12v6"/><path d="M6 18h12"/></g></svg></span><span class="vrz-json-c04-label">후드장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-wall-module="open_upper" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16"/></g></svg></span><span class="vrz-json-c04-label">오픈박스</span></button>
+</div>
+<div id="family-base" class="module-family vrz-json-c04-grid">
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="lower_storage" id="add"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16"/></g></svg></span><span class="vrz-json-c04-label">하부수납장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="sink_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 4v4"/><path d="M16 4v4"/><path d="M8 18v2"/><path d="M16 18v2"/></g></svg></span><span class="vrz-json-c04-label">싱크대장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="drawer_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#92400e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16"/><path d="M4 14h16"/></g></svg></span><span class="vrz-json-c04-label">서랍장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="seasoning_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#ca8a04" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="17" cy="12" r="2"/><path d="M3 12h2"/><path d="M19 12h2"/></g></svg></span><span class="vrz-json-c04-label">양념망장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="induction_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></g></svg></span><span class="vrz-json-c04-label">인덕션장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="mw_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6"/><path d="M7 12h6"/><path d="M7 15h6"/><path d="M17 9v6"/></g></svg></span><span class="vrz-json-c04-label">전자레인지장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="rice_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/><path d="M10 20v-5h4v5"/></g></svg></span><span class="vrz-json-c04-label">밥통장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="lower_corner" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16"/><path d="M4 20h8"/><path d="M4 12v8"/></g></svg></span><span class="vrz-json-c04-label">하부코너장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="dishwasher_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#0ea5e9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16"/><circle cx="9" cy="13.5" r="1.2"/><circle cx="12" cy="13.5" r="1.2"/><circle cx="15" cy="13.5" r="1.2"/><path d="M8 17h8"/></g></svg></span><span class="vrz-json-c04-label">식기세척기장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="robot_cleaner_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16"/><circle cx="12" cy="14.5" r="3.5"/><circle cx="12" cy="14.5" r="1" fill="#64748b" stroke="none"/></g></svg></span><span class="vrz-json-c04-label">로봇청소기장</span></button>
+<button type="button" class="vrz-json-c04-btn has-icon" data-vrz-lower-module="drawer_storage_base" aria-disabled="true" title="모바일 배치 연결 준비 중"><span class="vrz-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16"/><path d="M12 9v11"/></g></svg></span><span class="vrz-json-c04-label">서랍수납장</span></button>
+</div>
+<div id="family-tall" class="module-family" hidden>
+<button id="add-zone" class="primary">+ 키큰장·가전 구간</button>
+</div>
+</section>
+<section id="common-options" class="workspace-panel" aria-label="공통사항" hidden><form id="common-height">
+<details class="vrz-common-card">
+<summary><span class="common-main-v2-icon spec" aria-hidden="true">□</span> Cabinet Spec</summary>
+<div class="vrz-common-fields">
+<label>몸통 자재<select name="thickness"><option value="15">15T</option><option value="15.5">15.5T</option><option value="18">18T</option><option value="18.5">18.5T</option></select></label>
+<label>도어 자재<select name="door_thickness"><option value="15">15T</option><option value="15.5">15.5T</option><option value="18">18T</option><option value="18.5">18.5T</option></select></label>
+<label>뒤판 (T)<input name="back_panel_t" type="number" min="1" max="30" step="0.1" required></label>
+<label>후면 셋백 (rs)<input name="rear_setback" type="number" min="0" max="200" step="0.1" required></label>
+<label>보강대/기둥·전면기둥 깊이<input name="support_width" type="number" min="1" max="300" step="0.1" required></label>
+</div>
+</details>
+<details class="vrz-common-card">
+<summary><span class="common-main-v2-icon base" aria-hidden="true">▣</span> Base Cabinet</summary>
+<div class="vrz-common-fields">
+<label>상판높이 (H)<input name="counter_height" type="number" min="1" max="3000" required></label>
+<label>인조대리석 (T)<input name="top_thickness" type="number" min="0" max="300" required></label>
+<label>하부장 (H)<output id="common-result"></output></label>
+<label>걸레받이 (H)<input name="kick_height" type="number" min="0" max="500" required></label>
+<label>목찬넬 타입<select name="mokchanel_type"><option value="L">L TYPE</option><option value="I">I TYPE</option><option value="U">U TYPE</option></select></label>
+<label data-channel="L">L 가로 W<input name="mok_l_width" type="number" min="1" max="200" required></label>
+<label data-channel="L">L 세로 H<input name="mok_l_height" type="number" min="1" max="200" required></label>
+<label data-channel="I" hidden>I 가로 W<input name="mok_i_width" type="number" min="1" max="200" required></label>
+<label data-channel="I" hidden>I 세로 H<input name="mok_i_height" type="number" min="1" max="200" required></label>
+<label data-channel="U" hidden>U TYPE 전면 H줄임<input name="u_front_gap" type="number" min="1" max="100" required></label>
+<label>Hinge 일괄<input name="storage_hinge_use" type="checkbox"></label>
+</div>
+</details>
+</form></section>
+<section>
+
+
+<div id="selection-editor">
+<div id="cabinet-toolbar"><button id="quick-add-cabinet" type="button" aria-controls="module-options">+ 장 추가</button><nav id="modules" aria-label="하부수납장 선택"></nav><nav id="selection-tools" aria-label="선택한 하부장 작업" hidden>
+<button id="move-cabinet" type="button" aria-label="장 이동" aria-pressed="false" title="장 이동" hidden>✥</button><button id="rotate-cabinet" type="button" aria-label="장 90도 회전" title="장 90도 회전" hidden>↻</button><button id="edit-module" aria-pressed="true">장 수정</button>
+<button id="edit-accessories" aria-pressed="false" aria-label="선택 부속 작업">부속 작업</button>
+</nav></div>
+<section id="zone-panel" hidden aria-label="키큰장 가전 구간 편집">
+<h2>키큰장·가전 구간</h2>
+<form id="zone-size">
+<div class="fields">
+<label class="dimension-pair">W<input name="width" aria-label="구간 폭" type="number" min="300" max="15000" required></label>
+<label class="dimension-pair">D<input name="depth" aria-label="구간 깊이" type="number" min="200" max="2000" required></label>
+<label class="dimension-pair">H<input name="height" aria-label="구간 높이" type="number" min="300" max="6000" required></label>
+</div>
+</form>
+<details id="zone-composition">
+<summary>구성 편집</summary>
+<div id="zone-bay-actions">
+<button type="button" data-bay="fridge">+ 냉장고 1대</button>
+<button type="button" data-bay="double">+ 냉장고 2대</button>
+<button type="button" data-bay="storage">+ 키큰 수납</button>
+<button type="button" data-bay="appliance">+ 가전 소물장</button>
+</div>
+<div id="zone-bays"></div>
+<p id="zone-budget" role="status"></p>
+<button id="confirm-zone" type="button">구성 확정</button>
+</details>
+</section>
+
+<div id="accessory-panel" hidden>
+<div id="accessory-tools"></div>
+<p id="accessory-status" role="status"></p>
+</div>
+<form id="editor" aria-label="하부수납장 편집" hidden>
+<div class="fields">
+<label class="dimension-pair">W<input aria-label="폭 W" name="width" type="number" min="200" max="1300" required></label>
+<label class="dimension-pair">D<input aria-label="깊이 D" name="depth" type="number" min="200" max="1000" required></label>
+<div class="height-field"><label class="dimension-pair" for="body-height">H<input aria-label="몸통 높이 H" id="body-height" name="body_height" type="number" min="100" max="2500" required readonly></label><label class="inline-check" title="공통 높이 연동 해제"><input type="checkbox" id="height-mode">Unlink</label></div></div><details id="cabinet-details"><summary>상세 옵션</summary><div id="storage-card" aria-label="하부수납장 상세 옵션"></div></details>
+</form>
+</div>
+<p id="status" role="status"></p>
+</section>
+</main>
+<dialog id="mobile-help" aria-labelledby="mobile-help-title">
+<form method="dialog">
+<h2 id="mobile-help-title">VRZ 모바일 도움말</h2>
+<ul>
+<li><strong>평면</strong>에서 하부장을 탭해 선택하고, 벽을 따라 끌어 옮깁니다.</li>
+<li><strong>3D</strong>에서는 한 손가락으로 회전하고, 두 손가락으로 이동하거나 확대합니다.</li>
+<li><strong>상단 문 버튼</strong>으로 한 번 누르면 문이 열리고, 다시 누르면 닫힙니다.</li>
+<li><strong>장 수정</strong>에서 W·D·H와 옵션을 바꿉니다. H 옆 Unlink를 체크하면 장별 높이를 씁니다.</li>
+<li><strong>선택 부속 작업</strong>에서 대상 장을 체크하고 부속을 적용합니다. 저장한 파일을 SketchUp 2024에서 열면 부속이 생성됩니다.</li>
+</ul>
+<button value="close" autofocus>닫기</button>
+</form>
+</dialog>
+<script src="./vrz_default_lower_storage.js"></script>
+<script id="vrz-original-icons" type="application/json">{"channel":{"inner":"<g fill=\"none\" stroke=\"#059669\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19V8h6v11\"/><path d=\"M11 19V5h8v14\"/></g>","viewBox":"0 0 24 24"},"door":{"inner":"<g fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"5\" width=\"6\" height=\"14\" rx=\"1.5\"/><rect x=\"13\" y=\"5\" width=\"6\" height=\"14\" rx=\"1.5\"/></g>","viewBox":"0 0 24 24"},"hinge":{"inner":"<g fill=\"none\" stroke=\"#c2410c\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8\" r=\"2.5\"/><circle cx=\"9\" cy=\"16\" r=\"2.5\"/><path d=\"M11.5 8H18\"/><path d=\"M11.5 16H18\"/><path d=\"M18 8v8\"/></g>","viewBox":"0 0 24 24"},"shelf":{"inner":"<g fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9h16\"/><path d=\"M4 13h16\"/><path d=\"M4 17h16\"/></g>","viewBox":"0 0 24 24"},"ep_filler":{"inner":"<g fill=\"none\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\" stroke=\"#98A3B3\"/><rect x=\"14\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\" stroke=\"#98A3B3\"/></g>","viewBox":"0 0 24 24"},"continuous_mokchanel":{"inner":"<g fill=\"none\" stroke=\"#059669\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19V8h6v11\"/><path d=\"M11 19V5h8v14\"/></g>","viewBox":"0 0 24 24"},"kickboard":{"inner":"<g fill=\"none\" stroke=\"#92400e\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"12\" rx=\"1.5\"/><path d=\"M4 17h16\" stroke=\"#d97706\" stroke-width=\"2.5\"/></g>","viewBox":"0 0 24 24"},"countertop":{"inner":"<g fill=\"none\" stroke=\"#4f46e5\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M5 12v5\"/><path d=\"M19 12v5\"/></g>","viewBox":"0 0 24 24"}}</script>
+<script id="storage-card-definition" type="application/json">[{"key":"channel","title":"Wood Channel"},{"key":"door","title":"Door"},{"key":"hinge","title":"hinge"},{"key":"shelf","title":"Shelf"},{"key":"epf","title":"EP / Filler"}]</script>
+<script id="template" type="application/json">{"counter_height":900,"top_thickness":12,"kick_height":100,"thickness":15,"door_thickness":18,"body_height":788,"width":1000,"depth":580,"door_count":2,"mokchanel_type":"L","door_options":[{"height":25,"width":4,"panel_height":763,"hinge":"left","open":false},{"height":25,"width":4,"panel_height":763,"hinge":"right","open":false}],"material_rows":{"mat_upper_body":{"mode":"color","color":"#bfc5cc","texture":""},"mat_upper_open":{"mode":"color","color":"#e8e1d5","texture":""},"mat_upper_door":{"mode":"color","color":"#e8e1d5","texture":""},"mat_upper_epf":{"mode":"color","color":"#e8e1d5","texture":""},"mat_upper_light":{"mode":"color","color":"#e8e1d5","texture":""},"mat_top":{"mode":"color","color":"#eee3b8","texture":""},"mat_lower_body":{"mode":"color","color":"#bfc5cc","texture":""},"mat_lower_open":{"mode":"color","color":"#e8e1d5","texture":""},"mat_lower_door":{"mode":"color","color":"#e8e1d5","texture":""},"mat_lower_epf":{"mode":"color","color":"#e8e1d5","texture":""},"mat_kick":{"mode":"color","color":"#e8e1d5","texture":""}},"filler_use":"no","filler_width":20,"filler_depth":100,"filler_height":788,"ep_use":"no","ep_width":20,"ep_depth":601,"ep_height":888,"back_panel_t":3,"rear_setback":15,"support_width":70,"corner_left_width":650,"corner_right_width":450,"corner_handing":"left","u_front_gap":3,"storage_door_split_layout":"1_2","knife_holder_use":false,"knife_offset_left":50,"knife_offset_bottom":150,"sink_hinge_use":false,"sink_hinge_inset_bottom_mm":110,"sink_hinge_inset_top_mm":110,"sink_hinge_count":2,"sink_hinge_positions":null,"storage_hinge_use":false,"storage_hinge_inset_bottom_mm":110,"storage_hinge_inset_top_mm":110,"storage_hinge_count":2,"storage_hinge_positions":null,"mok_l_width":40,"mok_l_height":60,"mok_i_width":18,"mok_i_height":60,"shelf_count":1,"shelf_width":970,"shelf_depth":492,"shelf_front_inset_mm":70,"shelf_types":["adjustable"]}</script>
+<script>
+const byId = id => document.getElementById(id);
+function selectNumericField(event) {
+  const field=event.target;
+  if (!(field instanceof HTMLInputElement) || field.type!=='number' ||
+      field.readOnly || field.disabled || !field.value) return;
+  field.select();
+}
+document.addEventListener('focusin',selectNumericField);
+document.addEventListener('click',selectNumericField);
+byId('open-help').onclick = () => byId('mobile-help').showModal();
+function bindToolbarTip(toolbar, toolbarTip) {
+  let toolbarTipTimer;
+  function dismissToolbarTip() {
+    clearTimeout(toolbarTipTimer);
+    toolbarTip.hidden=true;
+  }
+  function showToolbarTip(button, temporary=false) {
+    clearTimeout(toolbarTipTimer);
+    const label=button.getAttribute('aria-label');
+    toolbarTip.textContent=button.disabled && button.dataset.disabledHint ? label+' · '+button.dataset.disabledHint : label;
+    toolbarTip.hidden=false;
+    const tipWidth=toolbarTip.offsetWidth, row=toolbar.getBoundingClientRect(), bounds=button.getBoundingClientRect();
+    const center=bounds.left+bounds.width/2-row.left;
+    toolbarTip.style.left=Math.max(tipWidth/2+4,Math.min(row.width-tipWidth/2-4,center))+'px';
+    if(temporary)toolbarTipTimer=setTimeout(dismissToolbarTip,1600);
+  }
+  toolbar.addEventListener('pointerover',event=>{
+    const button=event.target.closest('button');
+    if(button && event.pointerType==='mouse')showToolbarTip(button);
+  });
+  toolbar.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse')dismissToolbarTip();});
+  toolbar.addEventListener('focusin',event=>{if(event.target.matches('button:focus-visible'))showToolbarTip(event.target);});
+  toolbar.addEventListener('focusout',dismissToolbarTip);
+  toolbar.addEventListener('pointerdown',event=>{
+    const button=event.target.closest('button');
+    if(button && event.pointerType!=='mouse')showToolbarTip(button,true);
+  });
+  toolbar.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(button && button.id!=='open-help')showToolbarTip(button,true);
+  });
+}
+bindToolbarTip(byId('front-tools-left'),byId('toolbar-tip'));
+bindToolbarTip(byId('front-tools-right'),byId('toolbar-tip'));
+bindToolbarTip(byId('view-tools'),byId('view-tools-tip'));
+bindToolbarTip(byId('camera-controls'),byId('camera-tools-tip'));
+const editor = byId('editor'), commonForm = byId('common-height');
+const width = editor.elements.width, depthInput = editor.elements.depth;
+const heightInput = editor.elements.body_height;
+const modules = [], accessoryJobs = [], planningZones = [];
+let activeZone = null;
+let doorsOpen = false;
+function refreshFrontTools() {
+  const hasDoors = modules.some(item => item.shape.meshes.some(mesh => mesh.doorIndex !== null));
+  const toggle = byId('preview-door-toggle');
+  toggle.disabled = !hasDoors;
+  toggle.hidden = !hasDoors;
+  toggle.setAttribute('aria-label',doorsOpen ? '문 닫기' : '문 열기');
+  toggle.setAttribute('aria-pressed',String(doorsOpen));
+}
+byId('preview-door-toggle').onclick = () => { doorsOpen = !doorsOpen; refreshFrontTools(); render3d(); };
+const accessoryTargets = new Set();
+let accessoryMode = false;
+let selected = null, defaultShape = null, common = null, viewMode = 'plan';
+const commonKeys = ['counter_height','top_thickness','kick_height','thickness','door_thickness',
+  'back_panel_t','rear_setback','support_width','mokchanel_type','mok_l_width','mok_l_height',
+  'mok_i_width','mok_i_height','u_front_gap','storage_hinge_use'];
+const commonModuleKeys = commonKeys.slice(commonKeys.indexOf('mokchanel_type'));
+const initialCommon = {counter_height:900,top_thickness:12,kick_height:100,thickness:15,door_thickness:18,
+  back_panel_t:3,rear_setback:15,support_width:70,mokchanel_type:'L',mok_l_width:40,mok_l_height:60,
+  mok_i_width:18,mok_i_height:60,u_front_gap:3,storage_hinge_use:false,
+  ...window.VRZ_DEFAULT_LOWER_STORAGE?.vrz_inputs};
+common = Object.fromEntries(commonKeys.map(key=>[key,initialCommon[key]]));
+for(const key of commonKeys){
+  const field=commonForm.elements[key];
+  if(field.type==='checkbox')field.checked=!!common[key];else field.value=common[key];
+}
+function updateCommonChannelFields(){
+  commonForm.querySelectorAll('[data-channel]').forEach(label=>{
+    const visible=label.dataset.channel===commonForm.elements.mokchanel_type.value;
+    label.hidden=!visible;
+    label.querySelector('input').disabled=!visible;
+  });
+}
+updateCommonChannelFields();
+const inlinePickers=new WeakMap();
+let openPicker=null;
+let nextPickerId=0;
+function syncInlinePicker(select){
+  inlinePickers.get(select)?.sync();
+}
+function installInlinePicker(select){
+  if(inlinePickers.has(select))return;
+  const wrapper=document.createElement('span');
+  wrapper.className='common-picker';
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  const list=document.createElement('span');
+  list.className='common-picker-list';
+  list.id='inline-options-'+(++nextPickerId);
+  trigger.setAttribute('aria-controls',list.id);
+  const label=select.getAttribute('aria-label') || select.parentElement.firstChild?.textContent.trim() || '';
+  function close(){
+    list.hidden=true;
+    trigger.setAttribute('aria-expanded','false');
+    if(openPicker?.wrapper===wrapper)openPicker=null;
+  }
+  function sync(){
+    const text=select.selectedOptions[0]?.textContent ?? '';
+    trigger.textContent=text;
+    trigger.setAttribute('aria-label',[label,text].filter(Boolean).join(' '));
+    trigger.disabled=select.disabled;
+    if(trigger.disabled)close();
+    for(const choice of list.children)choice.setAttribute('aria-pressed',String(choice.dataset.value===select.value));
+  }
+  for(const option of select.options){
+    const choice=document.createElement('button');
+    choice.type='button';
+    choice.textContent=option.textContent;
+    choice.dataset.value=option.value;
+    choice.disabled=option.disabled;
+    choice.onclick=()=>{
+      close();
+      trigger.focus({preventScroll:true});
+      if(select.value===option.value)return;
+      select.value=option.value;
+      sync();
+      select.dispatchEvent(new Event('input',{bubbles:true}));
+      const card = select.closest('#storage-card');
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+      if (card && !trigger.isConnected) {
+        const label = trigger.getAttribute('aria-label');
+        const replacement = [...card.querySelectorAll('.common-picker>button')]
+          .find(button => button.getAttribute('aria-label') === label);
+        replacement?.focus({preventScroll:true});
+      }
+    };
+    list.append(choice);
+  }
+  trigger.onclick=()=>{
+    if(!list.hidden){close();return;}
+    openPicker?.close();
+    openPicker={wrapper,close};
+    list.hidden=false;
+    trigger.setAttribute('aria-expanded','true');
+  };
+  wrapper.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!list.hidden){event.stopPropagation();close();trigger.focus();}
+  });
+  close();
+  select.hidden=true;
+  select.dataset.inlinePicker='';
+  select.after(wrapper);
+  wrapper.append(trigger,list);
+  inlinePickers.set(select,{sync});
+  select.addEventListener('change',sync);
+  sync();
+}
+document.addEventListener('pointerdown',event=>{
+  if(openPicker&&!openPicker.wrapper.contains(event.target))openPicker.close();
+});
+document.querySelectorAll('main select').forEach(installInlinePicker);
+new MutationObserver(records=>{
+  for(const record of records){
+    if(record.type==='attributes'){syncInlinePicker(record.target);continue;}
+    for(const node of record.addedNodes){
+      if(!(node instanceof Element)||!node.isConnected)continue;
+      if(node.matches('select'))installInlinePicker(node);
+      else node.querySelectorAll('select').forEach(installInlinePicker);
+    }
+  }
+}).observe(document.querySelector('main'),{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']});
+function showWorkspaceMenu(panel) {
+  byId('selection-editor').hidden=!!panel;
+  for (const [buttonId,panelId] of [['open-modules','module-options'],['open-common','common-options']]) {
+    const visible = panel === panelId;
+    byId(panelId).hidden = !visible;
+    byId(buttonId).setAttribute('aria-expanded',String(visible));
+  }
+}
+byId('open-modules').onclick = () => showWorkspaceMenu(byId('module-options').hidden ? 'module-options' : null);
+byId('quick-add-cabinet').onclick = () => {
+  showWorkspaceMenu('module-options');
+  byId('family-tabs').querySelector('[aria-selected=true]').focus({preventScroll:true});
+};
+byId('open-common').onclick = () => showWorkspaceMenu(byId('common-options').hidden ? 'common-options' : null);
+byId('family-tabs').querySelectorAll('button').forEach(button => {
+  button.onclick = () => {
+    const active = button.dataset.family;
+    byId('vrz_family_nav').dataset.vrzFamilyActive=active;
+    byId('family-tabs').querySelectorAll('button').forEach(tab => {
+      const visible = tab.dataset.family === active;
+      tab.classList.toggle('active',visible);
+      tab.setAttribute('aria-selected',String(visible));
+      byId('family-'+tab.dataset.family).hidden = !visible;
+    });
+  };
+});
+const commonBody = () => common.counter_height-common.top_thickness-common.kick_height;
+byId('common-result').textContent = commonBody();
+const bodyHeight = item => item.customHeight ?? commonBody();
+const wallForm = byId('wall-form');
+const roomSize={width:3600,depth:2800};
+let roomSizeOpen=false;
+function updateEmptyRoomPlan(){
+  const {width,depth}=roomSize;
+  const plan=byId('plan'),room=byId('room');
+  const widthText=byId('empty-plan-width'),depthText=byId('empty-plan-depth');
+  const scale=Math.max(width/3600,depth/2800);
+  plan.setAttribute('viewBox',[-780*scale,-440*scale,width+1560*scale,depth+880*scale].join(' '));
+  plan.setAttribute('aria-label','가로 '+width+'mm 세로 '+depth+'mm 주방 평면');
+  room.setAttribute('width',width);
+  room.setAttribute('height',depth);
+  widthText.setAttribute('x',width/2);
+  widthText.setAttribute('y',-255*scale);
+  depthText.setAttribute('x',-425*scale);
+  depthText.setAttribute('y',depth/2);
+  widthText.setAttribute('font-size',265*scale);
+  depthText.setAttribute('font-size',265*scale);
+  widthText.textContent=width;
+  depthText.textContent=depth;
+}
+const wallTypes = byId('wall-types');
+function positionWallMenu() {
+  const panel=byId('wall-settings'), frame=panel.closest('main').getBoundingClientRect();
+  const anchor=byId('open-wall-settings').getBoundingClientRect();
+  panel.style.setProperty('--wall-menu-left',Math.max(0,anchor.left-frame.left)+'px');
+  panel.style.setProperty('--wall-menu-top',anchor.bottom-frame.top+'px');
+}
+window.addEventListener('resize',()=>{
+  if(byId('wall-settings').classList.contains('wall-type-popup'))positionWallMenu();
+});
+function showWallSettings(open, showTypes = true) {
+  byId('wall-settings').hidden = !open;
+  const panel = byId('wall-settings');
+  const menuOpen = open && showTypes;
+  panel.classList.toggle('wall-type-popup',menuOpen);
+  const hasWalls=!!wallForm.elements.type.value;
+  panel.classList.toggle('wall-menu-only',menuOpen && !hasWalls && !roomSizeOpen);
+  byId('open-wall-settings').setAttribute('aria-expanded',String(menuOpen));
+  if (menuOpen) positionWallMenu();
+
+  wallTypes.hidden = !open || !showTypes;
+  byId('wall-controls').hidden=!open || !hasWalls;
+  byId('wall-lengths').classList.toggle('room-dimensions',!hasWalls);
+  for (const button of wallTypes.querySelectorAll('button')) {
+    const selected=button.dataset.wallType===wallForm.elements.type.value && (hasWalls || roomSizeOpen);
+    button.setAttribute('aria-pressed',String(selected));
+  }
+}
+function closeWallTypeMenu() {
+  showWallSettings(!!wallForm.elements.type.value||roomSizeOpen,false);
+}
+byId('open-wall-settings').onclick = () => {
+  if (!wallTypes.hidden) closeWallTypeMenu();
+  else showWallSettings(true,true);
+};
+document.addEventListener('pointerdown', event => {
+  const panel = byId('wall-settings');
+  if (panel.classList.contains('wall-type-popup') && !event.target.closest('#wall-types,#open-wall-settings')) closeWallTypeMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && byId('wall-settings').classList.contains('wall-type-popup')) {
+    closeWallTypeMenu();
+    byId('open-wall-settings').focus();
+  }
+});
+wallTypes.addEventListener('click',event=>{
+  const button = event.target.closest('button[data-wall-type]');
+  if (!button) return;
+  const previous = wallForm.elements.type.value;
+  if (previous !== 'box' && button.dataset.wallType==='box') {
+    wallForm.dataset.openWallC=wallForm.elements.c.value;
+    wallForm.elements.c.value=wallForm.dataset.boxC ?? wallForm.elements.b.value;
+    wallForm.elements.d.value=wallForm.dataset.boxD ?? wallForm.elements.a.value;
+    sizeWallField(wallForm.elements.c);sizeWallField(wallForm.elements.d);
+  } else if (previous==='box' && button.dataset.wallType!=='box') {
+    wallForm.dataset.boxC=wallForm.elements.c.value;
+    wallForm.dataset.boxD=wallForm.elements.d.value;
+    wallForm.elements.c.value=wallForm.dataset.openWallC || '1200';
+    sizeWallField(wallForm.elements.c);
+  }
+  wallForm.elements.type.value = button.dataset.wallType;
+  byId('wall-type-label').textContent = button.textContent;
+  byId('open-wall-settings').setAttribute('aria-label',button.textContent);
+  syncWalls();
+  roomSizeOpen=!button.dataset.wallType;
+  showWallSettings(true,false);
+});
+let walls = null, wallRotation = 0, wallMirror = false, selectedWallId = 'A';
+function closedWallGeometry({a,b,c,d,thickness}) {
+  // Use opposite supplementary angles to close all four given lengths.
+  const cosine=(a*a+b*b-c*c-d*d)/(2*(a*b+c*d));
+  if(!Number.isFinite(cosine)||Math.abs(cosine)>=1)return null;
+  const corner=[a-b*cosine,b*Math.sqrt(1-cosine*cosine)];
+  const diagonal=Math.hypot(...corner);
+  const u=corner.map(value=>value/diagonal);
+  const offset=(c*c+diagonal*diagonal-d*d)/(2*diagonal);
+  const riseSquared=c*c-offset*offset;
+  if(riseSquared<=0)return null;
+  const rise=Math.sqrt(riseSquared);
+  const inside=[[0,0],[a,0],corner,[u[0]*offset-u[1]*rise,u[1]*offset+u[0]*rise]];
+  const ids=['A','B','D','C'];
+  const normals=inside.map(([x,y],i)=>{
+    const [nx,ny]=inside[(i+1)%4],len=Math.hypot(nx-x,ny-y);
+    return [(ny-y)/len,(x-nx)/len];
+  });
+  const outside=inside.map(([x,y],i)=>{
+    const prev=normals[(i+3)%4],next=normals[i];
+    const join=1+prev[0]*next[0]+prev[1]*next[1];
+    return [x+(prev[0]+next[0])*thickness/join,y+(prev[1]+next[1])*thickness/join];
+  });
+  if(outside.flat().some(value=>!Number.isFinite(value)||Math.abs(value)>20000))return null;
+  return inside.map((from,i)=>{
+    const next=(i+1)%4;
+    return {id:ids[i],from,to:inside[next],footprint:[from,inside[next],outside[next],outside[i]]};
+  });
+}
+function wallSegments(layout=walls) {
+  if (!layout) return [];
+  if (layout.type==='box') return layout.closedSegments;
+  const {a,b,c,type} = layout;
+  const result = [{id:'A',from:[0,0],to:[a,0]}];
+  if (type === 'l' || type === 'u') {
+    const right = type === 'u' && wallMirror ? c : b;
+    if (type !== 'l' || !wallMirror) result.push({id:'B',from:[a,0],to:[a,right]});
+    if (type !== 'l' || wallMirror) {
+      const left = type === 'u' ? (wallMirror ? b : c) : b;
+      result.push({id:type === 'l' ? 'B' : 'C',from:[0,left],to:[0,0]});
+    }
+  }
+  return result;
+}
+function rotateWallPoint(x,y,turn = wallRotation) {
+  return [[x,y],[-y,x],[-x,-y],[y,-x]][(turn+4)%4];
+}
+function wallFootprint({id,from:[x1,y1],to:[x2,y2],footprint}) {
+  if(footprint)return footprint;
+  // Horizontal walls cover the outside corner; entered lengths are measured inside.
+  const hasRight = walls.type==='u' || walls.type === 'l' && !wallMirror;
+  const hasLeft = walls.type==='u' || walls.type === 'l' && wallMirror;
+  if (id === 'A') {
+    if (hasLeft) x1 -= walls.thickness;
+    if (hasRight) x2 += walls.thickness;
+  }
+  const len = Math.hypot(x2-x1,y2-y1);
+  const dx = (y2-y1)/len*walls.thickness, dy = (x1-x2)/len*walls.thickness;
+  return [[x1,y1],[x2,y2],[x2+dx,y2+dy],[x1+dx,y1+dy]];
+}
+const flatZoom={plan:1,elevation:1};
+const flatTouches=new Map();
+let flatPinch=null, flatGesture=false;
+function flatDistance(){
+  const [a,b]=flatTouches.values();
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+function planFrame(rect){
+  const frame=basePlanFrame(rect);
+  return orbit?.frame===frame ? frame : {...frame,scale:frame.scale*flatZoom.plan};
+}
+function basePlanFrame(rect) {
+  if(!walls){
+    if(orbit?.frame)return orbit.frame;
+    const entries=[...modules,...planningZones];
+    const left=Math.min(0,...entries.map(item=>item.x));
+    const right=Math.max(roomSize.width,...entries.map(item=>item.x+footprintWidth(item)));
+    const top=Math.min(0,...entries.map(item=>item.freeY??0));
+    const bottom=Math.max(roomSize.depth,...entries.map(item=>(item.freeY??0)+footprintDepth(item)));
+    return {x:(left+right)/2,y:(top+bottom)/2,span:Math.max(right-left,bottom-top),
+      scale:Math.min(rect.width/(right-left+300),rect.height/(bottom-top+300))};
+  }
+  const extentY = Math.max(walls.type === 'line' ? 900 : Math.max(walls.b,walls.type === 'u' ? walls.c : 0),
+    ...[...modules,...planningZones].map(item => item.depth));
+  const points = [[0,0],[walls.a,0],[walls.a,extentY],[0,extentY],...wallSegments().flatMap(segment=>wallPieces(segment).flat())]
+    .map(([x,y]) => rotateWallPoint(x,y));
+  const xs = points.map(p=>p[0]), ys = points.map(p=>p[1]);
+  const left=Math.min(...xs), right=Math.max(...xs), bottom=Math.min(...ys), top=Math.max(...ys);
+  return {x:(left+right)/2,y:(bottom+top)/2,scale:Math.min(rect.width/(right-left+340),rect.height/(top-bottom+340)),
+    span:Math.max(right-left,top-bottom)};
+}
+const wallOpenings=new Map();
+const openingPosition=byId('opening-position');
+const openingWidth=byId('opening-width');
+const openingOffset=byId('opening-offset');
+function openingRange(length,opening) {
+  const start=opening.position==='left' ? 0 : opening.position==='right' ? length-opening.width :
+    opening.position==='offset' ? opening.offset : (length-opening.width)/2;
+  if(!Number.isFinite(start)||opening.width<=0||opening.width>=length||start<0||start+opening.width>length+0.001)return null;
+  return opening.reversed ? [Math.max(0,length-start-opening.width),length-start] : [start,start+opening.width];
+}
+let squareWallJoints=false;
+byId('wall-joint').onclick=()=>{
+  squareWallJoints=!squareWallJoints;
+  syncWalls();
+};
+function wallPieces(segment) {
+  const {from,to}=segment;
+  const length=Math.hypot(to[0]-from[0],to[1]-from[1]);
+  const ux=(to[0]-from[0])/length,uy=(to[1]-from[1])/length;
+  const thickness=walls.thickness;
+  const point=offset=>[from[0]+ux*offset,from[1]+uy*offset];
+  const cap=([x,y])=>[x+uy*thickness,y-ux*thickness];
+  const range=wallOpenings.has(segment.id)
+    ? openingRange(length,wallOpenings.get(segment.id)) : null;
+  const segments=wallSegments();
+  const corner=(end,otherEnd)=>{
+    const neighbor=segments.find(item=>item.id!==segment.id &&
+      item[otherEnd].every((coordinate,i)=>coordinate===segment[end][i]));
+    const inner=segment[end];
+    const square=cap(inner);
+    if(!neighbor)return [square];
+    const otherLength=Math.hypot(neighbor.to[0]-neighbor.from[0],neighbor.to[1]-neighbor.from[1]);
+    const otherRange=wallOpenings.has(neighbor.id)
+      ? openingRange(otherLength,wallOpenings.get(neighbor.id)) : null;
+    if(otherRange&&(otherEnd==='from' ? otherRange[0] <= .001 : otherRange[1] >= otherLength-.001)){
+      const extension=end==='from' ? -thickness : thickness;
+      const extended=[inner[0]+ux*extension,inner[1]+uy*extension];
+      return [cap(extended),extended];
+    }
+    const nx=(neighbor.to[1]-neighbor.from[1])/otherLength;
+    const ny=(neighbor.from[0]-neighbor.to[0])/otherLength;
+    const divisor=1+uy*nx-ux*ny;
+    const miter=[inner[0]+(uy+nx)*thickness/divisor,inner[1]+(ny-ux)*thickness/divisor];
+    if(!squareWallJoints)return [miter];
+    if(segment.id==='B'||segment.id==='C')return [square];
+    const seam=[inner[0]+nx*thickness,inner[1]+ny*thickness];
+    return [miter,seam];
+  };
+  const spans=range ? [[0,range[0]],[range[1],length]] : [[0,length]];
+  return spans.filter(([a,b])=>b-a>.001).map(([a,b])=>{
+    const start=a===0?from:point(a),end=b===length?to:point(b);
+    return [start,end,...(b===length?corner('to','from').reverse():[cap(end)]),
+      ...(a===0?corner('from','to'):[cap(start)])];
+  });
+}
+function updateOpeningControls(){
+  const joint=byId('wall-joint');
+  joint.hidden=!walls||walls.type==='line';
+  joint.title=squareWallJoints?'현재 직각 연결 · 눌러서 사선 연결':'현재 사선 연결 · 눌러서 직각 연결';
+  joint.setAttribute('aria-pressed',String(squareWallJoints));
+  const panel=byId('wall-opening');
+  panel.hidden=!walls;
+  if(panel.hidden)return;
+  const opening=wallOpenings.get(selectedWallId);
+  byId('opening-wall-name').textContent=selectedWallId+' 벽';
+  openingPosition.value=opening?.position ?? 'center';
+  syncInlinePicker(openingPosition);
+  openingPosition.dataset.position=openingPosition.value;
+  openingWidth.value=opening?.width ?? 900;
+  openingOffset.value=opening?.offset ?? 0;
+  byId('opening-offset-field').hidden=openingPosition.value!=='offset';
+  byId('remove-opening').disabled=!opening;
+  byId('opening-error').hidden=true;
+}
+openingPosition.onchange=()=>{
+  openingPosition.dataset.position=openingPosition.value;
+  byId('opening-offset-field').hidden=openingPosition.value!=='offset';
+};
+byId('apply-opening').onclick=()=>{
+  const segment=wallSegments().find(item=>item.id===selectedWallId);
+  if(!segment)return;
+  const length=Math.hypot(segment.to[0]-segment.from[0],segment.to[1]-segment.from[1]);
+  const from=rotateWallPoint(...segment.from),to=rotateWallPoint(...segment.to);
+  const dx=to[0]-from[0],dy=to[1]-from[1];
+  const reversed=Math.abs(dx)>=Math.abs(dy) ? dx<0 : dy<0;
+  const opening={position:openingPosition.value,width:openingWidth.valueAsNumber,offset:openingOffset.valueAsNumber,reversed};
+  const error=byId('opening-error');
+  if(!openingRange(length,opening)){
+    error.textContent='개구부 전체가 선택한 벽 길이 안에 들어가야 합니다.';
+    error.hidden=false;
+    return;
+  }
+  wallOpenings.set(segment.id,opening);syncWalls();
+};
+byId('remove-opening').onclick=()=>{wallOpenings.delete(selectedWallId);syncWalls();};
+function wallLengthKey(id) {
+  if (walls.type==='u' && wallMirror && id!=='A') return id==='B' ? 'c' : 'b';
+  return id.toLowerCase();
+}
+function updateWallSelection() {
+  const segments = wallSegments();
+  if (!segments.some(segment=>segment.id===selectedWallId)) selectedWallId='A';
+  const key = walls ? wallLengthKey(selectedWallId) : null;
+  wallForm.querySelectorAll('[data-wall-length]').forEach(label=>{
+    label.classList.toggle('selected-wall-length',label.dataset.wallLength===key);
+  });
+  const list = byId('elevation-wall-list');
+  const ids = segments.map(segment=>segment.id).sort();
+  if ([...list.children].map(button=>button.dataset.wallId).join() !== ids.join()) {
+    list.replaceChildren(...ids.map(id=>{
+      const button=document.createElement('button');
+      button.type='button';button.dataset.wallId=id;button.textContent=id+' 벽';
+      button.setAttribute('aria-label',id+' 벽');return button;
+    }));
+  }
+  for (const button of list.children) button.setAttribute('aria-pressed',String(button.dataset.wallId===selectedWallId));
+  byId('elevation-wall-label').textContent=selectedWallId+' 벽';
+  byId('elevation-wall').setAttribute('aria-label',selectedWallId+' 벽 선택');
+  byId('elevation-wall-control').hidden=viewMode!=='elevation'||!ids.length;
+  if (viewMode!=='elevation'||!ids.length) toggleElevationWalls(false);
+  updateOpeningControls();
+}
+function selectWall(id) {
+  selectedWallId=id;
+  updateWallSelection();
+  render3d();
+}
+function editWallLength(id) {
+  selectWall(id);
+  showWallSettings(true,false);
+  wallForm.elements[wallLengthKey(id)].focus();
+}
+function toggleElevationWalls(open) {
+  byId('elevation-wall-list').hidden=!open;
+  byId('elevation-wall').setAttribute('aria-expanded',String(open));
+}
+byId('elevation-wall').onclick=()=>toggleElevationWalls(byId('elevation-wall-list').hidden);
+byId('elevation-wall-list').addEventListener('click',event=>{
+  const option=event.target.closest('[data-wall-id]');
+  if(!option)return;
+  event.stopPropagation();
+  selectWall(option.dataset.wallId);
+  toggleElevationWalls(false);
+  byId('elevation-wall').focus();
+});
+document.addEventListener('pointerdown', event=>{
+  if(!event.target.closest('#elevation-wall-control'))toggleElevationWalls(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!byId('elevation-wall-list').hidden){
+    toggleElevationWalls(false);byId('elevation-wall').focus();
+  }
+});
+wallForm.addEventListener('focusin', event => {
+  const key=event.target.closest('[data-wall-length]')?.dataset.wallLength;
+  if (!key || !walls || wallLengthKey(selectedWallId)===key) return;
+  const segment=wallSegments().find(item=>wallLengthKey(item.id)===key);
+  if(segment)selectWall(segment.id);
+});
+function drawWallMarkers(top,project) {
+  const overlay=byId('wall-markers');
+  overlay.hidden=!top || !walls;
+  if (overlay.hidden) {overlay.replaceChildren();return;}
+  overlay.replaceChildren(...wallSegments().flatMap(segment=>{
+    const points=wallFootprint(segment);
+    const [x1,y1]=segment.from, [x2,y2]=segment.to;
+    const [sx,sy]=project([x1,y1,0]), [ex,ey]=project([x2,y2,0]);
+    const vertical=Math.abs(ey-sy)>Math.abs(ex-sx);
+    const length=Math.hypot(x2-x1,y2-y1);
+    const opening=wallOpenings.get(segment.id);
+    const range=opening && openingRange(length,opening);
+    const spans=range
+      ? [[0,range[0],'남은 벽'],[range[0],range[1],'개구부'],[range[1],length,'남은 벽']]
+        .filter(([a,b])=>b-a>.001)
+      : [[0,length,'벽']];
+    return spans.map(([a,b,kind])=>{
+      const fraction=(a+b)/(2*length);
+      const inner=[x1+(x2-x1)*fraction,y1+(y2-y1)*fraction];
+      const center=range
+        ? [inner[0]+(y2-y1)*walls.thickness/(2*length),inner[1]-(x2-x1)*walls.thickness/(2*length)]
+        : points.reduce(([x,y],[px,py])=>[x+px/4,y+py/4],[0,0]);
+      const [x,y]=project([...center,0]);
+      const [innerX]=project([...inner,0]);
+      const value=Math.round(b-a);
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=range ? String(value) : segment.id+value;
+      button.dataset.centerX=vertical ? innerX : x;
+      button.dataset.inward=vertical ? Math.sign(innerX-x) : 0;
+      button.style.top=y+'px';
+      button.setAttribute('aria-label',segment.id+' '+kind+' '+value+'mm 편집');
+      button.setAttribute('aria-pressed',String(segment.id===selectedWallId));
+      button.onclick=()=>editWallLength(segment.id);
+      return button;
+    });
+  }));
+  const width=overlay.clientWidth;
+  const markers=[...overlay.children].map(button=>({button,half:button.offsetWidth/2}));
+  for(const {button,half} of markers){
+    const preferred=Number(button.dataset.centerX)+Number(button.dataset.inward)*(half+3);
+    const center=Math.max(half+4,Math.min(width-half-4,preferred));
+    button.style.left=center+'px';
+  }
+}
+function syncWalls() {
+  const type=wallForm.elements.type.value;
+  byId('wall-lengths').classList.toggle('wall-box-row',type==='box');
+
+  const showB=!!type && type!=='line', showC=type==='u' || type==='box';
+  for (const [key,show] of [['b',showB],['c',showC],['d',type==='box']]) {
+    wallForm.elements[key].disabled=!show;
+    wallForm.querySelector('[data-wall-length="'+key+'"]').hidden=!show;
+  }
+  wallForm.elements.d.setCustomValidity('');
+  const baseLength = wallForm.elements.a;
+  baseLength.setCustomValidity(type && [...modules,...planningZones].some(item => item.width > baseLength.valueAsNumber)
+    ? 'A 벽은 배치한 하부장보다 길어야 합니다.' : '');
+  for(const key of ['a','height','thickness'])wallForm.elements[key].disabled=!type;
+  wallForm.elements.room_width.disabled=wallForm.elements.room_depth.disabled=!!type;
+  const roomWidth=wallForm.elements.room_width;
+  roomWidth.setCustomValidity(!type && [...modules,...planningZones].some(item=>item.width>roomWidth.valueAsNumber) ? '배치한 장보다 넓어야 합니다.' : '');
+  if (!wallForm.checkValidity()) {
+    byId('wall-status').hidden=false;
+    byId('wall-status').textContent='벽체 치수를 확인하세요.';
+    updateScene();
+    return;
+  }
+  const draft=type ? {type,...Object.fromEntries(['a','b','c','d','height','thickness'].map(key=>[key,wallForm.elements[key].valueAsNumber]))} : null;
+  if(type==='box'){
+    draft.closedSegments=closedWallGeometry(draft);
+    if(!draft.closedSegments){
+      const message='이 네 길이로 벽을 닫을 수 없습니다. 벽 길이 또는 두께를 조정하세요.';
+      wallForm.elements.d.setCustomValidity(message);
+      byId('wall-status').hidden=false;
+      byId('wall-status').textContent=message;
+      updateScene();
+      return;
+    }
+  }
+  if(draft){
+    const invalid=wallSegments(draft).find(segment=>{
+      const opening=wallOpenings.get(segment.id);
+      const length=Math.hypot(segment.to[0]-segment.from[0],segment.to[1]-segment.from[1]);
+      return opening&&!openingRange(length,opening);
+    });
+    if(invalid){
+      const message=invalid.id+' 벽 길이 안에 개구부가 들어가지 않습니다. 개구부를 줄이거나 삭제하세요.';
+      byId('wall-status').hidden=false;
+      byId('wall-status').textContent=message;
+      updateScene();return;
+    }
+  }
+  walls=draft;
+  if(!walls){
+    roomSize.width=roomWidth.valueAsNumber;
+    roomSize.depth=wallForm.elements.room_depth.valueAsNumber;
+    updateEmptyRoomPlan();
+  }
+  byId('wall-mirror').disabled=type!=='l' && type!=='u';
+  byId('wall-mirror').setAttribute('aria-pressed',String(wallMirror));
+  byId('wall-status').hidden=true;
+  [...modules,...planningZones].forEach(item => {item.x=clamp(item,item.x);});
+  switchView(viewMode);
+  updateScene();
+}
+wallForm.addEventListener('submit',event=>event.preventDefault());
+function sizeWallField(field) {
+  field.style.setProperty('--wall-digits',String(Math.max(1,field.value.length)));
+}
+wallForm.querySelectorAll('#wall-lengths input').forEach(sizeWallField);
+wallForm.addEventListener('input',event=>{
+  if(event.target.closest('#wall-opening'))return;
+  if(event.target.matches('#wall-lengths input'))sizeWallField(event.target);
+  syncWalls();
+});
+byId('wall-rotate').onclick=()=>{wallRotation=(wallRotation+1)%4;syncWalls();};
+byId('wall-mirror').onclick=()=>{wallMirror=!wallMirror;syncWalls();};
+const footprintWidth=item=>(item.quarterTurn % 2 ? item.depth : item.width);
+const footprintDepth=item=>(item.quarterTurn % 2 ? item.width : item.depth);
+function cabinetPoint(item,x,y){
+  const u=item.mirrored ? item.width-x : x;
+  const [rx,ry]=rotateWallPoint(u,y,item.quarterTurn ?? 0);
+  const [ox,oy]=[[0,0],[item.depth,0],[item.width,item.depth],[0,item.width]][item.quarterTurn ?? 0];
+  return [item.x+rx+ox,ry+oy+(walls ? 0 : item.freeY??0)];
+}
+function sketchupPlacement(item){
+  const [x,y]=cabinetPoint(item,0,item.depth);
+  const turn=walls ? wallRotation : 0;
+  const [rx,ry]=rotateWallPoint(x,y,turn);
+  return {position_mm:[rx,(walls ? 0 : item.depth)-ry,0],
+    rotation_deg:-90*(turn+(item.quarterTurn ?? 0)),mirrored:!!item.mirrored};
+}
+function exportRoom() {
+  if (!walls) return {};
+  return {wall_type:walls.type,rotation_deg:wallRotation*90,mirrored:wallMirror,
+    walls:wallSegments().flatMap(segment => wallPieces(segment).map(footprint => ({id:segment.id,height_mm:walls.height,thickness_mm:walls.thickness,
+      footprint_mm:footprint.map(([x,y])=>{const [rx,ry]=rotateWallPoint(x,y);return [rx,-ry];})
+    })))};
+}
+function cabinetSnap(item,desired,tolerance){
+  if(!modules.includes(item))return null;
+  const limit=walls?.a ?? Infinity;
+  const neighbors=modules.filter(other=>other!==item && (walls || Math.abs((item.freeY??0)-(other.freeY??0))<=30));
+  const occupied=[...neighbors,...planningZones];
+  let best=null;
+  for(const neighbor of neighbors){
+    for(const [x,edge] of [[neighbor.x-footprintWidth(item),neighbor.x],[neighbor.x+footprintWidth(neighbor),neighbor.x+footprintWidth(neighbor)]]){
+      const distance=Math.abs(x-desired);
+      if(distance>tolerance || (best && distance>=best.distance) || (walls && x<0) || x+footprintWidth(item)>limit)continue;
+      if(occupied.some(other=>x<other.x+footprintWidth(other)-1e-6 && x+footprintWidth(item)>other.x+1e-6))continue;
+      best={x,edge,distance,depth:Math.max(footprintDepth(item),footprintDepth(neighbor)),height:Math.max(bodyHeight(item),bodyHeight(neighbor))};
+    }
+  }
+  return best;
+}
+const clamp=(item,value)=>walls
+  ? Math.max(0,Math.min(walls.a-footprintWidth(item),Math.round(value/10)*10))
+  : Math.round(value/10)*10;
+function refreshModules() {
+  const list = byId('modules');
+  list.classList.toggle('accessory-selection',accessoryMode);
+  list.setAttribute('aria-label',accessoryMode?'부속 적용 대상':'하부수납장 선택');
+  list.replaceChildren(...modules.map((item, index) => {
+    const button = document.createElement('button');
+    button.textContent = '하부수납장 ' + (index+1);
+    button.setAttribute('aria-pressed', String(accessoryMode ? accessoryTargets.has(item.id) : item === selected));
+    button.onclick = () => {
+      if(accessoryMode){
+        const active=!accessoryTargets.has(item.id);
+        if(active)accessoryTargets.add(item.id);
+        else accessoryTargets.delete(item.id);
+        button.setAttribute('aria-pressed',String(active));
+        renderAccessories();
+        render3d();
+        return;
+      }
+      const scroll=list.scrollLeft;
+      accessoryMode=false;
+      select(item);
+      list.scrollLeft=scroll;
+      list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    };
+    return button;
+  }));
+}
+function syncHeight() {
+  if (!selected) { byId('common-result').textContent = commonBody(); return; }
+  heightInput.readOnly = selected.customHeight === null;
+  heightInput.value = bodyHeight(selected);
+  byId('height-mode').checked = !heightInput.readOnly;
+  byId('common-result').textContent = commonBody();
+}
+const storageRows = JSON.parse(byId('storage-card-definition').textContent);
+const storageLabels = {channel:'Wood Channel',door:'Door',hinge:'hinge',shelf:'Shelf',epf:'EP / 휠라'};
+const vrzIcons = JSON.parse(byId('vrz-original-icons').textContent);
+function optionIcon(kind) {
+  const preset = vrzIcons[kind];
+  const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  icon.setAttribute('class','option-icon');
+  icon.setAttribute('viewBox',preset.viewBox);
+  icon.setAttribute('aria-hidden','true');
+  icon.setAttribute('focusable','false');
+  icon.innerHTML = preset.inner;
+  return icon;
+}
+const storageDoorSplitSides = {
+  '1_2':['left','left','right'],
+  '2_1':['left','right','right'],
+};
+function storageDoorGap(data) {
+  return data.mokchanel_type === 'U' ? Number(data.u_front_gap ?? 3) : 25;
+}
+function storageDoorCount(width, count) {
+  return Math.min(width <= 399 ? 1 : 4, Math.max(1, Math.trunc(Number(count)) || 1));
+}
+function storageDoorAt(data, index) {
+  const doors = data.door_options ??= [];
+  return doors[index] ??= {width:4,height:storageDoorGap(data),panel_height:0,hinge:'left',open:false};
+}
+function storageDoorSide(data, count, index) {
+  if (count === 2) return index ? 'right' : 'left';
+  return storageDoorAt(data,index).hinge;
+}
+function storageDoorHeight(item, door) {
+  const data = item.options;
+  const gap = Number(door.height ?? storageDoorGap(data));
+  const standard = Math.max(1,bodyHeight(item)-gap);
+  const kick = item.customHeight === null ? common.kick_height :
+    Math.max(0,common.counter_height-common.top_thickness-bodyHeight(item));
+  const stored = Number(door.panel_height);
+  const height = stored > 0 ? stored+bodyHeight(item)-data.body_height : standard;
+  return Math.max(standard,Math.min(standard+kick,height));
+}
+
+function storageHingeCount(data) {
+  return Math.min(4,Math.max(1,Math.trunc(Number(data.storage_hinge_count)) || 2));
+}
+function storageHingePositions(data,count) {
+  const presets = [[110],[110,110],[110,250,110],[110,250,250,110]];
+  return presets[count-1].map((value,index) => data.storage_hinge_positions?.[index] ?? value);
+}
+
+function renderStorageCard(item) {
+  const card = byId('storage-card');
+  const open = new Set([...card.querySelectorAll('details[open]')].map(node => node.dataset.key));
+  const data = item.options;
+  const isOn = value => /^(true|on|yes|use|1)$/i.test(String(value));
+
+  function control(label, value, choices, apply) {
+    const field = document.createElement(choices ? 'select' : 'input');
+    field.setAttribute('aria-label', label);
+    if (choices) {
+      choices.forEach(([key, text]) => field.add(new Option(text, String(key))));
+    } else {
+      field.type = 'number'; field.min = '0'; field.step = 'any'; field.required = true;
+    }
+    field.value = value ?? '';
+    field.onchange = () => {
+      if (!field.reportValidity()) return;
+      apply(choices ? field.value : field.valueAsNumber);
+      item.optionsChanged = true;
+      updateScene();
+    };
+    return field;
+  }
+  function boolean(label, value, apply) {
+    const wrapper = document.createElement('label');
+    wrapper.className = 'inline-check';
+    const box = document.createElement('input');
+    box.type = 'checkbox'; box.checked = isOn(value);
+    box.setAttribute('aria-label', label);
+    box.onchange = () => { apply(box.checked); item.optionsChanged = true; updateScene(); };
+    wrapper.append(box);
+    return wrapper;
+  }
+  const countChoices = (values, unit) => values.map(n => [n,n+unit]);
+  const maxDoors = item.width <= 399 ? 1 : 4;
+  const doorCount = storageDoorCount(item.width,data.door_count);
+  const doorAt = index => storageDoorAt(data,index);
+  const swing = index => control('D'+(index+1)+' C/O', doorAt(index).open ? 'true' : 'false',
+    [['false','CLOSE'],['true','OPEN']], value => { doorAt(index).open = value === 'true'; });
+  const side = index => control('D'+(index+1)+' L/R',storageDoorSide(data,doorCount,index),
+    [['left','L'],['right','R']],value => { doorAt(index).hinge = value; });
+  function applyDoorCountSides(count) {
+    const split = storageDoorSplitSides[data.storage_door_split_layout] ?? storageDoorSplitSides['1_2'];
+    for (let i=0; i<count; i++) {
+      const door = doorAt(i);
+      if (count > 1) door.hinge = count === 3 ? split[i] : i%2 ? 'right' : 'left';
+    }
+  }
+  function doorDetails() {
+    const values = document.createElement('div');
+    values.className = 'detail-options door-detail';
+    function row(fields, header = false) {
+      const line = document.createElement('div');
+      line.className = 'door-detail-row';
+      line.classList.toggle('no-swing-side',doorCount === 2);
+      line.classList.toggle('door-detail-head',header);
+      for (const field of fields) {
+        if (typeof field === 'string') {
+          const caption = document.createElement('span');
+          caption.textContent = field;
+          line.append(caption);
+        } else {
+          line.append(field);
+        }
+      }
+      values.append(line);
+    }
+    row(['','DW−','H−','DH',...(doorCount !== 2 ? ['L/R'] : []),'C/O'],true);
+    for (let i=0; i<doorCount; i++) {
+      const door = doorAt(i);
+      const label = 'D'+(i+1);
+      row([label,
+        control(label+' 폭 차감 (mm)',door.width,null,value => { door.width = value; }),
+        control(label+' 높이 차감 (mm)',door.height,null,value => { door.height = value; door.panel_height = 0; }),
+        control(label+' 도어 높이 (mm)',storageDoorHeight(item,door),null,value => {
+          const standard = Math.max(1,bodyHeight(item)-Number(door.height ?? storageDoorGap(data)));
+          door.panel_height = Math.max(standard,value)+data.body_height-bodyHeight(item);
+          door.panel_height = storageDoorHeight(item,door)+data.body_height-bodyHeight(item);
+        }),
+        ...(doorCount !== 2 ? [side(i)] : []),swing(i)
+      ]);
+    }
+    if (doorCount === 3) {
+      const split = document.createElement('div');
+      split.className = 'column-split';
+      split.append('Column Split');
+      const choices = document.createElement('div');
+      for (const [key,label] of [['1_2','1+2'],['2_1','2+1']]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.setAttribute('aria-pressed',String((data.storage_door_split_layout ?? '1_2') === key));
+        button.onclick = () => {
+          data.storage_door_split_layout = key;
+          applyDoorCountSides(3);
+          item.optionsChanged = true;
+          updateScene();
+        };
+        choices.append(button);
+      }
+      split.append(choices);
+      values.prepend(split);
+    }
+    return values;
+  }
+  const hingeOn = isOn(data.storage_hinge_use);
+  const hingeCount = storageHingeCount(data);
+  const customHinge = data.storage_hinge_custom_use ?? Array.isArray(data.storage_hinge_positions);
+  const shelfOn = data.storage_shelf_use ?? (Number(data.shelf_count)>0);
+  const shelfCount = Math.min(3,Math.max(0,Math.trunc(Number(data.shelf_count)) || 0));
+  const shelfTypes = () => data.shelf_types ??= [];
+  const shelfChoices = [['adjustable','MOVE'],['fixed','FIXED']];
+
+  function labeledField(label,field) {
+    const node = document.createElement('label');
+    node.append(label,field);
+    return node;
+  }
+  function hingeDetails() {
+    const values = document.createElement('div');
+    values.className = 'detail-options hinge-options';
+    const params = document.createElement('div');
+    params.className = 'detail-options hinge-params';
+    const custom = boolean('Custom Position',customHinge,on => {
+      data.storage_hinge_custom_use = on;
+      if (on) data.storage_hinge_positions = storageHingePositions(data,hingeCount);
+    });
+    custom.prepend('Custom Position');
+    params.append(custom);
+    for (const [label,key] of [['Top','storage_hinge_inset_top_mm'],['Bottom','storage_hinge_inset_bottom_mm']]) {
+      const inset = control(label+' (mm)',data[key] ?? 110,null,value => { data[key] = value; });
+      inset.min = '1';
+      inset.max = '400';
+      inset.step = '1';
+      inset.disabled = customHinge;
+      params.append(labeledField(label,inset));
+    }
+    values.append(params);
+    if (customHinge) {
+      const columns = document.createElement('div');
+      columns.className = 'hinge-positions';
+      const positions = storageHingePositions(data,hingeCount);
+      const topCount = Math.ceil(hingeCount/2);
+      for (const [title,start,end] of [['From Top ↓',0,topCount],['From Bottom ↑',topCount,hingeCount]]) {
+        if (start === end) continue;
+        const column = document.createElement('div');
+        column.append(title);
+        for (let index=start; index<end; index++) {
+          const label = 'H'+(index+1);
+          const field = control(label+' (mm)',positions[index],null,value => {
+            positions[index] = value;
+            data.storage_hinge_positions = positions;
+          });
+          column.append(labeledField(label,field));
+        }
+        columns.append(column);
+      }
+      values.append(columns);
+    }
+    return values;
+  }
+  function shelfDetails() {
+    const values = document.createElement('div');
+    values.className = 'detail-options shelf-tiers';
+    const dims = serializeModule(item).vrz_inputs;
+    for (let index=0; index<shelfCount; index++) {
+      const row = document.createElement('div');
+      row.className = 'shelf-tier';
+      const label = 'Shelf '+(index+1);
+      const w = control(label+' W (mm)',dims.shelf_width,null,value => { item.shelfWidth=value; });
+      const d = control(label+' D (mm)',dims.shelf_depth,null,value => { item.shelfDepth=value; });
+      w.readOnly = d.readOnly = index > 0;
+      if (index > 0) w.tabIndex = d.tabIndex = -1;
+      row.append(label,w,d,control(label+' 유형',shelfTypes()[index] ?? 'adjustable',shelfChoices,value => {
+        shelfTypes()[index] = value;
+      }));
+      values.append(row);
+    }
+    return values;
+  }
+  const groups = {
+    channel:() => ({
+      quick:[control('목찬넬 유형', data.mokchanel_type, [['L','L TYPE'],['I','I TYPE'],['U','U TYPE']], value => {
+        const oldGap = storageDoorGap(data);
+        data.mokchanel_type = value;
+        const newGap = storageDoorGap(data);
+        if (oldGap !== newGap) {
+          data.door_options?.forEach(option => {
+            option.height = newGap;
+            option.panel_height = 0;
+          });
+        }
+      })],
+      detail:data.mokchanel_type === 'U' ? null : (() => {
+        const type = data.mokchanel_type === 'I' ? 'I' : 'L';
+        const values = document.createElement('div');
+        values.className = 'detail-options channel-notch';
+        values.append('Channel Notch');
+        for (const [dimension,key,fallback] of [['W','width',type === 'I' ? 18 : 40],['H','height',60]]) {
+          const label = document.createElement('label');
+          const name = type+' '+dimension;
+          const bind = 'mok_'+type.toLowerCase()+'_'+key;
+          label.append(name,control(name+' (mm)',data[bind] ?? fallback,null,value => { data[bind] = value; }));
+          values.append(label);
+        }
+        return values;
+      })()
+    }),
+    door:() => ({
+      quick:[control('문짝 수',doorCount,countChoices(Array.from({length:maxDoors},(_,i) => i+1),'EA'),value => {
+        data.door_count = Number(value);
+        applyDoorCountSides(data.door_count);
+      }), ...(doorCount === 1 ? [side(0)] : []), swing(0)],
+      detail:doorDetails()
+    }),
+    hinge:() => {
+      const count = control('경첩 수',hingeCount,countChoices([1,2,3,4],'EA'),value => {
+        data.storage_hinge_count = Number(value);
+        data.storage_hinge_custom_use = customHinge;
+        data.storage_hinge_positions = customHinge ? storageHingePositions({},data.storage_hinge_count) : null;
+      });
+      count.disabled = !hingeOn;
+      return {
+        toggle:boolean('hinge',hingeOn,on => { data.storage_hinge_use = on; }),
+        quick:[count],
+        detail:hingeOn ? hingeDetails() : null
+      };
+    },
+    shelf:() => {
+      const count = control('선반 수',shelfCount,countChoices([0,1,2,3],'EA'),value => { data.shelf_count=Number(value); });
+      const mode = control('선반 전체 유형',shelfTypes()[0] ?? 'adjustable',shelfChoices,value => {
+        for (let i=0; i<Math.max(1,shelfCount); i++) shelfTypes()[i] = value;
+      });
+      count.disabled = !shelfOn;
+      mode.disabled = !shelfOn || shelfCount === 0;
+      return {
+        toggle:boolean('Shelf',shelfOn,on => {
+          data.storage_shelf_use=on;
+          if (on && data.shelf_count == null) data.shelf_count=1;
+        }),
+        quick:[count,mode],
+        detail:shelfOn ? shelfDetails() : null
+      };
+    },
+  };
+  card.replaceChildren(...storageRows.filter(row => row.key !== 'epf').map(row => {
+    const {quick,detail,toggle} = groups[row.key]();
+    const panel = document.createElement('details');
+    panel.dataset.key = row.key;
+    panel.open = Boolean(detail) && open.has(row.key);
+    panel.toggleAttribute('data-no-expand',!detail);
+    const summary = document.createElement('summary');
+    const title = document.createElement('span');
+    title.textContent = storageLabels[row.key] || row.title;
+    const controls = document.createElement('div');
+    controls.className = 'quick-options';
+    controls.append(...quick);
+    ['click','keydown'].forEach(type => controls.addEventListener(type,event => event.stopPropagation()));
+    title.className = 'option-label';
+    summary.append(optionIcon(row.key),title);
+    if (toggle) {
+      ['click','keydown'].forEach(type => toggle.addEventListener(type,event => event.stopPropagation()));
+      summary.append(toggle);
+    }
+    summary.append(controls);
+    panel.append(summary);
+    if (detail) panel.append(detail);
+    else summary.addEventListener('click',event => event.preventDefault());
+    return panel;
+  }));
+  card.querySelectorAll('select').forEach(installInlinePicker);
+}
+
+function showAccessoryMode(enabled) {
+  accessoryMode = enabled;
+  byId('selection-tools').hidden = !selected;
+  byId('rotate-cabinet').hidden=!selected||enabled;
+  if(enabled)moveCabinetArmed=false;
+  syncCabinetMove();
+  byId('edit-module').setAttribute('aria-pressed', String(!enabled));
+  byId('edit-accessories').setAttribute('aria-pressed', String(enabled));
+  editor.hidden = !selected || enabled;
+  byId('accessory-panel').hidden = !selected || !enabled;
+  if (enabled && selected) renderAccessories();
+  refreshModules();
+  render3d();
+}
+byId('edit-module').onclick = () => showAccessoryMode(false);
+byId('rotate-cabinet').onclick=()=>{
+  if(!selected)return;
+  const turn=((selected.quarterTurn ?? 0)+1)%4;
+  const width=turn%2 ? selected.depth : selected.width;
+  if(selected.x+width>(walls?.a ?? Infinity) ||
+     [...modules,...planningZones].some(other=>other!==selected &&
+       selected.x<other.x+footprintWidth(other)-1e-6 && selected.x+width>other.x+1e-6)){
+    byId('status').textContent='장 옆에 회전할 공간을 확보하세요.';
+    return;
+  }
+  selected.quarterTurn=turn;
+  updateScene();
+};
+byId('edit-accessories').onclick = () => showAccessoryMode(true);
+function renderAccessories() {
+  const tools = byId('accessory-tools');
+  const entries = modules.filter(item => accessoryTargets.has(item.id));
+  const open = new Set([...tools.querySelectorAll('details[open]')].map(node => node.dataset.kind));
+  const source = entries[0]?.options ?? selected.options;
+  const single = entries.length === 1;
+  const sides = [['none','사용 안 함'],['left','왼쪽'],['right','오른쪽'],['both','양쪽']];
+  const definitions = [
+    {kind:'ep_filler',title:'EP / 휠라',fields:[
+      ['ep_side','EP 부착 면',single ? 'left' : 'both',[...sides,['back','뒤'],['top','위']]],
+      ['ep_w','EP W (mm)',null],['ep_d','EP D (mm)',null],['ep_h','EP H (mm)',null],
+      ['fil_side','휠라 부착 면','none',single ? sides : [sides[0]]],
+      ['fil_w','휠라 W (mm)',null],['fil_d','휠라 D (mm)',null],['fil_h','휠라 H (mm)',null],
+      ['door_thickness','마감재 두께 (mm)',common.door_thickness || 18]
+    ]},
+    {kind:'continuous_mokchanel',title:'연속 목찬넬',fields:[
+      ['thick_mm','I형 두께 (mm)',source.mok_i_width || 18]
+    ]},
+    {kind:'kickboard',title:'걸레받이',fields:[
+      ['height_mm','높이 (mm)',common.kick_height],['thickness_mm','두께 (mm)',common.door_thickness || 18],
+      ['front_inset_mm','전면 들임 (mm)',80]
+    ]},
+    {kind:'countertop',title:'상판',fields:[['thickness_mm','두께 (mm)',common.top_thickness]]}
+  ];
+  const ids = entries.map(item => item.id);
+  tools.replaceChildren(...definitions.map(definition => {
+    const panel = document.createElement('details');
+    panel.dataset.kind = definition.kind;
+    panel.open = open.has(definition.kind);
+    const existing = accessoryJobs.find(job => job.kind === definition.kind && job.module_ids.join() === ids.join());
+    const summary = document.createElement('summary');
+    const title = document.createElement('span');
+    title.className = 'option-label';
+    title.textContent = definition.title + (existing ? ' · 적용 예약됨' : '');
+    summary.append(optionIcon(definition.kind),title);
+    const fields = document.createElement('form');
+    fields.className = 'detail-options';
+    const inputs = new Map(), labels = new Map();
+    definition.fields.forEach(([key,title,initial,choices]) => {
+      const label = document.createElement('label');
+      const field = document.createElement(choices ? 'select' : 'input');
+      if (choices) choices.forEach(([value,text]) => field.add(new Option(text,value)));
+      else {
+        field.type='number'; field.step='any';
+        field.min=key === 'front_inset_mm' ? '0' : '0.1';
+        if (initial === null) field.placeholder='자동';
+        else field.required=true;
+      }
+      field.value = existing?.options[key] ?? initial ?? '';
+      field.setAttribute('aria-label',title);
+      label.append(title,field);
+      inputs.set(key,field);
+      labels.set(key,label);
+      fields.append(label);
+    });
+    if (definition.kind === 'ep_filler') {
+      const grid = document.createElement('div');
+      grid.className = 'vrz-ep-grid';
+      const epSide = inputs.get('ep_side'), fillerSide = inputs.get('fil_side');
+      const sideLabel = document.createElement('span');
+      sideLabel.textContent = 'Side';
+      grid.append(document.createElement('span'),sideLabel);
+      ['W','D','H'].forEach(text => {
+        const cell = document.createElement('span');
+        cell.textContent = text;
+        grid.append(cell);
+      });
+      const toggles = new Map();
+      for (const [key,name] of [['ep','EP'],['fil','FILLER']]) {
+        const side = inputs.get(key+'_side');
+        const label = document.createElement('label');
+        label.className = 'inline-check';
+        const enabled = document.createElement('input');
+        enabled.type = 'checkbox';
+        enabled.checked = side.value !== 'none';
+        enabled.setAttribute('aria-label',name+' 사용');
+        toggles.set(key,enabled);
+        label.append(enabled,name);
+        grid.append(label,side,...['w','d','h'].map(dim => inputs.get(key+'_'+dim)));
+        labels.get(key+'_side').remove();
+        for (const dim of ['w','d','h']) labels.get(key+'_'+dim).remove();
+        enabled.onchange = () => {
+          side.value = enabled.checked ? 'left' : 'none';
+          syncSides();
+        };
+        side.onchange = syncSides;
+      }
+      fields.prepend(grid);
+      function syncSides() {
+        const noFiller = !single || ['top','back'].includes(epSide.value);
+        if (noFiller) fillerSide.value = 'none';
+        fillerSide.disabled = noFiller;
+        syncInlinePicker(epSide);
+        syncInlinePicker(fillerSide);
+        toggles.get('fil').disabled = noFiller;
+        toggles.get('ep').checked = epSide.value !== 'none';
+        toggles.get('fil').checked = fillerSide.value !== 'none';
+        for (const [kind,side] of [['ep',epSide],['fil',fillerSide]]) {
+          for (const dim of ['w','d','h']) inputs.get(kind+'_'+dim).disabled = side.value === 'none';
+        }
+      }
+      syncSides();
+    } else {
+      const row = document.createElement('div');
+      row.className = 'vrz-accessory-dim-row';
+      const short = {height_mm:'H',thickness_mm:definition.kind === 'countertop' ? 'Thickness' : 'T',
+        front_inset_mm:'Front Inset',thick_mm:'I Type T'};
+      for (const [key,label] of labels) {
+        label.replaceChildren(short[key],inputs.get(key));
+        row.append(label);
+      }
+      if (definition.kind === 'kickboard') inputs.get('thickness_mm').readOnly = true;
+      fields.prepend(row);
+    }
+    const apply = document.createElement('button');
+    apply.type='submit';
+    apply.textContent='적용';
+    apply.disabled = !ids.length;
+    fields.append(apply);
+    if (existing) {
+      const remove = document.createElement('button');
+      remove.type='button';
+      remove.textContent='적용 취소';
+      remove.onclick = () => {
+        accessoryJobs.splice(accessoryJobs.indexOf(existing),1);
+        renderAccessories();
+        byId('accessory-status').textContent = definition.title+' 적용을 취소했습니다.';
+      };
+      fields.append(remove);
+    }
+    fields.onsubmit = event => {
+      event.preventDefault();
+      if (!ids.length || !fields.reportValidity()) return;
+      const options = Object.fromEntries([...inputs].filter(([,field]) => field.value !== '').map(([key,field]) => [
+        key, field.type === 'number' ? field.valueAsNumber : field.value
+      ]));
+      if (definition.kind === 'ep_filler' && options.ep_side === 'none' && options.fil_side === 'none') {
+        byId('accessory-status').textContent='EP 또는 휠라의 부착 면을 선택하세요.';
+        return;
+      }
+      if (existing) existing.options = options;
+      else accessoryJobs.push({kind:definition.kind,module_ids:ids,options});
+      renderAccessories();
+      byId('accessory-status').textContent=definition.title+' 적용을 예약했습니다. SketchUp에서 프로젝트를 열면 생성됩니다.';
+    };
+    panel.append(summary,fields);
+    return panel;
+  }));
+}
+const zoneSize = byId('zone-size');
+const bayTypes = {
+  fridge:{name:'냉장고',width:915,color:'#a6c4d8'},
+  storage:{name:'키큰 수납',width:450,color:'#c4b5dd'},
+  appliance:{name:'가전 소물장',width:450,color:'#e4bf9e'}
+};
+const zoneUsed = zone => zone.bays.reduce((sum,bay)=>sum+bay.width,0);
+function zoneBudget() {
+  const zone = activeZone;
+  const remaining = zone.width-zoneUsed(zone);
+  byId('zone-budget').textContent = remaining < 0 ? '초과 '+(-remaining)+' mm' :
+    '사용 '+zoneUsed(zone)+' mm · 남는 폭 '+remaining+' mm'+(zone.confirmed?' · 구성 확정':'');
+  byId('confirm-zone').disabled = !zone.bays.length || remaining < 0 || !zoneSize.checkValidity() ||
+    [...byId('zone-bays').querySelectorAll('input')].some(input => !input.checkValidity());
+}
+function renderZoneEditor() {
+  const zone = activeZone;
+  byId('zone-bays').replaceChildren(...zone.bays.map((bay,index) => {
+    const row=document.createElement('div'); row.className='zone-bay';
+    const name=document.createElement('span');name.textContent=(index+1)+'. '+bayTypes[bay.type].name;
+    const width=document.createElement('input');
+    width.type='number';width.min='100';width.max='5000';width.required=true;width.value=bay.width;
+    width.setAttribute('aria-label',bayTypes[bay.type].name+' '+(index+1)+' 폭');
+    width.oninput=()=>{
+      if(width.checkValidity()){bay.width=width.valueAsNumber;zone.confirmed=false;}
+      zoneBudget();render3d();
+    };
+    const actions=document.createElement('div');actions.className='bay-actions';
+    for(const [text,label,offset] of [['↑','앞으로',-1],['↓','뒤로',1],['×','삭제',0]]){
+      const button=document.createElement('button');button.type='button';button.textContent=text;
+      button.setAttribute('aria-label',(index+1)+'번 칸 '+label);
+      button.disabled=offset!==0 && (index+offset<0 || index+offset>=zone.bays.length);
+      button.onclick=()=>{
+        if(offset) [zone.bays[index],zone.bays[index+offset]]=[zone.bays[index+offset],zone.bays[index]];
+        else zone.bays.splice(index,1);
+        zone.confirmed=false;renderZoneEditor();render3d();
+      };
+      actions.append(button);
+    }
+    row.append(name,width,actions);return row;
+  }));
+  zoneBudget();
+}
+function selectZone(zone) {
+  showWorkspaceMenu(null);
+  activeZone=zone;selected=null;
+  byId('zone-panel').hidden=false;
+  byId('selection-tools').hidden=true;
+  byId('accessory-panel').hidden=true;
+  editor.hidden=true;
+  zoneSize.elements.width.setCustomValidity('');
+  for(const key of ['width','depth','height'])zoneSize.elements[key].value=zone[key];
+  renderZoneEditor();refreshModules();updateScene();
+}
+byId('add-zone').onclick=()=>{
+  if(!gl){byId('status').textContent='구간 보기에 WebGL이 필요합니다.';return;}
+  const x=[...modules,...planningZones].reduce((right,item)=>Math.max(right,item.x+footprintWidth(item)),0);
+  const available=(walls?.a ?? Infinity)-x;
+  if(available<300){byId('status').textContent='A 벽에 구간을 놓을 공간이 부족합니다.';return;}
+  const zone={id:'planning-zone-'+(planningZones.length+1),x,width:Math.min(2400,available),
+    depth:700,height:Math.min(2200,walls?.height ?? wallForm.elements.height.valueAsNumber),bays:[],confirmed:false};
+  planningZones.push(zone);
+  byId('zone-composition').open=false;
+  showWorkspaceMenu(null);
+  switchView(viewMode);selectZone(zone);
+};
+zoneSize.addEventListener('submit',event=>event.preventDefault());
+zoneSize.addEventListener('input',()=>{
+  if(!activeZone)return;
+  const width=zoneSize.elements.width;
+  width.setCustomValidity(width.valueAsNumber>(walls?.a ?? Infinity)?'구간 폭은 A 벽보다 작아야 합니다.':'');
+  if(zoneSize.checkValidity()){
+    for(const key of ['width','depth','height'])activeZone[key]=zoneSize.elements[key].valueAsNumber;
+    activeZone.x=clamp(activeZone,activeZone.x);activeZone.confirmed=false;
+  }
+  zoneBudget();updateScene();
+});
+byId('zone-bay-actions').querySelectorAll('button').forEach(button=>{
+  button.onclick=()=>{
+    if(!activeZone)return;
+    const type=button.dataset.bay;
+    const additions=type==='double'?['fridge','fridge']:[type];
+    activeZone.bays.push(...additions.map(type=>({type,width:bayTypes[type].width})));
+    activeZone.confirmed=false;renderZoneEditor();render3d();
+  };
+});
+byId('confirm-zone').onclick=()=>{
+  if(!activeZone || byId('confirm-zone').disabled)return;
+  activeZone.confirmed=true;zoneBudget();render3d();
+};
+function exportZones(){
+  return planningZones.map(zone=>{
+    const [x,y]=rotateWallPoint(zone.x,0,walls ? wallRotation : 0);
+    return {id:zone.id,kind:'tall_appliance_zone',position_mm:[x,-y,0],
+      rotation_deg:walls ? -wallRotation*90 : 0,width_mm:zone.width,depth_mm:zone.depth,
+      height_mm:zone.height,confirmed:zone.confirmed,bays:zone.bays.map(bay=>({kind:bay.type,width_mm:bay.width}))};
+  });
+}
+function select(item) {
+  showWorkspaceMenu(null);
+  activeZone = null; byId('zone-panel').hidden = true; selected = item;
+  if (!accessoryMode || !accessoryTargets.has(item.id)) { accessoryTargets.clear(); accessoryTargets.add(item.id); }
+  width.value = item.width;
+  depthInput.value = item.depth;
+  showAccessoryMode(accessoryMode);
+  syncHeight();
+  refreshModules();
+  updateScene();
+}
+function updateScene() {
+  const valid = (!selected || editor.checkValidity()) && (!activeZone || zoneSize.checkValidity()) && commonForm.checkValidity() && wallForm.checkValidity();
+  if (valid && selected) renderStorageCard(selected);
+  byId('save').disabled = (!modules.length && !walls && !planningZones.length) || !valid;
+  byId('status').textContent = !valid ? '치수 입력값을 확인하세요.' :
+    selected?.optionsChanged ? '상세 옵션을 변경했습니다. 변경한 상세 옵션의 3D는 SketchUp에서 생성됩니다.' :
+    '';
+  render3d();
+}
+byId('add').onclick = () => {
+  if (!gl || !window.VRZ_DEFAULT_LOWER_STORAGE) {
+    byId('status').textContent = '기본 VRZ 형상과 WebGL을 확인하세요.';
+    return;
+  }
+  try {
+    defaultShape ??= parseShape(window.VRZ_DEFAULT_LOWER_STORAGE);
+    const source = defaultShape.inputs;
+    const occupied=[...modules,...planningZones];
+    const limit=walls?.a ?? Infinity;
+    const available=x=>x>=0 && x+source.width<=limit &&
+      occupied.every(item=>x+source.width<=item.x || x>=item.x+footprintWidth(item));
+    const closest=selected ? [selected.x+selected.width,selected.x-source.width].find(available) : undefined;
+    const x=closest ?? occupied.reduce((right,item)=>Math.max(right,item.x+footprintWidth(item)),0);
+    if (x + source.width > (walls?.a ?? Infinity)) {
+      byId('status').textContent = '벽을 따라 추가할 공간이 부족합니다.';
+      return;
+    }
+    const item = {id:'lower-storage-' + (modules.length+1), shape:defaultShape,
+      width:source.width, depth:source.depth, x, customHeight:null, options:applyCommonModuleDefaults(structuredClone(source),source,common)};
+    modules.push(item);
+    accessoryMode=false;
+    showWorkspaceMenu(null);
+    refreshFrontTools();
+    switchView(viewMode);
+    select(item);
+  } catch (error) {
+    byId('status').textContent = error.message;
+  }
+};
+commonForm.addEventListener('submit', event => event.preventDefault());
+editor.addEventListener('submit', event => event.preventDefault());
+commonForm.addEventListener('input', () => {
+  updateCommonChannelFields();
+  const values = Object.fromEntries(commonKeys.map(key => {
+    const field=commonForm.elements[key];
+    return [key,field.type==='checkbox' ? field.checked : key==='mokchanel_type' ? field.value : Number(field.value)];
+  }));
+  const height = values.counter_height-values.top_thickness-values.kick_height;
+  commonForm.elements.counter_height.setCustomValidity(height < 100 || height > 2500 ? '공통 몸통 높이는 100~2500mm로 지정하세요.' : '');
+  if (commonForm.checkValidity()) {
+    for (const item of modules) applyCommonModuleDefaults(item.options,common,values);
+    common=values;syncHeight();
+  }
+  updateScene();
+});
+editor.addEventListener('input', event => {
+  if (event.target.closest('#storage-card') || event.target.id === 'height-mode') return;
+  if (selected && editor.checkValidity()) {
+    selected.width = width.valueAsNumber;
+    selected.depth = depthInput.valueAsNumber;
+    if (selected.customHeight !== null) selected.customHeight = heightInput.valueAsNumber;
+    selected.x = clamp(selected, selected.x);
+  }
+  updateScene();
+});
+byId('height-mode').onchange = event => {
+  if (!selected) return;
+  selected.customHeight = event.target.checked ? commonBody() : null;
+  if (!event.target.checked) selected.options.door_options?.forEach(door => { door.panel_height = 0; });
+  syncHeight();
+  updateScene();
+};
+function applyCommonModuleDefaults(options,previous,next) {
+  const channelIsInherited=options.mokchanel_type===previous.mokchanel_type;
+  const oldGap=previous.mokchanel_type==='U' ? previous.u_front_gap : 25;
+  const nextGap=next.mokchanel_type==='U' ? next.u_front_gap : 25;
+  if(channelIsInherited && oldGap!==nextGap){
+    options.door_options?.forEach(door=>{
+      if(Number(door.height)===oldGap)door.height=nextGap;
+      if(Number(door.panel_height)===options.body_height-oldGap)door.panel_height=options.body_height-nextGap;
+    });
+  }
+  for(const key of commonModuleKeys){
+    if(options[key]===previous[key] || (key==='storage_hinge_use' && previous[key]!==next[key]))options[key]=next[key];
+  }
+  return options;
+}
+function serializeModule(item) {
+  const source = item.options;
+  const height = bodyHeight(item);
+  const doorCount = storageDoorCount(item.width,source.door_count);
+  return {
+    id:item.id, kind:'lower_storage', ...sketchupPlacement(item),
+    height_mode:item.customHeight === null ? 'common' : 'custom',
+    vrz_inputs:{
+      ...source, counter_height:common.counter_height, top_thickness:common.top_thickness, kick_height:common.kick_height,
+      thickness:common.thickness, door_thickness:common.door_thickness, back_panel_t:common.back_panel_t,
+      rear_setback:common.rear_setback, support_width:common.support_width,
+      width:item.width, depth:item.depth, body_height:height, door_count:doorCount,
+      storage_hinge_count:storageHingeCount(source),
+      storage_hinge_positions:source.storage_hinge_use && (source.storage_hinge_custom_use ?? Array.isArray(source.storage_hinge_positions))
+        ? storageHingePositions(source,storageHingeCount(source)) : null,
+      shelf_count:source.storage_shelf_use === false ? 0 : source.shelf_count,
+      shelf_width:item.shelfWidth ?? (item.width === source.width && common.thickness === source.thickness ? source.shelf_width : Math.max(0,item.width-2*common.thickness)),
+      shelf_depth:item.shelfDepth ?? Math.max(0, source.shelf_depth + item.depth-source.depth - (common.rear_setback-source.rear_setback) - (common.back_panel_t-source.back_panel_t)),
+      door_options:Array.from({length:doorCount},(_,i) => {
+        const option = storageDoorAt(source,i);
+        return {...option,hinge:storageDoorSide(source,doorCount,i),panel_height:storageDoorHeight(item,option)};
+      })
+    }
+  };
+}
+byId('save').onclick = () => {
+  if ((!modules.length && !walls && !planningZones.length) || !commonForm.reportValidity() || (selected && !editor.reportValidity()) || (activeZone && !zoneSize.reportValidity()) || (wallForm.elements.type.value && !wallForm.reportValidity())) return;
+  const project = {schema_version:2, room:exportRoom(),
+    common_lower_height:common, modules:modules.map(serializeModule), accessories:accessoryJobs, planning_zones:exportZones()};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(project, null, 2)], {type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'vrz-mobile-project.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  byId('status').textContent = 'SketchUp 2024에서 열 프로젝트 파일을 만들었습니다.';
+};
+
+const preview = byId('preview');
+const view3d = byId('view-3d');
+const gl = preview.getContext('webgl', {antialias: true});
+let vertexBuffer, positionAttribute, colorUniform;
+if (gl) {
+  function makeShader(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    return shader;
+  }
+  const program = gl.createProgram();
+  gl.attachShader(program, makeShader(gl.VERTEX_SHADER,
+    'attribute vec3 position; void main() { gl_Position = vec4(position, 1.0); }'));
+  gl.attachShader(program, makeShader(gl.FRAGMENT_SHADER,
+    'precision mediump float; uniform vec3 color; void main() { gl_FragColor = vec4(color, 1.0); }'));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  vertexBuffer = gl.createBuffer();
+  positionAttribute = gl.getAttribLocation(program, 'position');
+  colorUniform = gl.getUniformLocation(program, 'color');
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.polygonOffset(1, 1);
+}
+let yaw = -0.55, pitch = 0.63, zoom = 1, orbit = null;
+let panX = 0, panY = 0, panMode = false;
+const pointers = new Map();
+let pinch = null;
+function resizeAxis(value, original, resized, margin) {
+  const fixed = Math.min(margin, original/3, resized/3);
+  if (value <= fixed) return value;
+  if (value >= original-fixed) return resized + (value-original);
+  return fixed + (value-fixed)*(resized-2*fixed)/(original-2*fixed);
+}
+let moveCabinetArmed=false, cabinetTap=null;
+function syncCabinetMove(){
+  const button=byId('move-cabinet');
+  button.hidden=viewMode!=='3d'||!selected||accessoryMode;
+  button.setAttribute('aria-pressed',String(moveCabinetArmed));
+}
+byId('move-cabinet').onclick=()=>{
+  if(!selected||viewMode!=='3d'||accessoryMode)return;
+  moveCabinetArmed=!moveCabinetArmed;
+  if(moveCabinetArmed)setPanMode(false);
+  syncCabinetMove();
+};
+let cabinetHitMeshes=[];
+let cabinetScreenAxis=[0,0];
+function cabinetAtScreen(x,y){
+  let hit=null,depth=-Infinity;
+  for(const {item,vertices,triangles} of cabinetHitMeshes){
+    for(let i=0;i<triangles.length;i+=3){
+      const [a,b,c]=triangles.slice(i,i+3).map(index=>vertices[index]);
+      const bx=b[0]-a[0],by=b[1]-a[1],cx=c[0]-a[0],cy=c[1]-a[1];
+      const det=bx*cy-by*cx;
+      if(Math.abs(det)<1e-6)continue;
+      const dx=x-a[0],dy=y-a[1];
+      const u=(dx*cy-dy*cx)/det,v=(bx*dy-by*dx)/det;
+      if(u<0||v<0||u+v>1)continue;
+      const z=a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]);
+      if(z>depth){hit=item;depth=z;}
+    }
+  }
+  return hit;
+}
+let pendingPreviewFrame=0;
+function requestPreviewRender(){
+  if(!pendingPreviewFrame)pendingPreviewFrame=requestAnimationFrame(render3d);
+}
+function render3d() {
+  if(pendingPreviewFrame){
+    cancelAnimationFrame(pendingPreviewFrame);
+    pendingPreviewFrame=0;
+  }
+  if (view3d.hidden || !gl) return;
+  const rect = preview.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const pixelRatio = Math.min(devicePixelRatio, 2);
+  const pixelWidth=Math.round(rect.width*pixelRatio);
+  const pixelHeight=Math.round(rect.height*pixelRatio);
+  if(preview.width!==pixelWidth)preview.width=pixelWidth;
+  if(preview.height!==pixelHeight)preview.height=pixelHeight;
+  gl.viewport(0, 0, preview.width, preview.height);
+  gl.clearColor(245/255, 246/255, 247/255, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  const top = viewMode === 'plan', elevation = viewMode === 'elevation';
+  const frame = planFrame(rect);
+  const tallestZone = Math.max(0,...planningZones.map(zone=>zone.height));
+  const entries = [...modules,...planningZones];
+  const frontWall = elevation ? wallSegments().find(segment=>segment.id===selectedWallId) : null;
+  const frontLength = frontWall ? Math.hypot(frontWall.to[0]-frontWall.from[0],frontWall.to[1]-frontWall.from[1]) : 0;
+  const ux = frontWall ? (frontWall.to[0]-frontWall.from[0])/frontLength : 1;
+  const uy = frontWall ? (frontWall.to[1]-frontWall.from[1])/frontLength : 0;
+  const showsModules = !frontWall || frontWall.id==='A';
+  const elevationWallExtent = frontWall ? wallFootprint(frontWall).map(([px,py]) =>
+    (px-frontWall.from[0])*ux+(py-frontWall.from[1])*uy) : null;
+  const elevationStart = elevationWallExtent ? Math.min(...elevationWallExtent) :
+    entries.length ? Math.min(...entries.map(item=>item.x)) : 0;
+  const elevationEnd = elevationWallExtent ? Math.max(...elevationWallExtent) :
+    entries.length ? Math.max(...entries.map(item=>item.x+footprintWidth(item))) : roomSize.width;
+  const elevationHeight = !showsModules ? walls.height : Math.max(walls?.height ?? 0,tallestZone,
+    ...modules.map(item=>common.kick_height+bodyHeight(item))) || wallForm.elements.height.valueAsNumber;
+  const target = elevation ? [(elevationStart+elevationEnd)/2,0,elevationHeight/2] : top || walls || tallestZone ? [frame.x,frame.y,top ? 0 : Math.max(walls?.height ?? 0,tallestZone)/2] : !modules.length ? [frame.x,frame.y,0] : [
+    Math.max(...modules.map(item => item.x+footprintWidth(item)))/2 + Math.min(...modules.map(item => item.x))/2,
+    (Math.max(...modules.map(item=>(item.freeY??0)+footprintDepth(item)))+Math.min(...modules.map(item=>item.freeY??0)))/2,
+    common.kick_height + Math.max(...modules.map(bodyHeight))/2
+  ];
+  const span = modules.length ? Math.max(...modules.map(item => item.x+footprintWidth(item)))-Math.min(...modules.map(item => item.x)) : 0;
+  const scale = elevation ? Math.min(rect.width/(elevationEnd-elevationStart+240),rect.height/(elevationHeight+320))*flatZoom.elevation : top ? frame.scale : (walls || tallestZone ? Math.min(rect.width,rect.height)/Math.max((frame.span ?? 3600)+450,(walls?.height ?? tallestZone)+700) :
+    Math.min(rect.width,rect.height*1.35)/Math.max(2350,modules.length ? span+950 : frame.span+450))*zoom;
+  const sinY = top || elevation ? 0 : Math.sin(yaw), cosY = top || elevation ? 1 : Math.cos(yaw);
+  const sinP = top ? 1 : elevation ? 0 : Math.sin(pitch), cosP = top ? 0 : elevation ? 1 : Math.cos(pitch);
+  function project([px, py, pz]) {
+    const [rx,ry] = frontWall
+      ? [(px-frontWall.from[0])*ux+(py-frontWall.from[1])*uy, -(px-frontWall.from[0])*uy+(py-frontWall.from[1])*ux]
+      : walls && !elevation ? rotateWallPoint(px,py) : [px,py];
+    const dx = rx - target[0], dy = ry - target[1], dz = pz - target[2];
+    const forward = dx * sinY + dy * cosY;
+    return [
+      rect.width / 2 + (top || elevation ? 0 : panX) + (dx * cosY - dy * sinY) * scale,
+      rect.height * 0.48 + (top || elevation ? 0 : panY) + (forward * sinP - dz * cosP) * scale,
+      forward * cosP + dz * sinP
+    ];
+  }
+  const origin=project([0,0,0]),along=project([1,0,0]);
+  cabinetScreenAxis=[along[0]-origin[0],along[1]-origin[1]];
+  drawWallMarkers(top,project);
+  const faces = [];
+  if (walls) wallSegments().forEach(segment => {
+    if (frontWall && segment.id !== frontWall.id) return;
+    for (const vertices of wallPieces(segment)) {
+    const bottom = vertices.map(([x,y])=>project([x,y,0]));
+    const upper = vertices.map(([x,y])=>project([x,y,walls.height]));
+    if (!top) for(let i=0;i<vertices.length;i++){
+      const next=(i+1)%vertices.length;
+      faces.push({vertices:[bottom[i],bottom[next],upper[next],upper[i]],color:i%2 ? '#cecbc5' : '#d9d7d2'});
+    }
+    const active = top && segment.id===selectedWallId;
+    faces.push({vertices:upper,color:active ? '#f5e2d6' : top ? '#d9d7d2' : '#e6e3dd',outline:active ? '#c05b32' : undefined});
+    }
+  });
+  const markers=byId('zone-markers');
+  markers.hidden=!top && !orbit?.snap;
+  markers.replaceChildren();
+  if(orbit?.snap){
+    const {edge,depth,height}=orbit.snap;
+    const [x,y]=project(top ? [edge,0,0] : [edge,depth,common.kick_height]);
+    const [endX,endY]=project(top ? [edge,depth,0] : [edge,depth,common.kick_height+height]);
+    const guide=document.createElement('div');
+    guide.className='cabinet-snap-guide';
+    guide.style.left=x+'px';
+    guide.style.top=y+'px';
+    guide.style.width=Math.hypot(endX-x,endY-y)+'px';
+    guide.style.transform='rotate('+Math.atan2(endY-y,endX-x)+'rad)';
+    markers.append(guide);
+  }
+  function zoneBox(x,w,d,h,color,outline) {
+    const corners=[[x,0],[x+w,0],[x+w,d],[x,d]];
+    const low=corners.map(([px,py])=>project([px,py,0]));
+    const high=corners.map(([px,py])=>project([px,py,h]));
+    if(!top) for(let i=0;i<4;i++){
+      const next=(i+1)%4;
+      faces.push({vertices:[low[i],low[next],high[next],high[i]],color,outline});
+    }
+    faces.push({vertices:high,color,outline});
+  }
+  (showsModules ? planningZones : []).forEach(zone=>{
+    const outline=zone===activeZone ? '#006c62' : '#526778';
+    let cursor=zone.x;
+    const end=zone.x+zone.width;
+    const boxes=[];
+    for(const bay of zone.bays){
+      const used=Math.min(bay.width,end-cursor);
+      if(used<=0)break;
+      boxes.push({x:cursor,width:used,name:bayTypes[bay.type].name,color:bayTypes[bay.type].color});
+      cursor+=used;
+    }
+    if(cursor<end)boxes.push({x:cursor,width:end-cursor,name:zone.bays.length?'여유':'키큰장·가전 구간',color:'#d9e3eb'});
+    boxes.forEach(box=>{
+      zoneBox(box.x,box.width,zone.depth,zone.height,box.color,outline);
+      if(top && box.width*scale>48){
+        const [px,py]=project([box.x+box.width/2,zone.depth/2,0]);
+        const label=document.createElement('span');label.textContent=box.name;
+        label.style.left=px+'px';label.style.top=py+'px';markers.append(label);
+      }
+    });
+  });
+  function drawVertices(vertices, indices, mode, color) {
+    const rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16) / 255);
+    const coords = indices.flatMap(i => {
+      const [px, py, dist] = vertices[i];
+      return [2 * px / rect.width - 1, 1 - 2 * py / rect.height, -dist / 40000];
+    });
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(coords), gl.STREAM_DRAW);
+    gl.enableVertexAttribArray(positionAttribute);
+    gl.vertexAttribPointer(positionAttribute, 3, gl.FLOAT, false, 0, 0);
+    gl.uniform3fv(colorUniform, rgb);
+    gl.drawArrays(mode, 0, indices.length);
+  }
+  const rendered = (showsModules ? modules : []).flatMap(item => {
+    const source = item.shape.inputs;
+    const widthMap = value => resizeAxis(value, source.width, item.width, 24);
+    const depthMap = value => resizeAxis(value, source.depth, item.depth, 75);
+    const zMap = value => common.kick_height + resizeAxis(value-source.kick_height, source.body_height, bodyHeight(item), 65);
+    return item.shape.meshes.flatMap(mesh => {
+      const door = mesh.doorIndex === null ? null : item.shape.doorBounds.get(mesh.doorIndex);
+      const sourceDoor = door && source.door_options?.[mesh.doorIndex];
+      const targetDoor = door && item.options.door_options?.[mesh.doorIndex];
+      const right = (targetDoor?.hinge ?? sourceDoor?.hinge) === 'right';
+      const angle = door && (doorsOpen || targetDoor?.open) && !sourceDoor?.open ? (right ? 1 : -1)*75*Math.PI/180 : 0;
+      const hingeX = door ? widthMap(right ? door.maxX : door.minX) : 0;
+      const hingeY = door ? depthMap(door.minY) : 0;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      return [{
+        ...mesh,
+        item,
+        outline:(accessoryMode ? accessoryTargets.has(item.id) : item === selected) ? '#1763d6' : '#62686d',
+        vertices:mesh.points.map(([px,py,pz]) => {
+          let tx = widthMap(px), ty = depthMap(py);
+          if (angle) {
+            const dx = tx-hingeX, dy = ty-hingeY;
+            tx = hingeX+dx*cos-dy*sin;
+            ty = hingeY+dx*sin+dy*cos;
+          }
+          return project([...cabinetPoint(item,tx,item.depth-ty),zMap(pz)]);
+        })
+      }];
+    });
+  });
+  cabinetHitMeshes=rendered;
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  faces.forEach(face => {
+    const triangles=[];
+    for(let i=1;i<face.vertices.length-1;i++)triangles.push(0,i,i+1);
+    drawVertices(face.vertices,triangles,gl.TRIANGLES,face.color);
+  });
+  rendered.forEach(mesh => drawVertices(mesh.vertices,mesh.triangles,gl.TRIANGLES,mesh.color));
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  // A shared edge is drawn once, even when two faces meet there.
+  const strokes = new Map();
+  const pointKey = point => point.map(value=>value.toFixed(3)).join(',');
+  function addEdge(a,b,color) {
+    const key=[pointKey(a),pointKey(b)].sort().join('|');
+    if (!strokes.has(key) || color==='#1763d6' || (color==='#c05b32' && strokes.get(key).color!=='#1763d6')) strokes.set(key,{a,b,color});
+  }
+  for (const face of faces) {
+    face.vertices.forEach((point,i)=>addEdge(point,face.vertices[(i+1)%face.vertices.length],face.outline || '#59616a'));
+  }
+  for (const mesh of rendered) {
+    for(let i=0;i<mesh.edges.length;i+=2) {
+      addEdge(mesh.vertices[mesh.edges[i]],mesh.vertices[mesh.edges[i+1]],mesh.outline);
+    }
+  }
+  const batches = new Map();
+  for (const {a,b,color} of strokes.values()) {
+    const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+    if(length<0.1)continue;
+    const half=color==='#1763d6' ? 1 : color==='#c05b32' ? .48 : .36;
+    const ox=-dy/length*half,oy=dx/length*half;
+    const batch=batches.get(color) ?? {vertices:[],indices:[]};
+    const n=batch.vertices.length;
+    batch.vertices.push([a[0]+ox,a[1]+oy,a[2]],[b[0]+ox,b[1]+oy,b[2]],
+      [b[0]-ox,b[1]-oy,b[2]],[a[0]-ox,a[1]-oy,a[2]]);
+    batch.indices.push(n,n+1,n+2,n,n+2,n+3);
+    batches.set(color,batch);
+  }
+  for(const [color,batch] of batches)drawVertices(batch.vertices,batch.indices,gl.TRIANGLES,color);
+  if (elevation) {
+    const [originX,originY]=frontWall?.from ?? [0,0];
+    const base=[elevationStart-60,elevationEnd+60].map(x=>project([originX+x*ux,originY+x*uy,0]));
+    const [left,right]=base;
+    const y=Math.round(left[1]);
+    const groundLine=[[left[0],y-1,left[2]],[right[0],y-1,right[2]],
+      [right[0],y+2,right[2]],[left[0],y+2,left[2]]];
+    gl.disable(gl.DEPTH_TEST);
+    drawVertices(groundLine,[0,1,2,0,2,3],gl.TRIANGLES,'#000000');
+    gl.enable(gl.DEPTH_TEST);
+    const detail = !showsModules ? ' · 배치된 장 없음' : selected ? ' · 선택한 장 몸통 H '+bodyHeight(selected)+' mm' :
+      activeZone ? ' · 선택한 구간 H '+activeZone.height+' mm' : '';
+  }
+}
+
+function switchView(mode) {
+  moveCabinetArmed=false; cabinetTap=null;
+  flatTouches.clear();flatPinch=null;flatGesture=false;
+  viewMode = mode;
+  syncCabinetMove();
+  updateWallSelection();
+  const fallback = false;
+  byId('plan-view').hidden = !fallback;
+  view3d.hidden = fallback;
+  byId('camera-controls').hidden = mode !== '3d';
+  pointers.clear(); orbit = pinch = null;
+  for (const [key,id] of [['plan','show-plan'],['elevation','show-elevation'],['3d','show-3d']]) {
+    byId(id).setAttribute('aria-pressed', String(mode === key));
+  }
+  render3d();
+}
+byId('show-plan').onclick = () => switchView('plan');
+for (const [id,mode] of [['show-elevation','elevation'],['show-3d','3d']]) {
+  byId(id).onclick = () => {
+    if (gl) switchView(mode);
+    else byId('status').textContent = '이 브라우저에서는 입면·3D 보기를 사용할 수 없습니다.';
+  };
+}
+function setPanMode(enabled) {
+  panMode = enabled;
+  if(enabled){moveCabinetArmed=false;syncCabinetMove();}
+  byId('orbit-mode').setAttribute('aria-pressed', String(!enabled));
+  byId('pan-mode').setAttribute('aria-pressed', String(enabled));
+  preview.style.cursor = enabled ? 'grab' : '';
+}
+byId('orbit-mode').onclick = () => setPanMode(false);
+byId('pan-mode').onclick = () => setPanMode(true);
+byId('reset-view').onclick = () => {
+  yaw = -0.55; pitch = 0.63; zoom = 1; panX = panY = 0;
+  render3d();
+};
+function touchPair() {
+  const [a,b] = pointers.values();
+  return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, distance:Math.hypot(a.x-b.x,a.y-b.y)};
+}
+preview.addEventListener('pointerdown', event => {
+  if(event.pointerType==='touch' && viewMode!=='3d'){
+    if(flatTouches.size>=2)return;
+    flatTouches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    preview.setPointerCapture(event.pointerId);
+    if(flatTouches.size===2){
+      orbit=null;
+      flatGesture=true;
+      flatPinch={distance:Math.max(1,flatDistance()),zoom:flatZoom[viewMode]};
+      render3d();
+    }
+    if(flatGesture)return;
+  }
+  if(viewMode!=='plan' && (viewMode==='elevation'||moveCabinetArmed) && !orbit && !pointers.size){
+    const r=preview.getBoundingClientRect();
+    const item=cabinetAtScreen(event.clientX-r.left,event.clientY-r.top);
+    if(item && (viewMode!=='3d'||item===selected)){
+      const axis=cabinetScreenAxis;
+      select(item);
+      orbit={id:event.pointerId,x:event.clientX,y:event.clientY,startX:item.x,item,axis};
+      preview.setPointerCapture(event.pointerId);
+      return;
+    }
+  }
+  if(viewMode==='elevation'||orbit?.axis)return;
+  if (viewMode === 'plan') {
+    if (orbit) return;
+    const r=preview.getBoundingClientRect(), frame=planFrame(r);
+    const ax=(event.clientX-r.left-r.width/2)/frame.scale+frame.x;
+    const ay=(event.clientY-r.top-r.height*0.48)/frame.scale+frame.y;
+    const [mx,my]=walls ? rotateWallPoint(ax,ay,-wallRotation) : [ax,ay];
+    const item=[...modules,...planningZones].reverse().find(entry => mx>=entry.x && mx<=entry.x+footprintWidth(entry) && my>=(walls ? 0 : entry.freeY??0)-15 && my<=(walls ? 0 : entry.freeY??0)+footprintDepth(entry)+30);
+    if (!item) {
+      const wall = wallSegments().find(segment => {
+        const footprint=wallFootprint(segment);
+        const xs=footprint.map(p=>p[0]), ys=footprint.map(p=>p[1]);
+        return mx>=Math.min(...xs) && mx<=Math.max(...xs) && my>=Math.min(...ys) && my<=Math.max(...ys);
+      });
+      if (wall) editWallLength(wall.id);
+      return;
+    }
+    if (planningZones.includes(item)) selectZone(item); else select(item);
+    orbit={id:event.pointerId,x:event.clientX,y:event.clientY,startX:item.x,startY:item.freeY??0,item,frame:!walls?frame:null};
+  } else {
+    if (pointers.size >= 2) return;
+    cabinetTap=pointers.size ? null : {id:event.pointerId,x:event.clientX,y:event.clientY};
+    pointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+    if (pointers.size === 2) pinch = touchPair();
+  }
+  preview.setPointerCapture(event.pointerId);
+});
+preview.addEventListener('pointermove', event => {
+  if(flatTouches.has(event.pointerId)){
+    flatTouches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(flatGesture){
+      if(flatPinch && flatTouches.size===2){
+        flatZoom[viewMode]=Math.max(.5,Math.min(3,flatPinch.zoom*flatDistance()/flatPinch.distance));
+        requestPreviewRender();
+      }
+      return;
+    }
+  }
+  if(orbit?.axis && orbit.id===event.pointerId){
+    const dx=event.clientX-orbit.x,dy=event.clientY-orbit.y;
+    if(!orbit.dragging && Math.hypot(dx,dy)<4)return;
+    const [ax,ay]=orbit.axis;
+    const scale=Math.hypot(ax,ay);
+    if(scale<.005)return;
+    orbit.dragging=true;
+    const desired=orbit.startX+(dx*ax+dy*ay)/(scale*scale);
+    orbit.snap=cabinetSnap(orbit.item,desired,Math.min(120,12/scale));
+    orbit.item.x=orbit.snap?.x ?? clamp(orbit.item,desired);
+    requestPreviewRender();
+    return;
+  }
+  if (viewMode === 'elevation') return;
+  if (viewMode === 'plan') {
+    if (orbit?.id !== event.pointerId) return;
+    const r = preview.getBoundingClientRect();
+    const [dx] = walls ? rotateWallPoint(event.clientX-orbit.x,event.clientY-orbit.y,-wallRotation) : [event.clientX-orbit.x];
+    const scale=planFrame(r).scale;
+    const desired=orbit.startX+dx/scale;
+    if(!walls&&modules.includes(orbit.item))
+      orbit.item.freeY=Math.round((orbit.startY+(event.clientY-orbit.y)/scale)/10)*10;
+    orbit.snap=cabinetSnap(orbit.item,desired,Math.min(120,12/scale));
+    orbit.item.x=orbit.snap?.x ?? clamp(orbit.item,desired);
+  } else {
+    const previous = pointers.get(event.pointerId);
+    if(cabinetTap?.id===event.pointerId){
+      if(Math.hypot(event.clientX-cabinetTap.x,event.clientY-cabinetTap.y)<5)return;
+      cabinetTap=null;
+    }
+    if (!previous) return;
+    const next = {x:event.clientX, y:event.clientY};
+    pointers.set(event.pointerId,next);
+    if (pointers.size === 2) {
+      const pair = touchPair();
+      panX += pair.x-pinch.x;
+      panY += pair.y-pinch.y;
+      if (pinch.distance > 0 && pair.distance > 0) {
+        zoom = Math.max(0.6, Math.min(2.8, zoom*pair.distance/pinch.distance));
+      }
+      pinch = pair;
+    } else if (panMode) {
+      panX += next.x-previous.x;
+      panY += next.y-previous.y;
+    } else {
+      yaw -= (next.x-previous.x)*0.012;
+      pitch = Math.max(-1.48, Math.min(1.48, pitch+(next.y-previous.y)*0.012));
+    }
+  }
+  requestPreviewRender();
+});
+function endPointer(event) {
+  if(flatTouches.delete(event.pointerId)){
+    flatPinch=null;
+    if(!flatTouches.size)flatGesture=false;
+  }
+  if(cabinetTap?.id===event.pointerId){
+    const tap=cabinetTap;
+    cabinetTap=null;
+    if(event.type==='pointerup' && Math.hypot(event.clientX-tap.x,event.clientY-tap.y)<5){
+      const r=preview.getBoundingClientRect();
+      const item=cabinetAtScreen(tap.x-r.left,tap.y-r.top);
+      if(item){
+        if(item!==selected)moveCabinetArmed=false;
+        select(item);
+      }
+    }
+  }
+  if (orbit?.id === event.pointerId) {
+    if(viewMode==='3d' && orbit.dragging){moveCabinetArmed=false;syncCabinetMove();}
+    const showedSnap=!!orbit.snap||!!orbit.frame;
+    orbit=null;
+    if(showedSnap)render3d();
+  }
+  if (pointers.delete(event.pointerId)) pinch = null;
+}
+preview.addEventListener('pointerup', endPointer);
+preview.addEventListener('pointercancel', endPointer);
+preview.addEventListener('lostpointercapture', endPointer);
+preview.addEventListener('wheel', event => {
+  if (viewMode !== '3d') return;
+  event.preventDefault();
+  zoom = Math.max(0.6, Math.min(2.8, zoom*Math.exp(-event.deltaY*0.001)));
+  requestPreviewRender();
+}, {passive:false});
+window.addEventListener('resize', render3d);
+
+function parseShape(data) {
+  const options = data.vrz_inputs;
+  if (data.schema !== 'vrz-kitchen.cabinet-preview' || data.version !== 1 ||
+      data.kind !== 'lower_storage' || data.units !== 'mm' || data.axis !== 'Z-up' ||
+      !options || ![options.kick_height, options.top_thickness, options.counter_height].every(v => Number.isFinite(v) && v >= 0) || ![options.width, options.depth, options.body_height].every(v => Number.isFinite(v) && v > 0) ||
+      options.width > 3600 || options.depth > 2800 || !Array.isArray(data.meshes) || !data.meshes.length) {
+    throw Error('SketchUp 2024에서 내보낸 하부수납장 형상 파일을 선택하세요.');
+  }
+  const bounds = {minX:Infinity, maxX:-Infinity, minY:Infinity, maxY:-Infinity};
+  let triangleCount = 0;
+  const doorBounds = new Map();
+  const meshes = data.meshes.map(mesh => {
+    const p = mesh.positions;
+    if (!Array.isArray(p) || p.length < 9 || p.length % 9 || !p.every(Number.isFinite)) throw Error('형상 데이터가 올바르지 않습니다.');
+    triangleCount += p.length/9;
+    if (triangleCount > 1000000) throw Error('형상 파일이 너무 큽니다.');
+    const points = [], triangles = [], boundaries = new Map();
+    for (let i = 0; i < p.length; i += 3) {
+      const [px,py,pz] = p.slice(i,i+3);
+      points.push([px,py,pz]);
+      triangles.push(i/3);
+      bounds.minX = Math.min(bounds.minX,px); bounds.maxX = Math.max(bounds.maxX,px);
+      bounds.minY = Math.min(bounds.minY,py); bounds.maxY = Math.max(bounds.maxY,py);
+    }
+    const keys = points.map(point => point.map(n => n.toFixed(5)).join(','));
+    for (let i = 0; i < points.length; i += 3) {
+      for (const [a,b] of [[i,i+1],[i+1,i+2],[i+2,i]]) {
+        const key = [keys[a],keys[b]].sort().join('|');
+        if (boundaries.has(key)) boundaries.delete(key);
+        else boundaries.set(key,[a,b]);
+      }
+    }
+    const name = Array.isArray(mesh.path) ? mesh.path.join(' ') : '';
+    const doorPart = mesh.path?.[1]?.match(/(?:^|_)도어(\d+)$/);
+    const doorIndex = doorPart ? Number(doorPart[1])-1 : null;
+    if (doorIndex !== null) {
+      const bounds = doorBounds.get(doorIndex) ?? {minX:Infinity,maxX:-Infinity,minY:Infinity};
+      for (const [x,y] of points) {
+        bounds.minX = Math.min(bounds.minX,x);
+        bounds.maxX = Math.max(bounds.maxX,x);
+        bounds.minY = Math.min(bounds.minY,y);
+      }
+      doorBounds.set(doorIndex,bounds);
+    }
+    return {points, triangles, doorIndex, edges:[...boundaries.values()].flat(), color:/도어|문짝|목찬넬/.test(name) ? '#c6a581' : '#b5c3c2'};
+  });
+  return {inputs: options, meshes, bounds, doorBounds};
+}
+</script>
