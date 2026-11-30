@@ -153,8 +153,8 @@ select{font:inherit;color:inherit;background:white;border:1px solid #aebcbd;bord
 #family-tabs button[data-family=wall][aria-pressed=true]{border-color:#7eb3e0;background:#ebf4ff;color:#24659c}
 #family-tabs button[data-family=tall][aria-pressed=true]{border-color:#b08cc8;background:#f5edfc;color:#694481}
 #front-tools #save:not(:disabled){background:var(--vrz-generate-btn-bg);border-color:var(--vrz-generate-btn-border);color:var(--vrz-generate-btn-color)}#front-tools .save-icon{position:relative;display:block;width:23px;height:23px;flex:none}
-#front-tools .save-icon::before{content:"";position:absolute;inset:3px;border:1.6px solid currentColor;border-radius:3px;clip-path:polygon(0 0,75% 0,100% 25%,100% 100%,0 100%);background:linear-gradient(45deg,transparent 48%,currentColor 50% 62%,transparent 64%) right top/5px 5px no-repeat}
-#front-tools .save-icon::after{content:"";position:absolute;left:7px;top:4px;width:9px;height:5px;border:1.5px solid currentColor;border-top:0;border-radius:0 0 1px 1px;box-shadow:0 8px 0 -1px currentColor}
+:is(#front-tools,#preview-project-tools) .save-icon::before{content:"";position:absolute;inset:3px;border:1.6px solid currentColor;border-radius:3px;clip-path:polygon(0 0,75% 0,100% 25%,100% 100%,0 100%);background:linear-gradient(45deg,transparent 48%,currentColor 50% 62%,transparent 64%) right top/5px 5px no-repeat}
+:is(#front-tools,#preview-project-tools) .save-icon::after{content:"";position:absolute;left:7px;top:4px;width:9px;height:5px;border:1.5px solid currentColor;border-top:0;border-radius:0 0 1px 1px;box-shadow:0 8px 0 -1px currentColor}
 #wall-settings{padding:12px 16px 0}
 #wall-settings details{border:1px solid var(--vrz-json-shared-detail-panel-border);border-radius:12px;background:#f4f3f2;padding:0 10px}
 #wall-settings summary{min-height:44px;padding:12px 0;cursor:pointer;font-weight:700}
@@ -266,7 +266,7 @@ main{position:relative}
 #front-tools #open-help img{scale:1.12}
 #front-tools .save-icon{scale:.86}
 #view-tools .view-icon{scale:.8}
-.tool-modules,#front-tools .save-icon::before{border-width:2px}
+.tool-modules,:is(#front-tools,#preview-project-tools) .save-icon::before{border-width:2px}
 .view-icon{width:22px;height:22px}
 .view-icon-plan::before,.view-icon-plan::after,.view-icon-elevation::before,.view-icon-3d::before{border-width:2px}
 .view-icon-elevation::after{background:linear-gradient(currentColor,currentColor) center bottom/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
@@ -1000,10 +1000,26 @@ select[data-inline-picker][hidden]{display:none!important}
     linear-gradient(currentColor,currentColor) 33% bottom/1px 33%;
   background-repeat:no-repeat;
 }
+#preview-shell{position:relative}
+#preview-project-tools,#preview-shell #camera-controls{
+  position:absolute;bottom:5px;display:flex;align-items:center;gap:2px;z-index:2;
+}
+#preview-project-tools{left:5px}
+#preview-project-tools button{
+  display:grid;place-items:center;width:30px;height:34px;padding:0;
+  border:1px solid transparent;background:transparent;color:#2457ad;border-radius:5px;
+}
+#preview-project-tools button:disabled{opacity:.45}
+#preview-project-tools img{width:25px;height:25px}
+#preview-project-tools .save-icon{position:relative;display:block;width:25px;height:25px}
+#preview-shell:not([data-view="3d"]) :is(#orbit-mode,#pan-mode,#reset-view),
+#preview-shell #camera-controls button[hidden]{display:none}
+#preview-shell #camera-controls :is(#move-cabinet,#rotate-cabinet){font-size:18px;color:#3168a5}
+#preview-shell #move-cabinet[aria-pressed=true]{background:#edf5ff;border-color:#82aef2;color:#174b9e}
 </style>
 <main>
 
-<div class="plan" id="plan-view">
+<div id="preview-shell" data-view="plan"><div class="plan" id="plan-view">
 <svg id="plan" viewBox="-780 -440 5160 3680" aria-label="빈 주방 평면">
 <defs><pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#dbe5e5" stroke-width="8"/></pattern></defs>
 <rect id="room" width="3600" height="2800" fill="url(#grid)" stroke="#59616a" stroke-width=".85" vector-effect="non-scaling-stroke"/>
@@ -1014,14 +1030,15 @@ select[data-inline-picker][hidden]{display:none!important}
 </div>
 <div class="view3d" id="view-3d" hidden>
 <canvas id="preview" aria-label="주방 평면과 3D 미리보기"></canvas><div id="wall-markers" aria-label="벽 길이 편집" hidden></div><div id="zone-markers" aria-hidden="true"></div>
-<nav id="camera-controls" aria-label="카메라 조작">
-<button id="orbit-mode" type="button" aria-label="회전" aria-pressed="true"><span class="camera-icon camera-orbit" aria-hidden="true"></span></button>
+
+</div>
+
+<nav id="preview-project-tools" aria-label="프로젝트 도구"><button id="save" type="button" aria-label="파일 저장" disabled><span class="save-icon" aria-hidden="true"></span></button><button type="button" id="open-help" aria-label="도움말"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjwhLS0gcGVuLWV4cG9ydCAyMDI2LTA2LTE4IDE0OjE3OjUxIGZyb20gdnJ6X3Rvb2xiYXJfaWNvbnMucGVuIC0tPg0KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPHJlY3QgeD0iNiIgeT0iMy41IiB3aWR0aD0iMjAiIGhlaWdodD0iMjEiIHJ4PSIxIiBmaWxsPSIjRjJGMkYyIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMC43NSIvPg0KICA8cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI4IiB5PSIxMC44IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI3IiB5PSIxNi41IiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjEiIGZpbGw9IiNGRjdBMTgiIHN0cm9rZT0ibm9uZSIvPg0KICA8Y2lyY2xlIGN4PSI3LjUiIGN5PSI1IiByPSI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjdBMTgiIHN0cm9rZS13aWR0aD0iMS4yNSIvPg0KICA8cmVjdCB4PSIzLjYiIHk9IjEwLjIiIHdpZHRoPSIzLjQiIGhlaWdodD0iMS4xIiByeD0iMC41IiBmaWxsPSIjRkY3QTE4IiBzdHJva2U9Im5vbmUiIHRyYW5zZm9ybT0icm90YXRlKDU0LjcgNS4zIDEwLjc1KSIvPg0KICA8dGV4dCB4PSIxNiIgeT0iMjEuNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjUuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0ZGRkZGRiI+SEVMUDwvdGV4dD4NCjwvc3ZnPg0K" alt=""></button></nav><nav id="camera-controls" aria-label="장과 카메라 조작">
+<button id="move-cabinet" type="button" aria-label="장 이동" aria-pressed="false" title="장 이동" hidden>✥</button><button id="rotate-cabinet" type="button" aria-label="장 90도 회전" title="장 90도 회전" hidden>↻</button><button id="orbit-mode" type="button" aria-label="회전" aria-pressed="true"><span class="camera-icon camera-orbit" aria-hidden="true"></span></button>
 <button id="pan-mode" type="button" aria-label="손바닥" aria-pressed="false"><span class="camera-icon camera-pan" aria-hidden="true"></span></button>
 <button id="reset-view" type="button" aria-label="시점 초기화"><span class="camera-icon camera-reset" aria-hidden="true"></span></button>
 <span id="camera-tools-tip" class="toolbar-tip" role="tooltip" hidden></span>
-</nav>
-</div>
-
+</nav></div>
 <div id="toolbar-shell"><div id="front-tools" role="group" aria-label="VRZ 작업 도구"><div id="front-tools-left">
 <button id="open-common" type="button" aria-expanded="false" aria-controls="common-options" aria-label="공통사항"><span class="toolbar-glyph tool-common" aria-hidden="true"></span></button>
 <button id="open-modules" type="button" aria-expanded="false" aria-controls="module-options" aria-label="장 추가 메뉴"><span class="toolbar-glyph tool-modules" aria-hidden="true"></span></button>
@@ -1040,7 +1057,7 @@ select[data-inline-picker][hidden]{display:none!important}
 <button id="open-wall-settings" type="button" aria-label="벽체" aria-expanded="false" aria-controls="wall-settings"><span class="wall-brick-icon" aria-hidden="true"></span><span id="wall-type-label" hidden>벽체</span> <span class="wall-chevron" aria-hidden="true"></span></button><button id="wall-joint" type="button" aria-label="모서리 직각 연결" aria-pressed="false" title="현재 사선 연결 · 눌러서 직각 연결" hidden><span class="wall-joint-icon" aria-hidden="true"></span></button>
 </nav>
 <div id="view-tools-tip" class="toolbar-tip" role="tooltip" hidden></div>
-</div><div id="front-tools-right" role="group" aria-label="모델 보기와 저장"><button hidden id="preview-door-toggle" aria-pressed="false" type="button" disabled aria-label="문 열기"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjwhLS0gcGVuLWV4cG9ydCAyMDI2LTA2LTE4IDE0OjE3OjUxIGZyb20gdnJ6X3Rvb2xiYXJfaWNvbnMucGVuIC0tPg0KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPHJlY3QgeD0iNiIgeT0iMy41IiB3aWR0aD0iMjAiIGhlaWdodD0iMjEiIHJ4PSIxIiBmaWxsPSIjRjJGMkYyIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMC43NSIvPg0KICA8cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iNy41IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSIxNi41IiB5PSI2IiB3aWR0aD0iNy41IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cGF0aCBkPSJNIDggNiBMIDIgMTEgTCAyIDIyLjUgTCA4IDIzLjUgWiIgZmlsbD0iI0ZGN0ExOCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNyIvPg0KICA8cGF0aCBkPSJNIDI0IDYgTCAzMCAxMSBMIDMwIDIyLjUgTCAyNCAyMy41IFoiIGZpbGw9IiNGRjdBMTgiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIwLjciLz4NCiAgPHJlY3QgeD0iNC43NSIgeT0iMTQiIHdpZHRoPSIwLjUiIGhlaWdodD0iNCIgcng9IjEiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZT0ibm9uZSIvPg0KICA8cmVjdCB4PSIyNi43NSIgeT0iMTQiIHdpZHRoPSIwLjUiIGhlaWdodD0iNCIgcng9IjEiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZT0ibm9uZSIvPg0KPC9zdmc+DQo=" alt=""></button><button hidden id="preview-drawer-toggle" type="button" disabled data-disabled-hint="서랍장 형상이 추가되면 사용할 수 있습니다." aria-label="서랍 열기"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjwhLS0gcGVuLWV4cG9ydCAyMDI2LTA2LTE4IDE0OjE3OjUxIGZyb20gdnJ6X3Rvb2xiYXJfaWNvbnMucGVuIC0tPg0KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPHJlY3QgeD0iNiIgeT0iMy41IiB3aWR0aD0iMjAiIGhlaWdodD0iMjEiIHJ4PSIxIiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMC43NSIvPg0KICA8cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI4IiB5PSIxMC44IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI4IiB5PSIxNS4zNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjAuNTUiIHJ4PSIxIiBmaWxsPSIjRDhEOEQ4IiBzdHJva2U9Im5vbmUiLz4NCiAgPHJlY3QgeD0iNCIgeT0iMTciIHdpZHRoPSIyNCIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iI0ZGN0ExOCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNyIvPg0KICA8cmVjdCB4PSI0IiB5PSIxNyIgd2lkdGg9IjIuNiIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iI0U4NUQwNCIgc3Ryb2tlPSJub25lIi8+DQogIDxyZWN0IHg9IjExIiB5PSIyMC4yIiB3aWR0aD0iOSIgaGVpZ2h0PSIwLjg1IiByeD0iMSIgZmlsbD0iIzFFMUUxRSIgc3Ryb2tlPSJub25lIi8+DQo8L3N2Zz4NCg==" alt=""></button><button id="save" type="button" aria-label="파일 저장" disabled><span class="save-icon" aria-hidden="true"></span></button><button type="button" id="open-help" aria-label="도움말"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjwhLS0gcGVuLWV4cG9ydCAyMDI2LTA2LTE4IDE0OjE3OjUxIGZyb20gdnJ6X3Rvb2xiYXJfaWNvbnMucGVuIC0tPg0KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPHJlY3QgeD0iNiIgeT0iMy41IiB3aWR0aD0iMjAiIGhlaWdodD0iMjEiIHJ4PSIxIiBmaWxsPSIjRjJGMkYyIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMC43NSIvPg0KICA8cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI4IiB5PSIxMC44IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI3IiB5PSIxNi41IiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjEiIGZpbGw9IiNGRjdBMTgiIHN0cm9rZT0ibm9uZSIvPg0KICA8Y2lyY2xlIGN4PSI3LjUiIGN5PSI1IiByPSI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjdBMTgiIHN0cm9rZS13aWR0aD0iMS4yNSIvPg0KICA8cmVjdCB4PSIzLjYiIHk9IjEwLjIiIHdpZHRoPSIzLjQiIGhlaWdodD0iMS4xIiByeD0iMC41IiBmaWxsPSIjRkY3QTE4IiBzdHJva2U9Im5vbmUiIHRyYW5zZm9ybT0icm90YXRlKDU0LjcgNS4zIDEwLjc1KSIvPg0KICA8dGV4dCB4PSIxNiIgeT0iMjEuNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjUuNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0ZGRkZGRiI+SEVMUDwvdGV4dD4NCjwvc3ZnPg0K" alt=""></button></div></div><div id="toolbar-tip" class="toolbar-tip" role="tooltip" hidden></div></div>
+</div><div id="front-tools-right" role="group" aria-label="모델 보기와 저장"><button hidden id="preview-door-toggle" aria-pressed="false" type="button" disabled aria-label="문 열기"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjwhLS0gcGVuLWV4cG9ydCAyMDI2LTA2LTE4IDE0OjE3OjUxIGZyb20gdnJ6X3Rvb2xiYXJfaWNvbnMucGVuIC0tPg0KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPHJlY3QgeD0iNiIgeT0iMy41IiB3aWR0aD0iMjAiIGhlaWdodD0iMjEiIHJ4PSIxIiBmaWxsPSIjRjJGMkYyIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMC43NSIvPg0KICA8cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iNy41IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSIxNi41IiB5PSI2IiB3aWR0aD0iNy41IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cGF0aCBkPSJNIDggNiBMIDIgMTEgTCAyIDIyLjUgTCA4IDIzLjUgWiIgZmlsbD0iI0ZGN0ExOCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNyIvPg0KICA8cGF0aCBkPSJNIDI0IDYgTCAzMCAxMSBMIDMwIDIyLjUgTCAyNCAyMy41IFoiIGZpbGw9IiNGRjdBMTgiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIwLjciLz4NCiAgPHJlY3QgeD0iNC43NSIgeT0iMTQiIHdpZHRoPSIwLjUiIGhlaWdodD0iNCIgcng9IjEiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZT0ibm9uZSIvPg0KICA8cmVjdCB4PSIyNi43NSIgeT0iMTQiIHdpZHRoPSIwLjUiIGhlaWdodD0iNCIgcng9IjEiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZT0ibm9uZSIvPg0KPC9zdmc+DQo=" alt=""></button><button hidden id="preview-drawer-toggle" type="button" disabled data-disabled-hint="서랍장 형상이 추가되면 사용할 수 있습니다." aria-label="서랍 열기"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjwhLS0gcGVuLWV4cG9ydCAyMDI2LTA2LTE4IDE0OjE3OjUxIGZyb20gdnJ6X3Rvb2xiYXJfaWNvbnMucGVuIC0tPg0KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4NCiAgPHJlY3QgeD0iNiIgeT0iMy41IiB3aWR0aD0iMjAiIGhlaWdodD0iMjEiIHJ4PSIxIiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMC43NSIvPg0KICA8cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI4IiB5PSIxMC44IiB3aWR0aD0iMTYiIGhlaWdodD0iMy42IiByeD0iMSIgZmlsbD0iI0YyRjJGMiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNiIvPg0KICA8cmVjdCB4PSI4IiB5PSIxNS4zNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjAuNTUiIHJ4PSIxIiBmaWxsPSIjRDhEOEQ4IiBzdHJva2U9Im5vbmUiLz4NCiAgPHJlY3QgeD0iNCIgeT0iMTciIHdpZHRoPSIyNCIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iI0ZGN0ExOCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjAuNyIvPg0KICA8cmVjdCB4PSI0IiB5PSIxNyIgd2lkdGg9IjIuNiIgaGVpZ2h0PSI4IiByeD0iMSIgZmlsbD0iI0U4NUQwNCIgc3Ryb2tlPSJub25lIi8+DQogIDxyZWN0IHg9IjExIiB5PSIyMC4yIiB3aWR0aD0iOSIgaGVpZ2h0PSIwLjg1IiByeD0iMSIgZmlsbD0iIzFFMUUxRSIgc3Ryb2tlPSJub25lIi8+DQo8L3N2Zz4NCg==" alt=""></button></div></div><div id="toolbar-tip" class="toolbar-tip" role="tooltip" hidden></div></div>
 
 <section id="wall-settings" aria-label="벽체 설정" hidden><form id="wall-form">
 <input type="hidden" name="type" value="">
@@ -1159,7 +1176,7 @@ select[data-inline-picker][hidden]{display:none!important}
 
 <div id="selection-editor">
 <div id="cabinet-toolbar"><nav id="modules" aria-label="하부수납장 선택"></nav><nav id="selection-tools" aria-label="선택한 하부장 작업" hidden>
-<button id="move-cabinet" type="button" aria-label="장 이동" aria-pressed="false" title="장 이동" hidden>✥</button><button id="rotate-cabinet" type="button" aria-label="장 90도 회전" title="장 90도 회전" hidden>↻</button><button id="edit-module" aria-pressed="true">장 수정</button>
+<button id="edit-module" aria-pressed="true">장 수정</button>
 <button id="edit-accessories" aria-pressed="false" aria-label="선택 부속 작업">부속 작업</button>
 </nav></div>
 <section id="zone-panel" hidden aria-label="키큰장 가전 구간 편집">
@@ -3136,7 +3153,7 @@ function switchView(mode, draw=true) {
   const fallback = false;
   byId('plan-view').hidden = !fallback;
   view3d.hidden = fallback;
-  byId('camera-controls').hidden = mode !== '3d';
+  byId('preview-shell').dataset.view=mode;
   pointers.clear(); orbit = pinch = null; panDragging=false;
   for (const [key,id] of [['plan','show-plan'],['elevation','show-elevation'],['3d','show-3d']]) {
     byId(id).setAttribute('aria-pressed', String(mode === key));
