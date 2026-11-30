@@ -922,7 +922,7 @@ select[data-inline-picker][hidden]{display:none!important}
 #cabinet-toolbar{min-height:42px;gap:5px}
 #cabinet-toolbar:has(#modules:empty):has(#selection-tools[hidden]){display:none}
 #cabinet-toolbar :is(#modules,#selection-tools) button{border-color:#d7dfe9;border-radius:7px}
-#cabinet-toolbar #modules button[aria-pressed=true]{background:#eaf2ff;border-color:#9dbdf1;color:#174b9e}
+#cabinet-toolbar #modules button[aria-pressed=true]{background:#f0f5fa;border-color:#b8cadf;color:#34577e}
 #editor,#accessory-panel,#common-options{
   background:#fff;border:1px solid #dce3ec;border-radius:12px;box-shadow:0 2px 8px #1e344b0a;
 }
@@ -2788,7 +2788,7 @@ function buildPreviewMeshes(items){
       return {
         ...mesh,
         item,
-        outline:(accessoryMode ? accessoryTargets.has(item.id) : item === selected) ? '#1763d6' : '#62686d',
+        outline:(accessoryMode ? accessoryTargets.has(item.id) : item === selected) ? '#4f79a8' : '#62686d',
         vertices:mesh.points.map(([px,py,pz]) => {
           let tx = widthMap(px), ty = depthMap(py);
           if (angle) {
@@ -3032,7 +3032,7 @@ function render3d(rotating) {
   const pointKey = point => point.map(value=>value.toFixed(3)).join(',');
   function addEdge(a,b,color) {
     const key=[pointKey(a),pointKey(b)].sort().join('|');
-    if (!strokes.has(key) || color==='#1763d6' || (color==='#c05b32' && strokes.get(key).color!=='#1763d6')) strokes.set(key,{a,b,color});
+    if (!strokes.has(key) || color==='#4f79a8' || (color==='#c05b32' && strokes.get(key).color!=='#4f79a8')) strokes.set(key,{a,b,color});
   }
   for (const face of faces) {
     face.vertices.forEach((point,i)=>addEdge(point,face.vertices[(i+1)%face.vertices.length],face.outline || '#59616a'));
@@ -3046,7 +3046,7 @@ function render3d(rotating) {
   for (const {a,b,color} of strokes.values()) {
     const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
     if(length<0.1)continue;
-    const half=color==='#1763d6' ? 1 : color==='#c05b32' ? .48 : .36;
+    const half=color==='#4f79a8' ? .5 : color==='#c05b32' ? .48 : .36;
     const ox=-dy/length*half,oy=dx/length*half;
     const batch=batches.get(color) ?? {vertices:[],indices:[]};
     const n=batch.vertices.length;
