@@ -967,6 +967,28 @@ select[data-inline-picker][hidden]{display:none!important}
 }
 #cabinet-toolbar #move-cabinet[aria-pressed=true]:not([hidden]){background:#edf5ff;border-color:#82aef2;color:#174b9e}
 #plan-view #plan > :is(#room,#empty-plan-width,#empty-plan-depth){display:none}
+#front-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;padding:5px 6px 4px}
+#front-tools #view-toolbar-shell{margin-inline:auto}
+#front-tools :is(#front-tools-left,#front-tools-right){gap:3px}
+#front-tools :is(#front-tools-left,#front-tools-right)>button{
+  width:clamp(30px,8.7vw,38px);flex-basis:clamp(30px,8.7vw,38px);min-height:44px;
+}
+#front-tools #view-tools{gap:2px}
+#front-tools #view-tools :is(#show-plan,#show-elevation,#show-3d,#wall-joint){
+  width:clamp(29px,8vw,35px);flex-basis:clamp(29px,8vw,35px);min-height:44px;
+}
+#front-tools #view-tools :is(#open-wall-settings,#elevation-wall){min-height:44px}
+#front-tools :is(.toolbar-glyph,.save-icon,#view-tools .view-icon){scale:1}
+#front-tools button img{width:27px;height:27px}
+#front-tools button[aria-pressed=true]::before,#front-tools button[aria-expanded=true]::before,
+#front-tools button:hover:not(:disabled)::before{width:25px;height:25px}
+@media(max-width:420px){
+  #front-tools:has(#elevation-wall-control:not([hidden])) #view-toolbar-shell,
+  #front-tools:has(#preview-door-toggle:not([hidden])):has(#wall-joint:not([hidden])) #view-toolbar-shell,
+  #front-tools:has(#preview-drawer-toggle:not([hidden])) #view-toolbar-shell{
+    order:1;flex-basis:100%;
+  }
+}
 </style>
 <main>
 
