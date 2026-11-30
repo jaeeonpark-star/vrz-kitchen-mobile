@@ -1356,7 +1356,20 @@ new MutationObserver(records=>{
     }
   }
 }).observe(document.querySelector('main'),{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']});
+let shapePreparationPending=false;
+function prepareDefaultShape(){
+  if(defaultShape||shapePreparationPending||!window.VRZ_DEFAULT_LOWER_STORAGE)return;
+  shapePreparationPending=true;
+  const prepare=()=>{
+    shapePreparationPending=false;
+    try{defaultShape??=parseShape(window.VRZ_DEFAULT_LOWER_STORAGE);}
+    catch{} // The add handler reports any parsing error.
+  };
+  if(window.requestIdleCallback)window.requestIdleCallback(prepare);
+  else setTimeout(prepare,0);
+}
 function showWorkspaceMenu(panel) {
+  if(panel==='module-options')prepareDefaultShape();
   byId('selection-editor').hidden=!!panel;
   for (const [buttonId,panelId] of [['open-modules','module-options'],['open-common','common-options']]) {
     const visible = panel === panelId;
@@ -2237,7 +2250,7 @@ function renderStorageCard(item) {
   card.querySelectorAll('select').forEach(installInlinePicker);
 }
 
-function showAccessoryMode(enabled) {
+function showAccessoryMode(enabled, draw=true) {
   accessoryMode = enabled;
   byId('selection-tools').hidden = !selected;
   byId('rotate-cabinet').hidden=!selected||enabled;
@@ -2249,7 +2262,7 @@ function showAccessoryMode(enabled) {
   byId('accessory-panel').hidden = !selected || !enabled;
   if (enabled && selected) renderAccessories();
   refreshModules();
-  render3d();
+  if(draw)render3d();
 }
 byId('edit-module').onclick = () => showAccessoryMode(false);
 byId('rotate-cabinet').onclick=()=>{
@@ -2519,9 +2532,8 @@ function select(item) {
   if (!accessoryMode || !accessoryTargets.has(item.id)) { accessoryTargets.clear(); accessoryTargets.add(item.id); }
   width.value = item.width;
   depthInput.value = item.depth;
-  showAccessoryMode(accessoryMode);
+  showAccessoryMode(accessoryMode,false);
   syncHeight();
-  refreshModules();
   updateScene();
 }
 function updateScene() {
@@ -2557,7 +2569,7 @@ byId('add').onclick = () => {
     accessoryMode=false;
     showWorkspaceMenu(null);
     refreshFrontTools();
-    switchView(viewMode);
+    switchView(viewMode,false);
     select(item);
   } catch (error) {
     byId('status').textContent = error.message;
@@ -3082,7 +3094,7 @@ function render3d(rotating) {
   }
 }
 
-function switchView(mode) {
+function switchView(mode, draw=true) {
   moveCabinetArmed=false; cabinetTap=null;
   flatTouches.clear();flatPinch=null;flatGesture=false;
   viewMode = mode;
@@ -3096,7 +3108,7 @@ function switchView(mode) {
   for (const [key,id] of [['plan','show-plan'],['elevation','show-elevation'],['3d','show-3d']]) {
     byId(id).setAttribute('aria-pressed', String(mode === key));
   }
-  render3d();
+  if(draw)render3d();
 }
 byId('show-plan').onclick = () => switchView('plan');
 for (const [id,mode] of [['show-elevation','elevation'],['show-3d','3d']]) {
