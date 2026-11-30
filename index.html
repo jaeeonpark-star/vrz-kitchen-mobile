@@ -1016,6 +1016,25 @@ select[data-inline-picker][hidden]{display:none!important}
 #preview-shell #camera-controls button[hidden]{display:none}
 #preview-shell #camera-controls :is(#move-cabinet,#rotate-cabinet){font-size:18px;color:#3168a5}
 #preview-shell #move-cabinet[aria-pressed=true]{background:#edf5ff;border-color:#82aef2;color:#174b9e}
+#preview-project-tools,#preview-shell #camera-controls{bottom:5px;height:36px;margin:0;padding:0}
+#preview-project-tools button,#preview-shell #camera-controls button{
+  box-sizing:border-box;width:32px;height:36px;min-height:36px;margin:0;padding:0;
+}
+#preview-project-tools .save-icon{scale:.9}
+#preview-project-tools img{width:25px;height:25px}
+#preview-shell #camera-controls :is(#move-cabinet,#rotate-cabinet){font-size:22px;line-height:1}
+#selection-editor>#selection-tools:not([hidden]){
+  display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:14px;margin:0;
+  border-bottom:1px solid #e8edf3;
+}
+#selection-editor>#selection-tools button{
+  display:block;min-height:32px;padding:0 4px;border:0;border-bottom:2px solid transparent;
+  border-radius:0;background:transparent;color:#475569;font-size:12px;white-space:nowrap;
+}
+#selection-editor>#selection-tools button[aria-pressed=true]{
+  background:transparent;color:#174b9e;border-color:#4f79a8;font-weight:700;
+}
+#cabinet-toolbar:has(#modules:empty){display:none}
 </style>
 <main>
 
@@ -1175,10 +1194,11 @@ select[data-inline-picker][hidden]{display:none!important}
 
 
 <div id="selection-editor">
-<div id="cabinet-toolbar"><nav id="modules" aria-label="하부수납장 선택"></nav><nav id="selection-tools" aria-label="선택한 하부장 작업" hidden>
+<div id="cabinet-toolbar"><nav id="modules" aria-label="하부수납장 선택"></nav></div>
+<nav id="selection-tools" aria-label="선택한 하부장 작업" hidden>
 <button id="edit-module" aria-pressed="true">장 수정</button>
 <button id="edit-accessories" aria-pressed="false" aria-label="선택 부속 작업">부속 작업</button>
-</nav></div>
+</nav>
 <section id="zone-panel" hidden aria-label="키큰장 가전 구간 편집">
 <h2>키큰장·가전 구간</h2>
 <form id="zone-size">
