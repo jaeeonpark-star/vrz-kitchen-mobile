@@ -965,6 +965,7 @@ select[data-inline-picker][hidden]{display:none!important}
   background:#edf5ff;
   color:#174b9e;
 }
+#cabinet-toolbar #move-cabinet[aria-pressed=true]:not([hidden]){background:#edf5ff;border-color:#82aef2;color:#174b9e}
 </style>
 <main>
 
@@ -2697,12 +2698,8 @@ function syncCabinetMove(){
 }
 byId('move-cabinet').onclick=()=>{
   if(!selected||accessoryMode)return;
-  if(viewMode!=='3d'){
-    byId('status').textContent='선택한 장을 도면에서 끌어 옮기세요.';
-    return;
-  }
   moveCabinetArmed=!moveCabinetArmed;
-  if(moveCabinetArmed)setPanMode(false);
+  if(moveCabinetArmed && viewMode==='3d')setPanMode(false);
   syncCabinetMove();
 };
 let cabinetHitMeshes=[];
@@ -3147,6 +3144,18 @@ function selectPlanAt(event){
   return {item,frame};
 }
 preview.addEventListener('pointerdown', event => {
+  if(moveCabinetArmed && selected){
+    if(orbit || pointers.size || flatTouches.size)return;
+    const r=preview.getBoundingClientRect();
+    const item=selected;
+    if(viewMode==='elevation' && !cabinetHitMeshes.some(mesh=>mesh.item===item))return;
+    orbit={id:event.pointerId,x:event.clientX,y:event.clientY,startX:item.x,
+      startY:item.freeY??0,item,moveTool:true,
+      axis:viewMode==='plan'?null:cabinetScreenAxis,
+      frame:viewMode==='plan'&&!walls?planFrame(r):null};
+    preview.setPointerCapture(event.pointerId);
+    return;
+  }
   if(event.pointerType==='touch' && viewMode!=='3d'){
     if(flatTouches.size>=2)return;
     flatTouches.set(event.pointerId,{x:event.clientX,y:event.clientY});
@@ -3219,6 +3228,8 @@ preview.addEventListener('pointermove', event => {
   if (viewMode === 'elevation') return;
   if (viewMode === 'plan') {
     if (orbit?.id !== event.pointerId) return;
+    if(orbit.moveTool && !orbit.dragging && Math.hypot(event.clientX-orbit.x,event.clientY-orbit.y)<4)return;
+    orbit.dragging=true;
     const r = preview.getBoundingClientRect();
     const [dx] = walls ? rotateWallPoint(event.clientX-orbit.x,event.clientY-orbit.y,-wallRotation) : [event.clientX-orbit.x];
     const scale=planFrame(r).scale;
@@ -3292,7 +3303,7 @@ function endPointer(event) {
     }
   }
   if (orbit?.id === event.pointerId) {
-    if(viewMode==='3d' && orbit.dragging){moveCabinetArmed=false;syncCabinetMove();}
+    if(orbit.moveTool && orbit.dragging){moveCabinetArmed=false;syncCabinetMove();}
     const showedSnap=!!orbit.snap||!!orbit.frame;
     orbit=null;
     if(showedSnap)render3d();
