@@ -1194,7 +1194,6 @@ select[data-inline-picker][hidden]{display:none!important}
 
 
 <div id="selection-editor">
-<div id="cabinet-toolbar"><nav id="modules" aria-label="하부수납장 선택"></nav></div>
 <nav id="selection-tools" aria-label="선택한 하부장 작업" hidden>
 <button id="edit-module" aria-pressed="true">장 수정</button>
 <button id="edit-accessories" aria-pressed="false" aria-label="선택 부속 작업">부속 작업</button>
@@ -1963,32 +1962,13 @@ function cabinetSnap(item,desired,tolerance){
 const clamp=(item,value)=>walls
   ? Math.max(0,Math.min(walls.a-footprintWidth(item),Math.round(value/10)*10))
   : Math.round(value/10)*10;
-function refreshModules() {
-  const list = byId('modules');
-  list.classList.toggle('accessory-selection',accessoryMode);
-  list.setAttribute('aria-label',accessoryMode?'부속 적용 대상':'하부수납장 선택');
-  list.replaceChildren(...modules.map((item, index) => {
-    const button = document.createElement('button');
-    button.textContent = '하부수납장 ' + (index+1);
-    button.setAttribute('aria-pressed', String(accessoryMode ? accessoryTargets.has(item.id) : item === selected));
-    button.onclick = () => {
-      if(accessoryMode){
-        const active=!accessoryTargets.has(item.id);
-        if(active)accessoryTargets.add(item.id);
-        else accessoryTargets.delete(item.id);
-        button.setAttribute('aria-pressed',String(active));
-        renderAccessories();
-        render3d();
-        return;
-      }
-      const scroll=list.scrollLeft;
-      accessoryMode=false;
-      select(item);
-      list.scrollLeft=scroll;
-      list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
-    };
-    return button;
-  }));
+function selectCabinetInView(item){
+  if(!accessoryMode){select(item);return true;}
+  if(accessoryTargets.has(item.id))accessoryTargets.delete(item.id);
+  else accessoryTargets.add(item.id);
+  renderAccessories();
+  render3d();
+  return false;
 }
 function syncHeight() {
   if (!selected) { byId('common-result').textContent = commonBody(); return; }
@@ -2331,7 +2311,6 @@ function showAccessoryMode(enabled, draw=true) {
   editor.hidden = !selected || enabled;
   byId('accessory-panel').hidden = !selected || !enabled;
   if (enabled && selected) renderAccessories();
-  refreshModules();
   if(draw)render3d();
 }
 byId('edit-module').onclick = () => showAccessoryMode(false);
@@ -2550,7 +2529,7 @@ function selectZone(zone) {
   editor.hidden=true;
   zoneSize.elements.width.setCustomValidity('');
   for(const key of ['width','depth','height'])zoneSize.elements[key].value=zone[key];
-  renderZoneEditor();refreshModules();updateScene();
+  renderZoneEditor();updateScene();
 }
 byId('add-zone').onclick=()=>{
   if(!gl){byId('status').textContent='구간 보기에 WebGL이 필요합니다.';return;}
@@ -3223,7 +3202,7 @@ function selectPlanAt(event){
     if (wall) editWallLength(wall.id);
     return;
   }
-  if (planningZones.includes(item)) selectZone(item); else select(item);
+  if (planningZones.includes(item)) selectZone(item); else if(!selectCabinetInView(item))return;
   return {item,frame};
 }
 preview.addEventListener('pointerdown', event => {
@@ -3256,7 +3235,7 @@ preview.addEventListener('pointerdown', event => {
     const item=cabinetAtScreen(event.clientX-r.left,event.clientY-r.top);
     if(item && (viewMode!=='3d'||item===selected)){
       const axis=cabinetScreenAxis;
-      select(item);
+      if(!selectCabinetInView(item))return;
       orbit={id:event.pointerId,x:event.clientX,y:event.clientY,startX:item.x,item,axis};
       preview.setPointerCapture(event.pointerId);
       return;
@@ -3368,7 +3347,7 @@ function endPointer(event) {
         if(pendingPreviewFrame)render3d();
         const rect=preview.getBoundingClientRect();
         const item=cabinetAtScreen(event.clientX-rect.left,event.clientY-rect.top);
-        if(item)select(item);
+        if(item)selectCabinetInView(item);
       }
     }
     return;
@@ -3381,7 +3360,7 @@ function endPointer(event) {
       const item=cabinetAtScreen(tap.x-r.left,tap.y-r.top);
       if(item){
         if(item!==selected)moveCabinetArmed=false;
-        select(item);
+        selectCabinetInView(item);
       }
     }
   }
