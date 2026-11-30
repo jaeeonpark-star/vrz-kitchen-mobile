@@ -846,7 +846,6 @@ select[data-inline-picker][hidden]{display:none!important}
 #storage-card .quick-options .common-picker>button{height:23px;padding-block:0;line-height:1}
 #cabinet-toolbar{display:flex;align-items:center;gap:6px;min-width:0}
 #cabinet-toolbar #modules:empty{display:none}
-#cabinet-toolbar:has(#modules:empty):has(#selection-tools[hidden]){display:none}
 #cabinet-toolbar #modules{
   display:flex;flex:1;gap:4px;min-width:0;flex-wrap:nowrap;
   overflow-x:auto;scrollbar-width:none;
@@ -921,6 +920,7 @@ select[data-inline-picker][hidden]{display:none!important}
 }
 #selection-editor{row-gap:8px;color:#202a36}
 #cabinet-toolbar{min-height:42px;gap:5px}
+#cabinet-toolbar:has(#modules:empty):has(#selection-tools[hidden]){display:none}
 #cabinet-toolbar :is(#modules,#selection-tools) button{border-color:#d7dfe9;border-radius:7px}
 #cabinet-toolbar #modules button[aria-pressed=true]{background:#eaf2ff;border-color:#9dbdf1;color:#174b9e}
 #editor,#accessory-panel,#common-options{
@@ -941,6 +941,30 @@ select[data-inline-picker][hidden]{display:none!important}
 #cabinet-details[open]>summary::after{transform:rotate(225deg)}
 #module-options .vrz-json-c04-btn.has-icon{background:#f8fafc;border-color:#d8e1ec;color:#273649}
 #module-options .vrz-json-c04-btn.has-icon:not([aria-disabled=true]){border-color:#9dbdf1;background:#edf5ff;color:#174b9e;box-shadow:none}
+
+#module-options #family-base.vrz-json-c04-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:12px;
+  row-gap:0;
+  --vrz04-submenu-item-height:44px;
+  --vrz04-submenu-grid-label-fs:clamp(13px,3.7vw,15px);
+}
+#module-options #family-base .vrz-json-c04-btn.has-icon{
+  gap:8px;
+  padding-inline:8px;
+  border:0;
+  border-bottom:1px solid #e2e8f0;
+  border-radius:0;
+  background:transparent;
+  color:#475569;
+}
+#module-options #family-base .vrz-module-icon{width:18px;height:18px}
+#module-options #family-base .vrz-json-c04-btn.has-icon:not([aria-disabled=true]){
+  border-bottom-color:#c8ddf8;
+  border-radius:6px;
+  background:#edf5ff;
+  color:#174b9e;
+}
 </style>
 <main>
 
@@ -965,7 +989,7 @@ select[data-inline-picker][hidden]{display:none!important}
 
 <div id="toolbar-shell"><div id="front-tools" role="group" aria-label="VRZ 작업 도구"><div id="front-tools-left">
 <button id="open-common" type="button" aria-expanded="false" aria-controls="common-options" aria-label="공통사항"><span class="toolbar-glyph tool-common" aria-hidden="true"></span></button>
-<button id="open-modules" type="button" aria-expanded="false" aria-controls="module-options" aria-label="모듈"><span class="toolbar-glyph tool-modules" aria-hidden="true"></span></button>
+<button id="open-modules" type="button" aria-expanded="false" aria-controls="module-options" aria-label="장 추가 메뉴"><span class="toolbar-glyph tool-modules" aria-hidden="true"></span></button>
 
   
 
@@ -1021,6 +1045,7 @@ select[data-inline-picker][hidden]{display:none!important}
 <p id="wall-status" role="status" hidden></p>
 </div>
 </form></section>
+
 <section id="module-options" class="workspace-panel" aria-label="모듈 선택" hidden>
 <nav id="vrz_family_nav" class="vrz-family-nav" role="tablist" aria-label="장 유형" data-vrz-family-active="base">
           <div class="vrz-family-tabs" id="family-tabs">
@@ -1503,6 +1528,7 @@ function wallFootprint({id,from:[x1,y1],to:[x2,y2],footprint}) {
   return [[x1,y1],[x2,y2],[x2+dx,y2+dy],[x1+dx,y1+dy]];
 }
 const flatZoom={plan:1,elevation:1};
+const flatPan={plan:{x:0,y:0},elevation:{x:0,y:0}};
 const flatTouches=new Map();
 let flatPinch=null, flatGesture=false;
 function flatDistance(){
@@ -1692,6 +1718,9 @@ wallForm.addEventListener('focusin', event => {
   const segment=wallSegments().find(item=>wallLengthKey(item.id)===key);
   if(segment)selectWall(segment.id);
 });
+function wallMarkerX(x,inward,half,width){
+  return Math.max(half+4,Math.min(width-half-4,x+inward*(half+3)));
+}
 function drawWallMarkers(top,project) {
   const overlay=byId('wall-markers');
   overlay.hidden=!top || !walls;
@@ -1732,9 +1761,7 @@ function drawWallMarkers(top,project) {
   const width=overlay.clientWidth;
   const markers=[...overlay.children].map(button=>({button,half:button.offsetWidth/2}));
   for(const {button,half} of markers){
-    const preferred=Number(button.dataset.centerX)+Number(button.dataset.inward)*(half+3);
-    const center=Math.max(half+4,Math.min(width-half-4,preferred));
-    button.style.left=center+'px';
+    button.style.left=wallMarkerX(Number(button.dataset.centerX),Number(button.dataset.inward),half,width)+'px';
   }
 }
 function syncWalls() {
@@ -2623,7 +2650,8 @@ byId('save').onclick = () => {
 const preview = byId('preview');
 const view3d = byId('view-3d');
 const gl = preview.getContext('webgl', {antialias: true});
-let vertexBuffer, positionAttribute, colorUniform;
+let vertexBuffer, positionAttribute, colorUniform, zoomUniform, offsetUniform, projectionUniform;
+const identityProjection=new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
 if (gl) {
   function makeShader(type, source) {
     const shader = gl.createShader(type);
@@ -2634,7 +2662,7 @@ if (gl) {
   }
   const program = gl.createProgram();
   gl.attachShader(program, makeShader(gl.VERTEX_SHADER,
-    'attribute vec3 position; void main() { gl_Position = vec4(position, 1.0); }'));
+    'attribute vec3 position; uniform float magnification; uniform vec2 screenOffset; uniform mat4 projection; void main() { vec4 projected = projection * vec4(position, 1.0); gl_Position = vec4(projected.xy * magnification + screenOffset, projected.z, 1.0); }'));
   gl.attachShader(program, makeShader(gl.FRAGMENT_SHADER,
     'precision mediump float; uniform vec3 color; void main() { gl_FragColor = vec4(color, 1.0); }'));
   gl.linkProgram(program);
@@ -2643,12 +2671,16 @@ if (gl) {
   vertexBuffer = gl.createBuffer();
   positionAttribute = gl.getAttribLocation(program, 'position');
   colorUniform = gl.getUniformLocation(program, 'color');
+  zoomUniform = gl.getUniformLocation(program, 'magnification');
+  offsetUniform = gl.getUniformLocation(program, 'screenOffset');
+  projectionUniform = gl.getUniformLocation(program, 'projection');
+  gl.uniformMatrix4fv(projectionUniform,false,identityProjection);
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.polygonOffset(1, 1);
 }
 let yaw = -0.55, pitch = 0.63, zoom = 1, orbit = null;
-let panX = 0, panY = 0, panMode = false;
+let panX = 0, panY = 0, panMode = false, panDragging = false;
 const pointers = new Map();
 let pinch = null;
 function resizeAxis(value, original, resized, margin) {
@@ -2689,14 +2721,154 @@ function cabinetAtScreen(x,y){
   return hit;
 }
 let pendingPreviewFrame=0;
-function requestPreviewRender(){
-  if(!pendingPreviewFrame)pendingPreviewFrame=requestAnimationFrame(render3d);
+let gestureFrame=null;
+function releaseGestureFrame(){
+  if(!gestureFrame)return;
+  for(const {buffer} of gestureFrame.draws)gl.deleteBuffer(buffer);
+  gestureFrame=null;
 }
-function render3d() {
+function drawPreviewBuffer(buffer, mode, rgb, count){
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.enableVertexAttribArray(positionAttribute);
+  gl.vertexAttribPointer(positionAttribute, 3, gl.FLOAT, false, 0, 0);
+  gl.uniform3fv(colorUniform, rgb);
+  gl.drawArrays(mode, 0, count);
+}
+function renderGestureFrame(){
+  pendingPreviewFrame=0;
+  if(!(pinch || flatGesture || panDragging) || gestureFrame?.mode!==viewMode || view3d.hidden){
+    render3d();
+    return;
+  }
+  const frame=gestureFrame;
+  const factor=(flatZoom[viewMode] ?? zoom)/frame.zoom;
+  const currentPan=flatPan[viewMode] ?? {x:panX,y:panY};
+  const dx=currentPan.x-factor*frame.panX;
+  const dy=currentPan.y-factor*frame.panY;
+  gl.uniform1f(zoomUniform,factor);
+  gl.uniform2f(offsetUniform,2*dx/frame.width,(1-factor)*0.04-2*dy/frame.height);
+  for(const {element,x,y,wall} of frame.labels){
+    const center=frame.width/2+(x-frame.width/2)*factor+dx;
+    element.style.left=(wall ? wallMarkerX(center,wall.inward,wall.half,wall.width) : center)+'px';
+    element.style.top=frame.height*.48+(y-frame.height*.48)*factor+dy+'px';
+  }
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  for(const {buffer,mode,rgb,count,fill,depth} of frame.draws){
+    if(depth)gl.enable(gl.DEPTH_TEST);
+    else gl.disable(gl.DEPTH_TEST);
+    if(fill)gl.enable(gl.POLYGON_OFFSET_FILL);
+    else gl.disable(gl.POLYGON_OFFSET_FILL);
+    drawPreviewBuffer(buffer,mode,rgb,count);
+  }
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.enable(gl.DEPTH_TEST);
+}
+function requestPreviewRender(rotating=false){
+  if(pendingPreviewFrame)return;
+  const frame = rotating ? () => render3d(!panMode && pointers.size===1)
+    : pinch || flatGesture || panDragging ? renderGestureFrame : render3d;
+  pendingPreviewFrame=requestAnimationFrame(frame);
+}
+function buildPreviewMeshes(items){
+  return items.flatMap(item => {
+    const source = item.shape.inputs;
+    const widthMap = value => resizeAxis(value, source.width, item.width, 24);
+    const depthMap = value => resizeAxis(value, source.depth, item.depth, 75);
+    const height = bodyHeight(item);
+    const zMap = value => common.kick_height + resizeAxis(value-source.kick_height, source.body_height, height, 65);
+    return item.shape.meshes.map(mesh => {
+      const door = mesh.doorIndex === null ? null : item.shape.doorBounds.get(mesh.doorIndex);
+      const sourceDoor = door && source.door_options?.[mesh.doorIndex];
+      const targetDoor = door && item.options.door_options?.[mesh.doorIndex];
+      const right = (targetDoor?.hinge ?? sourceDoor?.hinge) === 'right';
+      const angle = door && (doorsOpen || targetDoor?.open) && !sourceDoor?.open ? (right ? 1 : -1)*75*Math.PI/180 : 0;
+      const hingeX = door ? widthMap(right ? door.maxX : door.minX) : 0;
+      const hingeY = door ? depthMap(door.minY) : 0;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      return {
+        ...mesh,
+        item,
+        outline:(accessoryMode ? accessoryTargets.has(item.id) : item === selected) ? '#1763d6' : '#62686d',
+        vertices:mesh.points.map(([px,py,pz]) => {
+          let tx = widthMap(px), ty = depthMap(py);
+          if (angle) {
+            const dx = tx-hingeX, dy = ty-hingeY;
+            tx = hingeX+dx*cos-dy*sin;
+            ty = hingeY+dx*sin+dy*cos;
+          }
+          return [...cabinetPoint(item,tx,item.depth-ty),zMap(pz)];
+        })
+      };
+    });
+  });
+}
+let rotationBuffers=null;
+function releaseRotationBuffers(){
+  if(!rotationBuffers)return;
+  for(const {buffer} of rotationBuffers)gl.deleteBuffer(buffer);
+  rotationBuffers=null;
+}
+function buildRotationBuffers(faces,meshes,worldPoints){
+  const fills=new Map(), outlines=new Map();
+  function addBatch(batches,color,points,indices){
+    const vertices=batches.get(color) ?? [];
+    for(const index of indices){
+      const [x,y,z]=points[index];
+      vertices.push(x,y,z);
+    }
+    batches.set(color,vertices);
+  }
+  for(const face of faces){
+    const points=face.vertices.map(point=>worldPoints.get(point));
+    const triangles=[], edges=[];
+    for(let i=1;i<points.length-1;i++)triangles.push(0,i,i+1);
+    for(let i=0;i<points.length;i++)edges.push(i,(i+1)%points.length);
+    addBatch(fills,face.color,points,triangles);
+    addBatch(outlines,face.outline || '#59616a',points,edges);
+  }
+  for(const mesh of meshes){
+    addBatch(fills,mesh.color,mesh.vertices,mesh.triangles);
+    addBatch(outlines,mesh.outline,mesh.vertices,mesh.edges);
+  }
+  const buffers=[];
+  for(const [batches,mode] of [[fills,gl.TRIANGLES],[outlines,gl.LINES]]){
+    for(const [color,vertices] of batches){
+      if(!vertices.length)continue;
+      const buffer=gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+      buffers.push({buffer,mode,count:vertices.length/3,rgb:[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255)});
+    }
+  }
+  return buffers;
+}
+function rotationProjection(project,width,height){
+  const [x,y,z]=project([0,0,0]);
+  const step=1024;
+  const columns=[[step,0,0],[0,step,0],[0,0,step]].flatMap(point=>{
+    const [px,py,pz]=project(point);
+    return [2*(px-x)/(width*step),-2*(py-y)/(height*step),-(pz-z)/(40000*step),0];
+  });
+  return new Float32Array([...columns,2*x/width-1,1-2*y/height,-z/40000,1]);
+}
+function drawRotationBuffers(project,width,height){
+  gl.uniformMatrix4fv(projectionUniform,false,rotationProjection(project,width,height));
+  for(const {buffer,mode,rgb,count} of rotationBuffers){
+    if(mode===gl.TRIANGLES)gl.enable(gl.POLYGON_OFFSET_FILL);
+    else gl.disable(gl.POLYGON_OFFSET_FILL);
+    drawPreviewBuffer(buffer,mode,rgb,count);
+  }
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.uniformMatrix4fv(projectionUniform,false,identityProjection);
+}
+function render3d(rotating) {
+  const rotating3d=rotating===true && viewMode==='3d';
+  if(!rotating3d)releaseRotationBuffers();
   if(pendingPreviewFrame){
     cancelAnimationFrame(pendingPreviewFrame);
     pendingPreviewFrame=0;
   }
+  releaseGestureFrame();
   if (view3d.hidden || !gl) return;
   const rect = preview.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
@@ -2706,6 +2878,13 @@ function render3d() {
   if(preview.width!==pixelWidth)preview.width=pixelWidth;
   if(preview.height!==pixelHeight)preview.height=pixelHeight;
   gl.viewport(0, 0, preview.width, preview.height);
+  gl.uniform1f(zoomUniform,1);
+  gl.uniform2f(offsetUniform,0,0);
+  if(pinch || flatGesture || panDragging){
+    const pan=flatPan[viewMode] ?? {x:panX,y:panY};
+    gestureFrame={mode:viewMode,zoom:flatZoom[viewMode] ?? zoom,panX:pan.x,panY:pan.y,
+      width:rect.width,height:rect.height,draws:[],labels:[]};
+  }
   gl.clearColor(245/255, 246/255, 247/255, 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -2736,17 +2915,26 @@ function render3d() {
     Math.min(rect.width,rect.height*1.35)/Math.max(2350,modules.length ? span+950 : frame.span+450))*zoom;
   const sinY = top || elevation ? 0 : Math.sin(yaw), cosY = top || elevation ? 1 : Math.cos(yaw);
   const sinP = top ? 1 : elevation ? 0 : Math.sin(pitch), cosP = top ? 0 : elevation ? 1 : Math.cos(pitch);
-  function project([px, py, pz]) {
+  const cameraPan = flatPan[viewMode] ?? {x:panX,y:panY};
+  const worldPoints=rotating3d && !rotationBuffers ? new WeakMap() : null;
+  function project(point) {
+    const [px,py,pz]=point;
     const [rx,ry] = frontWall
       ? [(px-frontWall.from[0])*ux+(py-frontWall.from[1])*uy, -(px-frontWall.from[0])*uy+(py-frontWall.from[1])*ux]
       : walls && !elevation ? rotateWallPoint(px,py) : [px,py];
     const dx = rx - target[0], dy = ry - target[1], dz = pz - target[2];
     const forward = dx * sinY + dy * cosY;
-    return [
-      rect.width / 2 + (top || elevation ? 0 : panX) + (dx * cosY - dy * sinY) * scale,
-      rect.height * 0.48 + (top || elevation ? 0 : panY) + (forward * sinP - dz * cosP) * scale,
+    const screen=[
+      rect.width / 2 + cameraPan.x + (dx * cosY - dy * sinY) * scale,
+      rect.height * 0.48 + cameraPan.y + (forward * sinP - dz * cosP) * scale,
       forward * cosP + dz * sinP
     ];
+    if(worldPoints)worldPoints.set(screen,point);
+    return screen;
+  }
+  if(rotating3d && rotationBuffers){
+    drawRotationBuffers(project,rect.width,rect.height);
+    return;
   }
   const origin=project([0,0,0]),along=project([1,0,0]);
   cabinetScreenAxis=[along[0]-origin[0],along[1]-origin[1]];
@@ -2811,57 +2999,33 @@ function render3d() {
       }
     });
   });
-  function drawVertices(vertices, indices, mode, color) {
+  function drawVertices(vertices, indices, mode, color, fill=false, depth=true) {
     const rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16) / 255);
     const coords = indices.flatMap(i => {
       const [px, py, dist] = vertices[i];
       return [2 * px / rect.width - 1, 1 - 2 * py / rect.height, -dist / 40000];
     });
-    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(coords), gl.STREAM_DRAW);
-    gl.enableVertexAttribArray(positionAttribute);
-    gl.vertexAttribPointer(positionAttribute, 3, gl.FLOAT, false, 0, 0);
-    gl.uniform3fv(colorUniform, rgb);
-    gl.drawArrays(mode, 0, indices.length);
+    const buffer = gestureFrame ? gl.createBuffer() : vertexBuffer;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(coords), gestureFrame ? gl.STATIC_DRAW : gl.STREAM_DRAW);
+    if(gestureFrame)gestureFrame.draws.push({buffer,mode,rgb,count:indices.length,fill,depth});
+    drawPreviewBuffer(buffer,mode,rgb,indices.length);
   }
-  const rendered = (showsModules ? modules : []).flatMap(item => {
-    const source = item.shape.inputs;
-    const widthMap = value => resizeAxis(value, source.width, item.width, 24);
-    const depthMap = value => resizeAxis(value, source.depth, item.depth, 75);
-    const zMap = value => common.kick_height + resizeAxis(value-source.kick_height, source.body_height, bodyHeight(item), 65);
-    return item.shape.meshes.flatMap(mesh => {
-      const door = mesh.doorIndex === null ? null : item.shape.doorBounds.get(mesh.doorIndex);
-      const sourceDoor = door && source.door_options?.[mesh.doorIndex];
-      const targetDoor = door && item.options.door_options?.[mesh.doorIndex];
-      const right = (targetDoor?.hinge ?? sourceDoor?.hinge) === 'right';
-      const angle = door && (doorsOpen || targetDoor?.open) && !sourceDoor?.open ? (right ? 1 : -1)*75*Math.PI/180 : 0;
-      const hingeX = door ? widthMap(right ? door.maxX : door.minX) : 0;
-      const hingeY = door ? depthMap(door.minY) : 0;
-      const cos = Math.cos(angle), sin = Math.sin(angle);
-      return [{
-        ...mesh,
-        item,
-        outline:(accessoryMode ? accessoryTargets.has(item.id) : item === selected) ? '#1763d6' : '#62686d',
-        vertices:mesh.points.map(([px,py,pz]) => {
-          let tx = widthMap(px), ty = depthMap(py);
-          if (angle) {
-            const dx = tx-hingeX, dy = ty-hingeY;
-            tx = hingeX+dx*cos-dy*sin;
-            ty = hingeY+dx*sin+dy*cos;
-          }
-          return project([...cabinetPoint(item,tx,item.depth-ty),zMap(pz)]);
-        })
-      }];
-    });
-  });
+  const sceneMeshes=buildPreviewMeshes(showsModules ? modules : []);
+  if(rotating3d){
+    rotationBuffers=buildRotationBuffers(faces,sceneMeshes,worldPoints);
+    drawRotationBuffers(project,rect.width,rect.height);
+    return;
+  }
+  const rendered=sceneMeshes.map(mesh=>({...mesh,vertices:mesh.vertices.map(project)}));
   cabinetHitMeshes=rendered;
   gl.enable(gl.POLYGON_OFFSET_FILL);
   faces.forEach(face => {
     const triangles=[];
     for(let i=1;i<face.vertices.length-1;i++)triangles.push(0,i,i+1);
-    drawVertices(face.vertices,triangles,gl.TRIANGLES,face.color);
+    drawVertices(face.vertices,triangles,gl.TRIANGLES,face.color,true);
   });
-  rendered.forEach(mesh => drawVertices(mesh.vertices,mesh.triangles,gl.TRIANGLES,mesh.color));
+  rendered.forEach(mesh => drawVertices(mesh.vertices,mesh.triangles,gl.TRIANGLES,mesh.color,true));
   gl.disable(gl.POLYGON_OFFSET_FILL);
   // A shared edge is drawn once, even when two faces meet there.
   const strokes = new Map();
@@ -2900,10 +3064,19 @@ function render3d() {
     const groundLine=[[left[0],y-1,left[2]],[right[0],y-1,right[2]],
       [right[0],y+2,right[2]],[left[0],y+2,left[2]]];
     gl.disable(gl.DEPTH_TEST);
-    drawVertices(groundLine,[0,1,2,0,2,3],gl.TRIANGLES,'#000000');
+    drawVertices(groundLine,[0,1,2,0,2,3],gl.TRIANGLES,'#000000',false,false);
     gl.enable(gl.DEPTH_TEST);
     const detail = !showsModules ? ' · 배치된 장 없음' : selected ? ' · 선택한 장 몸통 H '+bodyHeight(selected)+' mm' :
       activeZone ? ' · 선택한 구간 H '+activeZone.height+' mm' : '';
+  }
+  if(gestureFrame && top){
+    const wallWidth=byId('wall-markers').clientWidth;
+    gestureFrame.labels=Array.from(document.querySelectorAll('#wall-markers button, #zone-markers span'),element=>{
+      const wall=element.tagName==='BUTTON'
+        ? {width:wallWidth,half:element.offsetWidth/2,inward:Number(element.dataset.inward)} : null;
+      const x=wall ? Number(element.dataset.centerX) : parseFloat(element.style.left);
+      return {element,x,y:parseFloat(element.style.top),wall};
+    });
   }
 }
 
@@ -2917,7 +3090,7 @@ function switchView(mode) {
   byId('plan-view').hidden = !fallback;
   view3d.hidden = fallback;
   byId('camera-controls').hidden = mode !== '3d';
-  pointers.clear(); orbit = pinch = null;
+  pointers.clear(); orbit = pinch = null; panDragging=false;
   for (const [key,id] of [['plan','show-plan'],['elevation','show-elevation'],['3d','show-3d']]) {
     byId(id).setAttribute('aria-pressed', String(mode === key));
   }
@@ -2932,6 +3105,10 @@ for (const [id,mode] of [['show-elevation','elevation'],['show-3d','3d']]) {
 }
 function setPanMode(enabled) {
   panMode = enabled;
+  if(!enabled && panDragging){
+    panDragging=false;
+    render3d();
+  }
   if(enabled){moveCabinetArmed=false;syncCabinetMove();}
   byId('orbit-mode').setAttribute('aria-pressed', String(!enabled));
   byId('pan-mode').setAttribute('aria-pressed', String(enabled));
@@ -2947,6 +3124,24 @@ function touchPair() {
   const [a,b] = pointers.values();
   return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, distance:Math.hypot(a.x-b.x,a.y-b.y)};
 }
+function selectPlanAt(event){
+  const r=preview.getBoundingClientRect(), frame=planFrame(r);
+  const ax=(event.clientX-r.left-r.width/2-flatPan.plan.x)/frame.scale+frame.x;
+  const ay=(event.clientY-r.top-r.height*0.48-flatPan.plan.y)/frame.scale+frame.y;
+  const [mx,my]=walls ? rotateWallPoint(ax,ay,-wallRotation) : [ax,ay];
+  const item=[...modules,...planningZones].reverse().find(entry => mx>=entry.x && mx<=entry.x+footprintWidth(entry) && my>=(walls ? 0 : entry.freeY??0)-15 && my<=(walls ? 0 : entry.freeY??0)+footprintDepth(entry)+30);
+  if (!item) {
+    const wall = wallSegments().find(segment => {
+      const footprint=wallFootprint(segment);
+      const xs=footprint.map(p=>p[0]), ys=footprint.map(p=>p[1]);
+      return mx>=Math.min(...xs) && mx<=Math.max(...xs) && my>=Math.min(...ys) && my<=Math.max(...ys);
+    });
+    if (wall) editWallLength(wall.id);
+    return;
+  }
+  if (planningZones.includes(item)) selectZone(item); else select(item);
+  return {item,frame};
+}
 preview.addEventListener('pointerdown', event => {
   if(event.pointerType==='touch' && viewMode!=='3d'){
     if(flatTouches.size>=2)return;
@@ -2956,9 +3151,9 @@ preview.addEventListener('pointerdown', event => {
       orbit=null;
       flatGesture=true;
       flatPinch={distance:Math.max(1,flatDistance()),zoom:flatZoom[viewMode]};
-      render3d();
+      requestPreviewRender();
     }
-    if(flatGesture)return;
+    return;
   }
   if(viewMode!=='plan' && (viewMode==='elevation'||moveCabinetArmed) && !orbit && !pointers.size){
     const r=preview.getBoundingClientRect();
@@ -2974,21 +3169,9 @@ preview.addEventListener('pointerdown', event => {
   if(viewMode==='elevation'||orbit?.axis)return;
   if (viewMode === 'plan') {
     if (orbit) return;
-    const r=preview.getBoundingClientRect(), frame=planFrame(r);
-    const ax=(event.clientX-r.left-r.width/2)/frame.scale+frame.x;
-    const ay=(event.clientY-r.top-r.height*0.48)/frame.scale+frame.y;
-    const [mx,my]=walls ? rotateWallPoint(ax,ay,-wallRotation) : [ax,ay];
-    const item=[...modules,...planningZones].reverse().find(entry => mx>=entry.x && mx<=entry.x+footprintWidth(entry) && my>=(walls ? 0 : entry.freeY??0)-15 && my<=(walls ? 0 : entry.freeY??0)+footprintDepth(entry)+30);
-    if (!item) {
-      const wall = wallSegments().find(segment => {
-        const footprint=wallFootprint(segment);
-        const xs=footprint.map(p=>p[0]), ys=footprint.map(p=>p[1]);
-        return mx>=Math.min(...xs) && mx<=Math.max(...xs) && my>=Math.min(...ys) && my<=Math.max(...ys);
-      });
-      if (wall) editWallLength(wall.id);
-      return;
-    }
-    if (planningZones.includes(item)) selectZone(item); else select(item);
+    const hit=selectPlanAt(event);
+    if(!hit)return;
+    const {item,frame}=hit;
     orbit={id:event.pointerId,x:event.clientX,y:event.clientY,startX:item.x,startY:item.freeY??0,item,frame:!walls?frame:null};
   } else {
     if (pointers.size >= 2) return;
@@ -2999,15 +3182,22 @@ preview.addEventListener('pointerdown', event => {
   preview.setPointerCapture(event.pointerId);
 });
 preview.addEventListener('pointermove', event => {
-  if(flatTouches.has(event.pointerId)){
-    flatTouches.set(event.pointerId,{x:event.clientX,y:event.clientY});
-    if(flatGesture){
-      if(flatPinch && flatTouches.size===2){
-        flatZoom[viewMode]=Math.max(.5,Math.min(3,flatPinch.zoom*flatDistance()/flatPinch.distance));
-        requestPreviewRender();
-      }
-      return;
+  const flatTouch=flatTouches.get(event.pointerId);
+  if(flatTouch){
+    const next={x:event.clientX,y:event.clientY};
+    const dx=next.x-flatTouch.x,dy=next.y-flatTouch.y;
+    if(flatPinch){
+      flatTouches.set(event.pointerId,next);
+      flatZoom[viewMode]=Math.max(.5,Math.min(3,flatPinch.zoom*flatDistance()/flatPinch.distance));
+    } else {
+      if(!flatGesture && Math.hypot(dx,dy)<5)return;
+      flatGesture=true;
+      flatTouches.set(event.pointerId,next);
+      flatPan[viewMode].x+=dx;
+      flatPan[viewMode].y+=dy;
     }
+    requestPreviewRender();
+    return;
   }
   if(orbit?.axis && orbit.id===event.pointerId){
     const dx=event.clientX-orbit.x,dy=event.clientY-orbit.y;
@@ -3051,19 +3241,39 @@ preview.addEventListener('pointermove', event => {
       }
       pinch = pair;
     } else if (panMode) {
+      panDragging=true;
       panX += next.x-previous.x;
       panY += next.y-previous.y;
     } else {
       yaw -= (next.x-previous.x)*0.012;
       pitch = Math.max(-1.48, Math.min(1.48, pitch+(next.y-previous.y)*0.012));
+      requestPreviewRender(true);
+      return;
     }
   }
   requestPreviewRender();
 });
 function endPointer(event) {
-  if(flatTouches.delete(event.pointerId)){
+  const flatTouch=flatTouches.get(event.pointerId);
+  if(flatTouch){
+    const tapped=!flatGesture && event.type==='pointerup' &&
+      Math.hypot(event.clientX-flatTouch.x,event.clientY-flatTouch.y)<5;
+    flatTouches.delete(event.pointerId);
     flatPinch=null;
-    if(!flatTouches.size)flatGesture=false;
+    if(!flatTouches.size && flatGesture){
+      flatGesture=false;
+      requestPreviewRender();
+    }
+    if(tapped){
+      if(viewMode==='plan')selectPlanAt(event);
+      else if(viewMode==='elevation'){
+        if(pendingPreviewFrame)render3d();
+        const rect=preview.getBoundingClientRect();
+        const item=cabinetAtScreen(event.clientX-rect.left,event.clientY-rect.top);
+        if(item)select(item);
+      }
+    }
+    return;
   }
   if(cabinetTap?.id===event.pointerId){
     const tap=cabinetTap;
@@ -3083,7 +3293,12 @@ function endPointer(event) {
     orbit=null;
     if(showedSnap)render3d();
   }
-  if (pointers.delete(event.pointerId)) pinch = null;
+  if(!pointers.delete(event.pointerId))return;
+  if(pinch || panDragging || rotationBuffers){
+    pinch=null;
+    panDragging=false;
+    render3d();
+  }
 }
 preview.addEventListener('pointerup', endPointer);
 preview.addEventListener('pointercancel', endPointer);
