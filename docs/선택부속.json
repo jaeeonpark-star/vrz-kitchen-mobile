@@ -1,0 +1,92 @@
+{
+  "updated": "2026-12-07",
+  "doc": "docs/선택부속.md",
+  "html": "docs/선택부속.html",
+  "app": "index.html",
+  "builder": "renderAccessories",
+  "pc_source": "SketchUp 2024/Plugins/vrz_lower_cabinet_step_final_v140",
+  "pc_contract": "docs/vrz_json_card_shared_ui.json selection_scene_layout",
+  "store": "accessoryJobs",
+  "export_key": "accessories",
+  "geometry": "SketchUp opens the saved project. The phone does not build parts.",
+  "card_ep_filler": false,
+  "sections_order": ["ep_filler", "continuous_mokchanel", "kickboard", "countertop"],
+  "chrome": {
+    "panel_border": "#ED9874",
+    "panel_radius_px": 10,
+    "outer_card_border_in_accessory_mode": false,
+    "title_outside_panel": true,
+    "generate_beside_title": ["ep_filler", "kickboard", "countertop"]
+  },
+  "ep_filler": {
+    "title": "EP / Filler",
+    "headers": ["Side", "W", "D", "H"],
+    "rows": ["EP", "FILLER"],
+    "default_sides": {"ep": "none", "fil": "none"},
+    "ep_sides": ["none", "left", "right", "both", "back", "top"],
+    "filler_sides": ["none", "left", "right", "both"],
+    "filler_disabled": "not a single cabinet",
+    "back_or_top_does_not_disable_filler": true,
+    "numbers_visible_when_none": true,
+    "stock_readonly_axis": {"side": "w", "back": "d", "top": "h"},
+    "stock_source": "common.door_thickness",
+    "no_finish_thickness_field": true,
+    "example_side_d580_door18_gap3_kick100_body788": {"w": 18, "d": 622, "h": 888},
+    "example_filler": {"w": 18, "d": 100, "h": 788},
+    "depth_formula": "depth + 2 * (door_thickness + 3)"
+  },
+  "wood_channel": {
+    "title": "Wood Channel",
+    "generate": false,
+    "checks": ["Continuous", "Show Original"],
+    "behavior": "record the job and uncheck"
+  },
+  "kickboard": {
+    "title": "Kickboard",
+    "inner_label": "Kickboard",
+    "align": "label left, H T Front Inset margin-left auto",
+    "fields": {
+      "height_mm": "common.kick_height",
+      "thickness_mm": "common.door_thickness readonly",
+      "front_inset_mm": 80
+    }
+  },
+  "countertop": {
+    "title": "Countertop",
+    "align": "Thickness left; Auto Connector and Use/Off margin-left auto; chevron 5px inside the control's right edge",
+    "fields": {
+      "thickness_mm": "common.top_thickness",
+      "auto_hardware_link": {"true": "Use", "false": "Off", "default": true}
+    },
+    "preview_checkbox": false,
+    "cabinet_list": {
+      "when": "one or more selected cabinets",
+      "order": "left to right by x",
+      "names": {"lower_storage": "하부수납장", "sink_base": "싱크대장"},
+      "open": true,
+      "tabs": ["Sink", "Induction", "Built-in outlet"],
+      "storage_starts_with_no_tab": true,
+      "sink_with_auto_connector_starts_on_sink": true,
+      "extension_mm": {"F": 0, "B": "max(depth, 650)", "L": 0, "R": 0},
+      "ep_side_adds_stock_to_L_or_R": true,
+      "first_cabinet_note": "후면·좌측 모서리 = 이 장의 좌 + 후면",
+      "badge": "선택 N개"
+    },
+    "hardware_choices": {
+      "sink_model": ["None", "Campoforte 730"],
+      "faucet_model": ["None", "Basic Faucet (Ø35)"],
+      "induction_model": ["None", "2 Burner", "3 Burner", "2 gas cooktops", "3 gas cooktops"],
+      "induction_variant": ["Black", "White"],
+      "gas_hides_color": true,
+      "flush_outlet": ["None", "Round", "Rect"]
+    }
+  },
+  "omitted": [
+    "card EP/Filler row",
+    "마감재 두께",
+    "full-width 적용 button",
+    "EP / 휠라 title",
+    "Countertop Preview",
+    "SketchUp-live geometry"
+  ]
+}

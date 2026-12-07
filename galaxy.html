@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>갤럭시 화면 · VRZ 키친</title>
+<style>
+  :root {
+    --ink: #142226;
+    --muted: #5c7174;
+    --line: #d5e0df;
+    --teal: #006c62;
+    --teal-ink: #e7f6f3;
+    --stage: #e4eeec;
+    --panel: #102226;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: 15px/1.45 system-ui, sans-serif;
+    background: var(--stage);
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .app {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 0;
+  }
+  aside {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 18px 14px 12px;
+    background: var(--panel);
+    color: #e7f1ef;
+  }
+  .eyebrow {
+    margin: 0;
+    color: #8fd0c6;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  aside h1 { margin: 2px 0 0; font-size: 22px; }
+  .lede { margin: 6px 0 0; color: #b7c9c6; font-size: 13px; }
+  #q {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #2c4548;
+    border-radius: 10px;
+    background: #0c1a1d;
+    color: white;
+  }
+  #q::placeholder { color: #7f9694; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button, .screens button, .sizes button, .model, .screen-pick {
+    border: 1px solid transparent;
+    background: transparent;
+  }
+  .chips button {
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #1b3336;
+    color: #d5e6e3;
+  }
+  .chips button[aria-pressed="true"] { background: var(--teal); color: white; }
+  #list {
+    overflow: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-right: 2px;
+  }
+  .group h2 {
+    margin: 0 0 6px;
+    color: #8eaeaa;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .model {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 4px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    text-align: left;
+    color: inherit;
+  }
+  .model:hover { background: #1a3336; }
+  .model[aria-pressed="true"] { background: var(--teal); color: white; }
+  .model small, .screen-pick small { display: block; color: #9db5b2; font-size: 12px; }
+  .model[aria-pressed="true"] small { color: var(--teal-ink); }
+  .badge {
+    flex: none;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #b74312;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .model[aria-pressed="true"] .badge { background: white; color: #9a3b12; }
+  .empty { margin: 8px 0; color: #9db5b2; font-size: 13px; }
+  .stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+  }
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    background: #f7fbfa;
+  }
+  .stage-bar h2 { margin: 0; font-size: 18px; }
+  #device-meta { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .screens, .sizes { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .sizes span { color: var(--muted); font-size: 12px; margin-right: 2px; }
+  .sizes { margin-left: 0; }
+  .screens button, .sizes button {
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 1px solid #c5d4d2;
+    border-radius: 9px;
+    background: white;
+  }
+  .screens button[aria-pressed="true"], .sizes button[aria-pressed="true"] {
+    border-color: var(--teal);
+    background: var(--teal);
+    color: white;
+  }
+  .stage-body {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: 18px;
+  }
+  #slot { position: relative; }
+  #phone {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 16px 8px 12px;
+    border-radius: 36px;
+    background: linear-gradient(165deg, #4a5458 0%, #1a2124 46%, #30383c 100%);
+    box-shadow: 0 0 0 1px #0b0e10, inset 0 0 0 1px #ffffff2e, 0 22px 50px #10222633;
+  }
+  #glass {
+    position: relative;
+    overflow: hidden;
+    background: white;
+    border-radius: 24px;
+  }
+  #app { display: block; width: 100%; height: 100%; border: 0; background: white; }
+  .cam {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0c1012;
+    box-shadow: inset 0 0 0 1px #ffffff33;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  #hinge {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    transform: translateX(-50%);
+    background: linear-gradient(#0000, #10222655, #0000);
+    pointer-events: none;
+  }
+  #hinge[hidden] { display: none; }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: minmax(180px, 38dvh) minmax(0, 1fr); }
+    .screens { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <header>
+      <p class="eyebrow">VRZ 키친</p>
+      <h1>갤럭시 화면</h1>
+      <p class="lede">기종을 고르면 그 휴대폰 화면으로 키친이 보입니다. 폴드와 플립은 커버와 안쪽 화면을 따로 고릅니다.</p>
+    </header>
+    <input id="q" type="search" placeholder="기종 검색" aria-label="기종 검색">
+    <div class="chips" role="group" aria-label="시리즈">
+      <button type="button" data-series="all" aria-pressed="true">전체</button>
+      <button type="button" data-series="edge">엣지</button>
+      <button type="button" data-series="s">S 시리즈</button>
+      <button type="button" data-series="fold">폴드</button>
+      <button type="button" data-series="flip">플립</button>
+      <button type="button" data-series="a">A 시리즈</button>
+    </div>
+    <div id="list"></div>
+  </aside>
+  <section class="stage">
+    <div class="stage-bar">
+      <div>
+        <h2 id="device-name">Galaxy S25 Edge</h2>
+        <p id="device-meta"></p>
+      </div>
+      <div id="screens" class="screens" role="group" aria-label="화면 선택" hidden></div>
+      <div class="sizes" role="group" aria-label="디스플레이 화면 크기">
+        <span>화면 크기</span>
+        <button type="button" data-size="small">작게</button>
+        <button type="button" data-size="default" aria-pressed="true">기본</button>
+        <button type="button" data-size="large">크게</button>
+      </div>
+    </div>
+    <div class="stage-body">
+      <div id="slot">
+        <div id="phone">
+          <span class="cam" aria-hidden="true"></span>
+          <div id="glass">
+            <iframe id="app" title="VRZ 키친 모듈러"></iframe>
+            <div id="hinge" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+const PHONES = [
+  { id: "s25-edge", series: "edge", name: "Galaxy S25 Edge", year: 2025, mine: true,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.7", res: "1440×3120" }] },
+
+  { id: "s26-ultra", series: "s", name: "Galaxy S26 Ultra", year: 2026,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.9", res: "1440×3120" }] },
+  { id: "s26-plus", series: "s", name: "Galaxy S26+", year: 2026,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.7", res: "1440×3120" }] },
+  { id: "s26", series: "s", name: "Galaxy S26", year: 2026,
+    screens: [{ id: "main", label: "메인", w: 360, h: 780, inches: "6.3", res: "1080×2340" }] },
+  { id: "s25-ultra", series: "s", name: "Galaxy S25 Ultra", year: 2025,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.9", res: "1440×3120" }] },
+  { id: "s25-plus", series: "s", name: "Galaxy S25+", year: 2025,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.7", res: "1440×3120" }] },
+  { id: "s25", series: "s", name: "Galaxy S25", year: 2025,
+    screens: [{ id: "main", label: "메인", w: 360, h: 780, inches: "6.2", res: "1080×2340" }] },
+  { id: "s25-fe", series: "s", name: "Galaxy S25 FE", year: 2025,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.7", res: "1080×2340" }] },
+  { id: "s24-ultra", series: "s", name: "Galaxy S24 Ultra", year: 2024,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.8", res: "1440×3120" }] },
+  { id: "s24-plus", series: "s", name: "Galaxy S24+", year: 2024,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.7", res: "1440×3120" }] },
+  { id: "s24", series: "s", name: "Galaxy S24", year: 2024,
+    screens: [{ id: "main", label: "메인", w: 360, h: 780, inches: "6.2", res: "1080×2340" }] },
+  { id: "s24-fe", series: "s", name: "Galaxy S24 FE", year: 2024,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.7", res: "1080×2340" }] },
+  { id: "s23-ultra", series: "s", name: "Galaxy S23 Ultra", year: 2023,
+    screens: [{ id: "main", label: "메인", w: 384, h: 824, inches: "6.8", res: "1440×3088" }] },
+  { id: "s23-plus", series: "s", name: "Galaxy S23+", year: 2023,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.6", res: "1080×2340" }] },
+  { id: "s23", series: "s", name: "Galaxy S23", year: 2023,
+    screens: [{ id: "main", label: "메인", w: 360, h: 780, inches: "6.1", res: "1080×2340" }] },
+
+  { id: "fold7", series: "fold", name: "Galaxy Z Fold7", year: 2025, screens: [
+    { id: "cover", label: "커버", w: 412, h: 960, inches: "6.5", res: "1080×2520" },
+    { id: "inner", label: "펼친 화면", w: 750, h: 832, inches: "8.0", res: "1968×2184", hinge: true }
+  ]},
+  { id: "fold6", series: "fold", name: "Galaxy Z Fold6", year: 2024, screens: [
+    { id: "cover", label: "커버", w: 369, h: 906, inches: "6.3", res: "968×2376" },
+    { id: "inner", label: "펼친 화면", w: 708, h: 823, inches: "7.6", res: "1856×2160", hinge: true }
+  ]},
+  { id: "fold5", series: "fold", name: "Galaxy Z Fold5", year: 2023, screens: [
+    { id: "cover", label: "커버", w: 344, h: 882, inches: "6.2", res: "904×2316" },
+    { id: "inner", label: "펼친 화면", w: 690, h: 829, inches: "7.6", res: "1812×2176", hinge: true }
+  ]},
+
+  { id: "flip7", series: "flip", name: "Galaxy Z Flip7", year: 2025, screens: [
+    { id: "main", label: "메인", w: 412, h: 960, inches: "6.9", res: "1080×2520" },
+    { id: "cover", label: "커버", w: 486, h: 440, inches: "4.1", res: "1048×948" }
+  ]},
+  { id: "flip7-fe", series: "flip", name: "Galaxy Z Flip7 FE", year: 2025, screens: [
+    { id: "main", label: "메인", w: 412, h: 1006, inches: "6.7", res: "1080×2640" },
+    { id: "cover", label: "커버", w: 376, h: 391, inches: "3.4", res: "720×748" }
+  ]},
+  { id: "flip6", series: "flip", name: "Galaxy Z Flip6", year: 2024, screens: [
+    { id: "main", label: "메인", w: 412, h: 1006, inches: "6.7", res: "1080×2640" },
+    { id: "cover", label: "커버", w: 376, h: 391, inches: "3.4", res: "720×748" }
+  ]},
+  { id: "flip5", series: "flip", name: "Galaxy Z Flip5", year: 2023, screens: [
+    { id: "main", label: "메인", w: 412, h: 1006, inches: "6.7", res: "1080×2640" },
+    { id: "cover", label: "커버", w: 376, h: 391, inches: "3.4", res: "720×748" }
+  ]},
+
+  { id: "a56", series: "a", name: "Galaxy A56", year: 2025,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.7", res: "1080×2340" }] },
+  { id: "a36", series: "a", name: "Galaxy A36", year: 2025,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.7", res: "1080×2340" }] },
+  { id: "a55", series: "a", name: "Galaxy A55", year: 2024,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.6", res: "1080×2340" }] },
+  { id: "a35", series: "a", name: "Galaxy A35", year: 2024,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.6", res: "1080×2340" }] },
+  { id: "a25", series: "a", name: "Galaxy A25", year: 2023,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.5", res: "1080×2340" }] },
+  { id: "a16", series: "a", name: "Galaxy A16", year: 2024,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.7", res: "1080×2340" }] },
+  { id: "a15", series: "a", name: "Galaxy A15", year: 2023,
+    screens: [{ id: "main", label: "메인", w: 384, h: 832, inches: "6.5", res: "1080×2340" }] }
+];
+
+const GROUPS = [
+  ["edge", "엣지"],
+  ["s", "S 시리즈"],
+  ["fold", "Z 폴드"],
+  ["flip", "Z 플립"],
+  ["a", "A 시리즈"]
+];
+const UI_FACTOR = { small: 412 / 384, default: 1, large: 360 / 384 };
+const FRAME = {
+  edge: { pad: "14px 7px 10px", radius: 32, glass: 22, cam: 4 },
+  bar: { pad: "16px 9px 12px", radius: 34, glass: 24, cam: 5 },
+  "fold-cover": { pad: "16px 9px 12px", radius: 32, glass: 22, cam: 5 },
+  "fold-inner": { pad: "14px 12px 12px", radius: 22, glass: 12, cam: 5 },
+  "flip-main": { pad: "16px 9px 12px", radius: 36, glass: 26, cam: 5 },
+  "flip-cover": { pad: "18px 12px 14px", radius: 28, glass: 16, cam: 6 }
+};
+
+const listEl = document.querySelector("#list");
+const qEl = document.querySelector("#q");
+const nameEl = document.querySelector("#device-name");
+const metaEl = document.querySelector("#device-meta");
+const screensEl = document.querySelector("#screens");
+const phoneEl = document.querySelector("#phone");
+const glassEl = document.querySelector("#glass");
+const hingeEl = document.querySelector("#hinge");
+const camEl = document.querySelector(".cam");
+const slotEl = document.querySelector("#slot");
+const stageBody = document.querySelector(".stage-body");
+
+const saved = JSON.parse(localStorage.getItem("vrz-galaxy") || "{}");
+let series = "all";
+let uiSize = saved.uiSize || "default";
+let phoneId = saved.phoneId || "s25-edge";
+let screenId = saved.screenId || "main";
+
+function phoneById(id) {
+  return PHONES.find((phone) => phone.id === id) || PHONES[0];
+}
+function screenOf(phone) {
+  return phone.screens.find((screen) => screen.id === screenId) || phone.screens[0];
+}
+function frameKey(phone, screen) {
+  if (phone.series === "edge") return "edge";
+  if (phone.series === "fold") return screen.id === "inner" ? "fold-inner" : "fold-cover";
+  if (phone.series === "flip") return screen.id === "cover" ? "flip-cover" : "flip-main";
+  return "bar";
+}
+function viewport(screen) {
+  const factor = UI_FACTOR[uiSize] || 1;
+  return {
+    w: Math.round(screen.w * factor),
+    h: Math.round(screen.h * factor)
+  };
+}
+function persist() {
+  localStorage.setItem("vrz-galaxy", JSON.stringify({ phoneId, screenId, uiSize }));
+}
+
+function renderList() {
+  const query = qEl.value.trim().toLowerCase();
+  const seriesName = { edge: "엣지 edge", s: "s 시리즈", fold: "폴드 fold", flip: "플립 flip", a: "a 시리즈" };
+  const current = phoneById(phoneId);
+  listEl.replaceChildren();
+  let shown = 0;
+  for (const [key, label] of GROUPS) {
+    if (series !== "all" && series !== key) continue;
+    const phones = PHONES.filter((phone) => {
+      if (phone.series !== key) return false;
+      if (!query) return true;
+      const hay = `${phone.name} ${phone.year} ${seriesName[phone.series]} ${phone.screens.map((screen) => screen.label).join(" ")}`.toLowerCase();
+      return hay.includes(query);
+    });
+    if (!phones.length) continue;
+    shown += phones.length;
+    const group = document.createElement("section");
+    group.className = "group";
+    const heading = document.createElement("h2");
+    heading.textContent = label;
+    group.appendChild(heading);
+    for (const phone of phones) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "model";
+      button.dataset.phone = phone.id;
+      button.setAttribute("aria-pressed", String(phone.id === current.id));
+      const summary = phone.screens.length > 1
+        ? phone.screens.map((screen) => screen.label).join(" · ")
+        : `${phone.screens[0].inches}인치 · ${phone.screens[0].w}×${phone.screens[0].h}`;
+      const text = document.createElement("span");
+      text.innerHTML = `<strong></strong><small></small>`;
+      text.querySelector("strong").textContent = phone.name;
+      text.querySelector("small").textContent = summary;
+      button.appendChild(text);
+      if (phone.mine) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "사용 중";
+        button.appendChild(badge);
+      }
+      group.appendChild(button);
+    }
+    listEl.appendChild(group);
+  }
+  if (!shown) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "해당하는 기종이 없습니다.";
+    listEl.appendChild(empty);
+  }
+}
+
+function renderScreens(phone) {
+  screensEl.replaceChildren();
+  if (phone.screens.length < 2) {
+    screensEl.hidden = true;
+    return;
+  }
+  screensEl.hidden = false;
+  const active = screenOf(phone);
+  for (const screen of phone.screens) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.screen = screen.id;
+    button.textContent = screen.label;
+    button.setAttribute("aria-pressed", String(screen.id === active.id));
+    screensEl.appendChild(button);
+  }
+}
+
+function renderSize() {
+  for (const button of document.querySelectorAll(".sizes button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.size === uiSize));
+  }
+}
+
+function fit() {
+  const pad = 24;
+  const availW = Math.max(120, stageBody.clientWidth - pad);
+  const availH = Math.max(120, stageBody.clientHeight - pad);
+  phoneEl.style.zoom = "1";
+  phoneEl.style.transform = "none";
+  const rawW = phoneEl.offsetWidth;
+  const rawH = phoneEl.offsetHeight;
+  const scale = Math.min(availW / rawW, availH / rawH, 1);
+  phoneEl.style.transformOrigin = "top left";
+  phoneEl.style.transform = `scale(${scale})`;
+  slotEl.style.width = `${Math.round(rawW * scale)}px`;
+  slotEl.style.height = `${Math.round(rawH * scale)}px`;
+}
+
+function apply() {
+  const phone = phoneById(phoneId);
+  const screen = screenOf(phone);
+  screenId = screen.id;
+  const box = viewport(screen);
+  const frame = FRAME[frameKey(phone, screen)];
+  glassEl.style.width = `${box.w}px`;
+  glassEl.style.height = `${box.h}px`;
+  glassEl.style.borderRadius = `${frame.glass}px`;
+  phoneEl.style.padding = frame.pad;
+  phoneEl.style.borderRadius = `${frame.radius}px`;
+  camEl.style.top = `${frame.cam}px`;
+  hingeEl.hidden = !screen.hinge;
+  nameEl.textContent = phone.name;
+  const sizeNote = uiSize === "default"
+    ? `${box.w}×${box.h}`
+    : `기본 ${screen.w}×${screen.h} · 지금 ${box.w}×${box.h}`;
+  metaEl.textContent = `${screen.label} · ${screen.inches}인치 · CSS ${sizeNote} · ${screen.res}`;
+  renderScreens(phone);
+  renderSize();
+  renderList();
+  persist();
+  requestAnimationFrame(fit);
+}
+
+document.querySelector(".chips").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  series = button.dataset.series;
+  for (const chip of document.querySelectorAll(".chips button")) {
+    chip.setAttribute("aria-pressed", String(chip === button));
+  }
+  renderList();
+});
+
+qEl.addEventListener("input", renderList);
+
+listEl.addEventListener("click", (event) => {
+  const button = event.target.closest(".model");
+  if (!button) return;
+  phoneId = button.dataset.phone;
+  const phone = phoneById(phoneId);
+  if (!phone.screens.some((screen) => screen.id === screenId)) screenId = phone.screens[0].id;
+  apply();
+});
+
+screensEl.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  screenId = button.dataset.screen;
+  apply();
+});
+
+document.querySelector(".sizes").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  uiSize = button.dataset.size;
+  apply();
+});
+
+window.addEventListener("resize", fit);
+document.getElementById("app").src = "index.html?v=" + Date.now();
+apply();
+</script>
+</body>
+</html>

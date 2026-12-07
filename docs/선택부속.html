@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>VRZ 선택 부속 작업</title>
+<style>
+  body{margin:0;background:#f4f3f2;color:#111827;font:15px/1.45 "Segoe UI","Malgun Gothic",sans-serif}
+  main{max-width:720px;margin:auto;padding:20px 16px 40px}
+  h1{font-size:20px;margin:0 0 8px}
+  h2{font-size:16px;margin:22px 0 8px}
+  p,li{margin:0 0 8px}
+  a{color:#9a3412}
+  table{width:100%;border-collapse:collapse;background:#fff;margin:8px 0 12px}
+  th,td{border:1px solid #ed9874;padding:6px 8px;text-align:left;font-size:14px}
+  th{background:#fff7ed}
+  .box{border:1px solid #ed9874;border-radius:10px;background:#fff;padding:10px 12px;margin:8px 0}
+  code{font-size:13px}
+</style>
+<main>
+  <h1>선택 부속 작업</h1>
+  <p>2026-12-07. 구현은 <code>index.html</code>의 <code>renderAccessories()</code>. 키는 <a href="선택부속.json">선택부속.json</a>, 설명은 <a href="선택부속.md">선택부속.md</a>.</p>
+  <p>네 구역은 항상 펼쳐 있다. 제목은 오렌지 박스 밖이고, 생성은 EP / Filler, Kickboard, Countertop 제목 옆에 있다.</p>
+
+  <h2>EP / Filler</h2>
+  <div class="box">
+    <table>
+      <tr><th></th><th>Side</th><th>W</th><th>D</th><th>H</th></tr>
+      <tr><td>EP</td><td>None</td><td>18</td><td>622</td><td>888</td></tr>
+      <tr><td>FILLER</td><td>None</td><td>18</td><td>100</td><td>788</td></tr>
+    </table>
+    <p>숫자는 깊이 580, 도어 18, 간격 3, 걸레받이 100, 몸통 788일 때의 예다. None이어도 숫자는 남고 흐리다. 두께 축만 읽기 전용이다.</p>
+  </div>
+
+  <h2>Wood Channel</h2>
+  <div class="box"><p>Continuous, Show Original. 체크하면 작업을 넣고 체크는 꺼진다. 생성 버튼은 없다.</p></div>
+
+  <h2>Kickboard</h2>
+  <div class="box"><p>왼쪽 Kickboard. 오른쪽 H 100, T 18(읽기 전용), Front Inset 80.</p></div>
+
+  <h2>Countertop</h2>
+  <div class="box">
+    <p>왼쪽 Thickness 12. 오른쪽 Auto Connector Use. 화살표는 칸의 오른쪽 끝이다.</p>
+    <p>하부수납장을 고르면 아래에 <strong>1. 하부수납장</strong>이 열린다. Sink, Induction, Built-in outlet. Extension은 F 0, B 650, L 0, R 0. 마지막 줄은 선택 1개.</p>
+  </div>
+
+  <h2>넣지 않는 것</h2>
+  <ul>
+    <li>장 카드 안의 EP/Filler 행</li>
+    <li>마감재 두께, EP / 휠라, 전체 너비 적용 버튼</li>
+    <li>Countertop Preview와 SketchUp 실시간 좌표</li>
+  </ul>
+</main>
