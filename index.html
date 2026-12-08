@@ -1234,9 +1234,9 @@ select[data-inline-picker][hidden]{display:none!important}
 #cabinet-edit-card > #accessory-panel{padding:0}
 #cabinet-edit-card #storage-card{margin-top:5px;padding-top:4px;border-top:1px solid #e1e6eb}
 #front-tools{--project-tool-color:#9b431c;--editor-toggle-width:30px}
-#front-tools-center{position:relative;display:flex;align-items:center}
+#front-tools-center{position:relative;z-index:2;display:flex;align-items:center}
 #front-tools #editor-mode-toggle{
-  position:absolute;right:100%;top:0;width:var(--editor-toggle-width);height:48px;
+  position:absolute;left:100%;top:0;width:var(--editor-toggle-width);height:48px;
 }
 #front-tools :is(#save:not(:disabled),#open-help,#open-common,#editor-mode-toggle,#front-tools-right button){
   color:var(--project-tool-color);
@@ -1254,10 +1254,6 @@ select[data-inline-picker][hidden]{display:none!important}
 }
 #front-tools #editor-mode-toggle:is(:hover,[aria-pressed=true]){
   color:#a12d0f;background:transparent;border-color:transparent;box-shadow:none;
-}
-#front-tools:has(#editor-mode-toggle:not([hidden])) #front-tools-left>button{
-  width:clamp(26px,calc((100vw - 118px) / 6),38px);
-  flex-basis:clamp(26px,calc((100vw - 118px) / 6),38px);
 }
 #cabinet-toolbar:has(#modules:empty){display:none}
 </style>
@@ -4568,7 +4564,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=15", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=16", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();

@@ -16,7 +16,8 @@
     "panel_radius_px": 10,
     "outer_card_border_in_accessory_mode": false,
     "title_outside_panel": true,
-    "generate_beside_title": ["ep_filler", "kickboard", "countertop"]
+    "generate_beside_title": ["ep_filler", "kickboard", "countertop"],
+    "entry_icon": "to the right of the add-cabinet button"
   },
   "ep_filler": {
     "title": "EP / Filler",
