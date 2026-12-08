@@ -4096,7 +4096,7 @@ function render3d(rotating) {
       const hy1 = Math.min(yBack - margin, cy + bowlD / 2);
       if (hx1 - hx0 > 40 && hy1 - hy0 > 40) hole = {x0: hx0, x1: hx1, y0: hy0, y1: hy1, bowlD, cx, cy, doorY, frontOffset};
     }
-    if (!hole) pushFace(high, color, outline);
+    if (!hole || alpha < 1) pushFace(high, color, outline);
     else {
       const topBand = (xa, xb, ya, yb) => {
         if (xb - xa < 1 || yb - ya < 1) return;
@@ -4106,7 +4106,9 @@ function render3d(rotating) {
       topBand(x0, x1, hole.y1, yBack);
       topBand(x0, hole.x0, hole.y0, hole.y1);
       topBand(hole.x1, x1, hole.y0, hole.y1);
-      const addHardwareMesh = (meshes, ox, oy, oz) => {
+    }
+    if (hole) {
+      const addHardwareMesh = (meshes, ox, oy, oz, aboveSlab = false) => {
         for (const mesh of shadeHardwareMeshes(meshes)) {
           const positions = mesh.positions || [];
           const vertices = [];
@@ -4114,7 +4116,7 @@ function render3d(rotating) {
             vertices.push(corner(ox + positions[i], oy - positions[i + 1], oz + positions[i + 2]));
           }
           if (!vertices.length) continue;
-          rendered.push({vertices, triangles: vertices.map((_, index) => index), edges: [], color: mesh.color, outline: mesh.color, alpha});
+          rendered.push({vertices, triangles: vertices.map((_, index) => index), edges: [], color: mesh.color, outline: mesh.color, aboveSlab});
         }
       };
       addHardwareMesh(window.VRZ_HARDWARE_SINKS?.[hw.sink_model], hole.cx, hole.cy, z0 - 1);
@@ -4122,7 +4124,7 @@ function render3d(rotating) {
         const fx = item.x + item.width / 2 + (Number(hw.faucet_center_x_mm) || 0);
         const extra = Number(hw.faucet_front_extra_mm);
         const fy = hole.doorY - hole.frontOffset - hole.bowlD - (Number.isFinite(extra) ? extra : 50);
-        addHardwareMesh(window.VRZ_HARDWARE_FAUCET, fx, fy, z1);
+        addHardwareMesh(window.VRZ_HARDWARE_FAUCET, fx, fy, z1, true);
       }
     }
     drawnCountertops.add(item.id);
@@ -4181,9 +4183,9 @@ function render3d(rotating) {
   }
   gl.enable(gl.POLYGON_OFFSET_FILL);
   paintFaces(faces.filter(face => (face.alpha ?? 1) >= 1));
-  paintMeshes(rendered.filter(mesh => (mesh.alpha ?? 1) >= 1));
+  paintMeshes(rendered.filter(mesh => (mesh.alpha ?? 1) >= 1 && !mesh.aboveSlab));
   paintFaces(faces.filter(face => (face.alpha ?? 1) < 1));
-  paintMeshes(rendered.filter(mesh => (mesh.alpha ?? 1) < 1));
+  paintMeshes(rendered.filter(mesh => mesh.aboveSlab || (mesh.alpha ?? 1) < 1));
   gl.disable(gl.BLEND);
   gl.disable(gl.POLYGON_OFFSET_FILL);
   // A shared edge is drawn once, even when two faces meet there.
@@ -4564,7 +4566,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=12", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=13", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();

@@ -58,7 +58,7 @@
       "thickness_mm": "common.top_thickness",
       "auto_hardware_link": {"true": "Use", "false": "Off", "default": true}
     },
-    "preview_checkbox": {"beside": "생성", "label": "미리보기", "default": false, "shows": "temporary slab at 42% opacity from thickness and F B L R; hidden when unchecked; generated slab stays opaque"},
+    "preview_checkbox": {"beside": "생성", "label": "미리보기", "default": false, "shows": "one continuous temporary slab at 42% opacity so the cabinet shows through; hidden when unchecked; generated slab is opaque and keeps the sink opening"},
     "generate": "keeps that slab after the button; cancel removes it",
     "sink_preview": "SketchUp Campoforte sink bowl and Basic Faucet on the preview and the generated slab",
     "scroll": "preview and the second icon row stay fixed; the panels below scroll",
