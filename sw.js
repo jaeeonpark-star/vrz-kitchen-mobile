@@ -1,4 +1,4 @@
-const CACHE = "vrz-kitchen-mobile-v2";
+const CACHE = "vrz-kitchen-mobile-v3";
 const ASSETS = [
   "./",
   "./index.html",

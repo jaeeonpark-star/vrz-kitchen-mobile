@@ -166,26 +166,28 @@ main:not(:has(#wall-controls:not([hidden]))) #wall-markers[data-cabinets-present
 #editor .fields .inline-check{font-size:.75rem;gap:4px;padding-inline:0}
 @media(max-width:360px){#editor .fields{gap:3px}#editor .dimension-pair{gap:2px}#editor .fields .inline-check{gap:2px}}
 #accessory-tools .detail-options{background:#fafafa;border-top:1px solid #e5e7eb}
-#accessory-tools .vrz-ep-grid{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0}
+#accessory-tools .vrz-ep-grid{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;box-sizing:border-box}
 #accessory-tools .vrz-ep-head,#accessory-tools .vrz-ep-row{
-  display:grid;width:100%;min-width:0;align-items:center;column-gap:4px;
-  grid-template-columns:16px 7ch minmax(8px,1fr) calc(6ch + 22px) repeat(3,calc(5ch + 8px));
+  display:grid;width:100%;min-width:0;align-items:center;column-gap:3px;box-sizing:border-box;
+  grid-template-columns:15px 5.2ch minmax(0,.4fr) minmax(0,6.8ch) repeat(3,minmax(0,1fr));
 }
 #accessory-tools .vrz-ep-head>span{text-align:center;font-size:12px;font-weight:600;color:#3a4049;line-height:1.1}
 #accessory-tools .vrz-ep-head>span:nth-child(-n+3){visibility:hidden}
-#accessory-tools .vrz-ep-kind{margin:0;font-size:13px;font-weight:700;color:#3a4049;white-space:nowrap}
-#accessory-tools .vrz-ep-check{width:16px;height:16px;min-height:16px;margin:0;padding:0}
+#accessory-tools .vrz-ep-kind{margin:0;font-size:12px;font-weight:700;color:#3a4049;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#accessory-tools .vrz-ep-check{width:15px;height:15px;min-height:15px;margin:0;padding:0}
+#accessory-tools .vrz-ep-grid .common-picker,#accessory-tools .vrz-ep-grid input[type=number]{min-width:0;max-width:100%}
 #accessory-tools .vrz-ep-grid input[type=number],
 #accessory-tools .scene-panel input[type=number]{
-  width:100%;min-width:0;height:28px;min-height:28px;padding:0 2px;border-radius:4px;
-  text-align:center;font-family:var(--vrz-suit-ui-bold);font-size:14px;font-weight:500;
+  box-sizing:border-box;width:100%;min-width:0;height:28px;min-height:28px;padding:0 1px;border-radius:4px;
+  text-align:center;font-family:var(--vrz-suit-ui-bold);font-size:13px;font-weight:500;
   font-synthesis:none;color:#111827;font-variant-numeric:tabular-nums;
 }
 #accessory-tools .vrz-ep-grid .common-picker>button,
 #accessory-tools .scene-panel .common-picker>button{
-  width:100%;height:28px;min-height:28px;padding:0 16px 0 4px;text-align:right;
-  font-family:var(--vrz-suit-ui-bold);font-size:14px;font-weight:500;font-synthesis:none;color:#111827;
+  box-sizing:border-box;width:100%;min-width:0;height:28px;min-height:28px;padding:0 14px 0 2px;text-align:right;
+  font-family:var(--vrz-suit-ui-bold);font-size:12px;font-weight:500;font-synthesis:none;color:#111827;
 }
+#accessory-tools .scene-panel:has(.vrz-ep-grid){padding:8px 8px;overflow:hidden}
 #accessory-tools .scene-block{display:grid;gap:6px;margin-bottom:14px}
 #accessory-tools .scene-head{display:flex;align-items:center;gap:8px;min-height:28px;padding-bottom:2px}
 #accessory-tools .scene-head .option-label{flex:0 0 auto;font-size:15px;font-weight:700;color:#111}
