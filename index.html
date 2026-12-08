@@ -3641,7 +3641,7 @@ byId('save').onclick = () => {
 const preview = byId('preview');
 const view3d = byId('view-3d');
 const gl = preview.getContext('webgl', {antialias: true});
-let vertexBuffer, positionAttribute, colorUniform, zoomUniform, offsetUniform, projectionUniform;
+let vertexBuffer, positionAttribute, colorUniform, alphaUniform, zoomUniform, offsetUniform, projectionUniform;
 const identityProjection=new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
 if (gl) {
   function makeShader(type, source) {
@@ -3655,13 +3655,15 @@ if (gl) {
   gl.attachShader(program, makeShader(gl.VERTEX_SHADER,
     'attribute vec3 position; uniform float magnification; uniform vec2 screenOffset; uniform mat4 projection; void main() { vec4 projected = projection * vec4(position, 1.0); gl_Position = vec4(projected.xy * magnification + screenOffset, projected.z, 1.0); }'));
   gl.attachShader(program, makeShader(gl.FRAGMENT_SHADER,
-    'precision mediump float; uniform vec3 color; void main() { gl_FragColor = vec4(color, 1.0); }'));
+    'precision mediump float; uniform vec3 color; uniform float alpha; void main() { gl_FragColor = vec4(color, alpha); }'));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   vertexBuffer = gl.createBuffer();
   positionAttribute = gl.getAttribLocation(program, 'position');
   colorUniform = gl.getUniformLocation(program, 'color');
+  alphaUniform = gl.getUniformLocation(program, 'alpha');
+  gl.uniform1f(alphaUniform, 1);
   zoomUniform = gl.getUniformLocation(program, 'magnification');
   offsetUniform = gl.getUniformLocation(program, 'screenOffset');
   projectionUniform = gl.getUniformLocation(program, 'projection');
@@ -3718,11 +3720,16 @@ function releaseGestureFrame(){
   for(const {buffer} of gestureFrame.draws)gl.deleteBuffer(buffer);
   gestureFrame=null;
 }
-function drawPreviewBuffer(buffer, mode, rgb, count){
+function drawPreviewBuffer(buffer, mode, rgb, count, alpha=1){
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.enableVertexAttribArray(positionAttribute);
   gl.vertexAttribPointer(positionAttribute, 3, gl.FLOAT, false, 0, 0);
   gl.uniform3fv(colorUniform, rgb);
+  gl.uniform1f(alphaUniform, alpha);
+  if (alpha < 1) {
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  } else gl.disable(gl.BLEND);
   gl.drawArrays(mode, 0, count);
 }
 function renderGestureFrame(){
@@ -3744,12 +3751,12 @@ function renderGestureFrame(){
     element.style.top=frame.height*.48+(y-frame.height*.48)*factor+dy+'px';
   }
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  for(const {buffer,mode,rgb,count,fill,depth} of frame.draws){
+  for(const {buffer,mode,rgb,count,fill,depth,alpha} of frame.draws){
     if(depth)gl.enable(gl.DEPTH_TEST);
     else gl.disable(gl.DEPTH_TEST);
     if(fill)gl.enable(gl.POLYGON_OFFSET_FILL);
     else gl.disable(gl.POLYGON_OFFSET_FILL);
-    drawPreviewBuffer(buffer,mode,rgb,count);
+    drawPreviewBuffer(buffer,mode,rgb,count,alpha ?? 1);
   }
   gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.DEPTH_TEST);
@@ -4021,7 +4028,7 @@ function render3d(rotating) {
       }
     });
   });
-  function drawVertices(vertices, indices, mode, color, fill=false, depth=true) {
+  function drawVertices(vertices, indices, mode, color, fill=false, depth=true, alpha=1) {
     const rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16) / 255);
     const coords = indices.flatMap(i => {
       const [px, py, dist] = vertices[i];
@@ -4030,8 +4037,8 @@ function render3d(rotating) {
     const buffer = gestureFrame ? gl.createBuffer() : vertexBuffer;
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(coords), gestureFrame ? gl.STATIC_DRAW : gl.STREAM_DRAW);
-    if(gestureFrame)gestureFrame.draws.push({buffer,mode,rgb,count:indices.length,fill,depth});
-    drawPreviewBuffer(buffer,mode,rgb,indices.length);
+    if(gestureFrame)gestureFrame.draws.push({buffer,mode,rgb,count:indices.length,fill,depth,alpha});
+    drawPreviewBuffer(buffer,mode,rgb,indices.length,alpha);
   }
   const sceneMeshes=buildPreviewMeshes(visibleModules);
   if(rotating3d){
@@ -4042,7 +4049,7 @@ function render3d(rotating) {
   const rendered=sceneMeshes.map(mesh=>({...mesh,vertices:mesh.vertices.map(project)}));
   cabinetHitMeshes=rendered;
   const drawnCountertops = new Set();
-  function addCountertopSlab(item, spec, color, outline) {
+  function addCountertopSlab(item, spec, color, outline, alpha = 1) {
     const frame = cabinetWallFrame(item);
     const origin = cabinetDepthOrigin(item);
     const yBack = origin + item.depth + (Number(spec.front_mm) || 0);
@@ -4052,7 +4059,8 @@ function render3d(rotating) {
     const z1 = common.counter_height;
     const z0 = z1 - Math.max(Number(spec.thickness) || common.top_thickness || 12, 1);
     const corner = (lx, ly, z) => project([...wallWorldPoint(frame, lx, ly), z]);
-    const quad = (ring, fill, edge) => faces.push({vertices: ring.map(([lx, ly, z]) => corner(lx, ly, z)), color: fill, outline: edge});
+    const pushFace = (vertices, fill, edge) => faces.push({vertices, color: fill, outline: edge, alpha});
+    const quad = (ring, fill, edge) => pushFace(ring.map(([lx, ly, z]) => corner(lx, ly, z)), fill, edge);
     const box = (xa, xb, ya, yb, za, zb, fill, edge) => {
       if (xb - xa < 1 || yb - ya < 1 || zb - za < 0.4) return;
       const ring = [[xa, ya], [xb, ya], [xb, yb], [xa, yb]];
@@ -4060,17 +4068,17 @@ function render3d(rotating) {
       const high = ring.map(([lx, ly]) => corner(lx, ly, zb));
       if (!top) for (let i = 0; i < 4; i++) {
         const next = (i + 1) % 4;
-        faces.push({vertices:[low[i], low[next], high[next], high[i]], color: fill, outline: edge});
+        pushFace([low[i], low[next], high[next], high[i]], fill, edge);
       }
-      faces.push({vertices: high, color: fill, outline: edge});
-      if (!top) faces.push({vertices: [...low].reverse(), color: fill, outline: edge});
+      pushFace(high, fill, edge);
+      if (!top) pushFace([...low].reverse(), fill, edge);
     };
     const ring = [[x0, yFront], [x1, yFront], [x1, yBack], [x0, yBack]];
     const low = ring.map(([lx, ly]) => corner(lx, ly, z0));
     const high = ring.map(([lx, ly]) => corner(lx, ly, z1));
     if (!top) for (let i = 0; i < 4; i++) {
       const next = (i + 1) % 4;
-      faces.push({vertices:[low[i], low[next], high[next], high[i]], color, outline});
+      pushFace([low[i], low[next], high[next], high[i]], color, outline);
     }
     const hw = spec.hardware;
     const cut = hw?.kind === 'sink_set' ? SINK_CUTOUTS[hw.sink_model] : null;
@@ -4088,7 +4096,7 @@ function render3d(rotating) {
       const hy1 = Math.min(yBack - margin, cy + bowlD / 2);
       if (hx1 - hx0 > 40 && hy1 - hy0 > 40) hole = {x0: hx0, x1: hx1, y0: hy0, y1: hy1, bowlD, cx, cy, doorY, frontOffset};
     }
-    if (!hole) faces.push({vertices: high, color, outline});
+    if (!hole) pushFace(high, color, outline);
     else {
       const topBand = (xa, xb, ya, yb) => {
         if (xb - xa < 1 || yb - ya < 1) return;
@@ -4106,7 +4114,7 @@ function render3d(rotating) {
             vertices.push(corner(ox + positions[i], oy - positions[i + 1], oz + positions[i + 2]));
           }
           if (!vertices.length) continue;
-          rendered.push({vertices, triangles: vertices.map((_, index) => index), edges: [], color: mesh.color, outline: mesh.color});
+          rendered.push({vertices, triangles: vertices.map((_, index) => index), edges: [], color: mesh.color, outline: mesh.color, alpha});
         }
       };
       addHardwareMesh(window.VRZ_HARDWARE_SINKS?.[hw.sink_model], hole.cx, hole.cy, z0 - 1);
@@ -4136,7 +4144,7 @@ function render3d(rotating) {
           sink_center_x_mm: number('sink_center_x_mm'), sink_front_offset_mm: number('sink_front_offset_mm'),
           faucet_center_x_mm: number('faucet_center_x_mm'), faucet_front_extra_mm: number('faucet_front_extra_mm')
         } : null
-      }, '#f3e2a4', '#c4a15a');
+      }, '#f3e2a4', '#c4a15a', 0.42);
     }
   }
   for (const job of accessoryJobs) {
@@ -4147,23 +4155,36 @@ function render3d(rotating) {
       addCountertopSlab(item, {...row, thickness: job.options.thickness_mm}, '#eee3b8', '#b7a56d');
     }
   }
-  gl.enable(gl.POLYGON_OFFSET_FILL);
-  faces.forEach(face => {
-    const triangles=[];
-    for(let i=1;i<face.vertices.length-1;i++)triangles.push(0,i,i+1);
-    drawVertices(face.vertices,triangles,gl.TRIANGLES,face.color,true);
-  });
-  let fillColor=null, fillVertices=[], fillIndices=[];
-  for(const mesh of rendered){
-    if(fillColor!==mesh.color){
-      if(fillIndices.length)drawVertices(fillVertices,fillIndices,gl.TRIANGLES,fillColor,true);
-      fillColor=mesh.color;fillVertices=[];fillIndices=[];
+  function paintFaces(list) {
+    for (const face of list) {
+      const triangles=[];
+      for(let i=1;i<face.vertices.length-1;i++)triangles.push(0,i,i+1);
+      drawVertices(face.vertices,triangles,gl.TRIANGLES,face.color,true,true,face.alpha ?? 1);
     }
-    const offset=fillVertices.length;
-    for(const vertex of mesh.vertices)fillVertices.push(vertex);
-    for(const index of mesh.triangles)fillIndices.push(offset+index);
   }
-  if(fillIndices.length)drawVertices(fillVertices,fillIndices,gl.TRIANGLES,fillColor,true);
+  function paintMeshes(list) {
+    let fillColor=null, fillAlpha=1, fillVertices=[], fillIndices=[];
+    const flush = () => {
+      if (fillIndices.length) drawVertices(fillVertices,fillIndices,gl.TRIANGLES,fillColor,true,true,fillAlpha);
+    };
+    for (const mesh of list) {
+      const alpha = mesh.alpha ?? 1;
+      if (fillColor!==mesh.color || fillAlpha!==alpha) {
+        flush();
+        fillColor=mesh.color; fillAlpha=alpha; fillVertices=[]; fillIndices=[];
+      }
+      const offset=fillVertices.length;
+      for (const vertex of mesh.vertices) fillVertices.push(vertex);
+      for (const index of mesh.triangles) fillIndices.push(offset+index);
+    }
+    flush();
+  }
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  paintFaces(faces.filter(face => (face.alpha ?? 1) >= 1));
+  paintMeshes(rendered.filter(mesh => (mesh.alpha ?? 1) >= 1));
+  paintFaces(faces.filter(face => (face.alpha ?? 1) < 1));
+  paintMeshes(rendered.filter(mesh => (mesh.alpha ?? 1) < 1));
+  gl.disable(gl.BLEND);
   gl.disable(gl.POLYGON_OFFSET_FILL);
   // A shared edge is drawn once, even when two faces meet there.
   const strokes = new Map();
@@ -4543,7 +4564,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=11", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=12", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
