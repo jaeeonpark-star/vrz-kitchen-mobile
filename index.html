@@ -237,6 +237,10 @@ main:not(:has(#wall-controls:not([hidden]))) #wall-markers[data-cabinets-present
 #accessory-tools .scene-cab-hw{display:grid;gap:4px;margin-top:6px}
 #accessory-tools .scene-cab-hw .scene-dim{width:100%}
 #accessory-tools .scene-cab-hw .common-picker{flex:1 1 0;width:auto;min-width:0}
+#accessory-tools .scene-coord-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+#accessory-tools .scene-coord-name{flex:none;font-size:13px;font-weight:700;color:#3a4049;text-transform:none}
+#accessory-tools .scene-coord-fields{display:inline-flex;align-items:center;gap:4px;margin-left:auto;min-width:0}
+#accessory-tools .scene-coord-axis{flex:none;font-size:12px;font-weight:700;color:#3a4049;text-transform:none}
 #accessory-tools .scene-cab-reason{margin:2px 0 0;font-size:11px;font-weight:500;color:#94a3b8;line-height:1.35}
 #accessory-tools .scene-cab-reason strong{font-weight:700;color:#64748b}
 #accessory-tools .scene-ct-badge{margin:0;padding:0 2px;font-size:11px;font-weight:500;color:#94a3b8}
@@ -2708,17 +2712,24 @@ function defaultCountertopHardware(item, autoLink) {
   if (autoLink && item.kind === 'sink_base') return defaultCountertopHardwareKind('sink_set');
   return null;
 }
-function countertopCoordRow(name, xKey, xValue, yKey, yValue, yLabel) {
+function countertopCoordRow(name, xKey, xValue, yKey, yValue, yTitle) {
   const row = document.createElement('div');
-  row.className = 'scene-dim';
+  row.className = 'scene-dim scene-coord-row';
   const label = document.createElement('span');
+  label.className = 'scene-coord-name';
   label.textContent = name;
+  const fields = document.createElement('span');
+  fields.className = 'scene-coord-fields';
   const xName = document.createElement('span');
+  xName.className = 'scene-coord-axis';
   xName.textContent = 'X';
+  xName.title = name + ' X';
   const yName = document.createElement('span');
-  yName.textContent = yLabel;
-  xName.style.marginLeft = 'auto';
-  row.append(label, xName, countertopNumber(xKey, xValue), yName, countertopNumber(yKey, yValue));
+  yName.className = 'scene-coord-axis';
+  yName.textContent = 'Y';
+  yName.title = yTitle || (name + ' Y');
+  fields.append(xName, countertopNumber(xKey, xValue), yName, countertopNumber(yKey, yValue));
+  row.append(label, fields);
   return row;
 }
 function fillCountertopHardware(host, hardware) {
@@ -2736,8 +2747,8 @@ function fillCountertopHardware(host, hardware) {
     );
     host.append(
       title, picks,
-      countertopCoordRow('sink', 'sink_center_x_mm', hardware.sink_center_x_mm, 'sink_front_offset_mm', hardware.sink_front_offset_mm ?? 80, 'Y'),
-      countertopCoordRow('faucet', 'faucet_center_x_mm', hardware.faucet_center_x_mm, 'faucet_front_extra_mm', hardware.faucet_front_extra_mm ?? 50, 'Y+')
+      countertopCoordRow('sink', 'sink_center_x_mm', hardware.sink_center_x_mm, 'sink_front_offset_mm', hardware.sink_front_offset_mm ?? 80, 'Sink Y'),
+      countertopCoordRow('faucet', 'faucet_center_x_mm', hardware.faucet_center_x_mm, 'faucet_front_extra_mm', hardware.faucet_front_extra_mm ?? 50, 'Faucet Y+')
     );
     return;
   }
@@ -4200,6 +4211,6 @@ if ("serviceWorker" in navigator) {
       location.reload();
     }
   });
-  navigator.serviceWorker.register("./sw.js?v=5").then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register("./sw.js?v=6").then((reg) => reg.update()).catch(() => {});
 }
 </script>

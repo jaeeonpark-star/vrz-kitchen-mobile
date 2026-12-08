@@ -1,4 +1,4 @@
-const CACHE = "vrz-kitchen-mobile-v5";
+const CACHE = "vrz-kitchen-mobile-v6";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
