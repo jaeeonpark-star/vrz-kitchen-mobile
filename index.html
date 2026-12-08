@@ -216,10 +216,17 @@ main:not(:has(#wall-controls:not([hidden]))) #wall-markers[data-cabinets-present
 #accessory-tools .scene-cab>summary::-webkit-details-marker{display:none}
 #accessory-tools .scene-cab>summary::before,#accessory-tools .scene-cab>summary::after{content:none}
 #accessory-tools .scene-cab[open]>summary{background:transparent}
+#accessory-tools .scene-cab-product{
+  margin-left:auto;min-width:0;max-width:62%;padding:1px 5px;border-radius:4px;
+  background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;
+  font-size:10px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#accessory-tools .scene-cab-product[hidden]{display:none}
 #accessory-tools .scene-cab-arrow{
   width:7px;height:7px;margin-left:auto;border-right:1.5px solid #94a3b8;border-bottom:1.5px solid #94a3b8;
   transform:rotate(-45deg);flex:none;
 }
+#accessory-tools .scene-cab-product:not([hidden])~.scene-cab-arrow{margin-left:6px}
 #accessory-tools .scene-cab[open]>.scene-cab-arrow,#accessory-tools .scene-cab[open]>summary .scene-cab-arrow{transform:rotate(45deg)}
 #accessory-tools .scene-cab-tabs{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}
 #accessory-tools .scene-cab-tabs button{
@@ -227,6 +234,13 @@ main:not(:has(#wall-controls:not([hidden]))) #wall-markers[data-cabinets-present
   background:#fff;color:#3a4049;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;
 }
 #accessory-tools .scene-cab-tabs button[aria-pressed=true]{background:#ff8400;border-color:#ea580c;color:#fff}
+#accessory-tools .scene-cab-body{display:grid;gap:8px}
+#accessory-tools .scene-cab-box{
+  border:1px solid #ED9874;border-radius:10px;background:#fff;padding:10px 8px;
+  display:grid;gap:8px;min-width:0;box-sizing:border-box;
+}
+#accessory-tools .scene-cab-hw:empty{display:none}
+#accessory-tools .scene-cab-box .scene-cab-title{margin:0}
 #accessory-tools .scene-cab-title{margin:6px 0 2px;font-size:12px;font-weight:700;color:#3a4049}
 #accessory-tools .scene-ext{
   display:grid;grid-template-columns:minmax(0,1fr) repeat(4,calc(4ch + 10px));column-gap:6px;row-gap:4px;align-items:center;
@@ -234,7 +248,7 @@ main:not(:has(#wall-controls:not([hidden]))) #wall-markers[data-cabinets-present
 #accessory-tools .scene-ext span{font-size:12px;font-weight:700;color:#3a4049;text-align:center}
 #accessory-tools .scene-ext .scene-ext-name{text-align:left}
 #accessory-tools .scene-ext input{width:100%;height:28px;min-height:28px;text-align:center}
-#accessory-tools .scene-cab-hw{display:grid;gap:2px;margin-top:4px;container-type:inline-size;container-name:cabhw}
+#accessory-tools .scene-cab-hw{container-type:inline-size;container-name:cabhw}
 #accessory-tools .scene-cab-hw .scene-dim{width:100%}
 #accessory-tools .scene-cab-hw .common-picker{flex:1 1 0;width:auto;min-width:0}
 #accessory-tools .scene-ind{
@@ -2763,6 +2777,42 @@ function defaultCountertopHardware(item, autoLink) {
   if (autoLink && item.kind === 'sink_base') return defaultCountertopHardwareKind('sink_set');
   return null;
 }
+const SINK_CUTOUTS = {
+  'Campoforte 630': [608, 428],
+  'Campoforte 730': [708, 428],
+  'Campoforte 830': [808, 428],
+  'Campoforte 860': [838, 448],
+  'Campoforte 960': [938, 448]
+};
+function countertopProductLabel(cab) {
+  const kind = cab.querySelector('.scene-cab-tabs button[aria-pressed="true"]')?.dataset.hw || '';
+  const text = key => cab.querySelector(`[data-key="${key}"]`)?.selectedOptions?.[0]?.textContent?.trim() || '';
+  if (kind === 'sink_set') {
+    const sink = text('sink_model');
+    const faucet = text('faucet_model');
+    return [sink, faucet].filter(Boolean).join(' · ');
+  }
+  if (kind === 'induction') {
+    const model = text('induction_model');
+    if (!model || /gas/i.test(model)) return model;
+    const color = text('induction_variant');
+    return color ? `${model} ${color}` : model;
+  }
+  if (kind === 'flush_outlet') {
+    const shape = text('flush_outlet_mode');
+    if (shape === 'Round') return 'Outlet Round';
+    if (shape === 'Rect') return 'Outlet Rect';
+    return shape ? 'Outlet' : '';
+  }
+  return '';
+}
+function syncCountertopProduct(cab) {
+  const chip = cab.querySelector('.scene-cab-product');
+  if (!chip) return;
+  const label = countertopProductLabel(cab);
+  chip.textContent = label;
+  chip.hidden = !label;
+}
 function countertopCoordRow(name, xKey, xValue, yKey, yValue, yTitle) {
   const row = document.createElement('div');
   row.className = 'scene-dim scene-coord-row';
@@ -3086,15 +3136,19 @@ function renderAccessories() {
         const summary = document.createElement('summary');
         const title = document.createElement('span');
         title.textContent = `${index + 1}. ${cab.dataset.label}`;
+        const product = document.createElement('span');
+        product.className = 'scene-cab-product';
+        product.hidden = true;
         const arrow = document.createElement('span');
         arrow.className = 'scene-cab-arrow';
         arrow.setAttribute('aria-hidden', 'true');
-        summary.append(title, arrow);
+        summary.append(title, product, arrow);
         const body = document.createElement('div');
+        body.className = 'scene-cab-body';
         const tabs = document.createElement('div');
         tabs.className = 'scene-cab-tabs';
         const hw = document.createElement('div');
-        hw.className = 'scene-cab-hw';
+        hw.className = 'scene-cab-hw scene-cab-box';
         const hardware = saved.hardware && saved.hardware.kind ? saved.hardware : defaultCountertopHardware(item, inputs.get('auto_hardware_link').value !== 'false');
         for (const [kind, text] of [['sink_set','Sink'],['induction','Induction'],['flush_outlet','Built-in outlet']]) {
           const tab = document.createElement('button');
@@ -3107,11 +3161,14 @@ function renderAccessories() {
             for (const peer of tabs.querySelectorAll('button')) peer.setAttribute('aria-pressed', 'false');
             if (!turnOff) tab.setAttribute('aria-pressed', 'true');
             fillCountertopHardware(hw, turnOff ? null : (hardware?.kind === kind ? hardware : defaultCountertopHardwareKind(kind)));
+            syncCountertopProduct(cab);
           };
           tabs.append(tab);
         }
         fillCountertopHardware(hw, hardware?.kind ? hardware : null);
+        cab.addEventListener('change', () => syncCountertopProduct(cab));
         const extension = document.createElement('div');
+        extension.className = 'scene-cab-ext scene-cab-box';
         const heading = document.createElement('div');
         heading.className = 'scene-cab-title';
         heading.textContent = 'Countertop Extension (mm)';
@@ -3145,6 +3202,7 @@ function renderAccessories() {
         }
         body.append(tabs, hw, extension);
         cab.append(summary, body);
+        syncCountertopProduct(cab);
         cabPanel.append(cab);
       });
       const badge = document.createElement('p');
@@ -3191,6 +3249,7 @@ function renderAccessories() {
       remove.onclick = () => {
         accessoryJobs.splice(accessoryJobs.indexOf(existing),1);
         renderAccessories();
+        render3d();
         byId('accessory-status').textContent = definition.title+' 적용을 취소했습니다.';
       };
       fields.append(remove);
@@ -3238,6 +3297,7 @@ function renderAccessories() {
       if (existing) existing.options = options;
       else accessoryJobs.push({kind:definition.kind,module_ids:ids,options});
       renderAccessories();
+      render3d();
       byId('accessory-status').textContent=definition.title+' 생성을 예약했습니다. SketchUp에서 프로젝트를 열면 만들어집니다.';
     };
     if (definition.kind === 'countertop') panel.append(head, fields);
@@ -3938,6 +3998,82 @@ function render3d(rotating) {
   }
   const rendered=sceneMeshes.map(mesh=>({...mesh,vertices:mesh.vertices.map(project)}));
   cabinetHitMeshes=rendered;
+  const drawnCountertops = new Set();
+  function addCountertopSlab(item, spec, color, outline) {
+    const frame = cabinetWallFrame(item);
+    const origin = cabinetDepthOrigin(item);
+    const yBack = origin + item.depth + (Number(spec.front_mm) || 0);
+    const yFront = yBack - Math.max(Number(spec.rear_mm) || 1, 1);
+    const x0 = item.x - (Number(spec.left_mm) || 0);
+    const x1 = item.x + item.width + (Number(spec.right_mm) || 0);
+    const z1 = common.counter_height;
+    const z0 = z1 - Math.max(Number(spec.thickness) || common.top_thickness || 12, 1);
+    const corner = (lx, ly, z) => project([...wallWorldPoint(frame, lx, ly), z]);
+    const quad = (ring, fill, edge) => faces.push({vertices: ring.map(([lx, ly, z]) => corner(lx, ly, z)), color: fill, outline: edge});
+    const box = (xa, xb, ya, yb, za, zb, fill, edge) => {
+      if (xb - xa < 1 || yb - ya < 1 || zb - za < 0.4) return;
+      const ring = [[xa, ya], [xb, ya], [xb, yb], [xa, yb]];
+      const low = ring.map(([lx, ly]) => corner(lx, ly, za));
+      const high = ring.map(([lx, ly]) => corner(lx, ly, zb));
+      if (!top) for (let i = 0; i < 4; i++) {
+        const next = (i + 1) % 4;
+        faces.push({vertices:[low[i], low[next], high[next], high[i]], color: fill, outline: edge});
+      }
+      faces.push({vertices: high, color: fill, outline: edge});
+      if (!top) faces.push({vertices: [...low].reverse(), color: fill, outline: edge});
+    };
+    const ring = [[x0, yFront], [x1, yFront], [x1, yBack], [x0, yBack]];
+    const low = ring.map(([lx, ly]) => corner(lx, ly, z0));
+    const high = ring.map(([lx, ly]) => corner(lx, ly, z1));
+    if (!top) for (let i = 0; i < 4; i++) {
+      const next = (i + 1) % 4;
+      faces.push({vertices:[low[i], low[next], high[next], high[i]], color, outline});
+    }
+    const hw = spec.hardware;
+    const cut = hw?.kind === 'sink_set' ? SINK_CUTOUTS[hw.sink_model] : null;
+    let hole = null;
+    if (cut) {
+      const [bowlW, bowlD] = cut;
+      const front = origin;
+      const cx = item.x + item.width / 2 + (Number(hw.sink_center_x_mm) || 0);
+      const cy = front + (Number(hw.sink_front_offset_mm) > 0 ? Number(hw.sink_front_offset_mm) : 80) + bowlD / 2;
+      const margin = 16;
+      const hx0 = Math.max(x0 + margin, cx - bowlW / 2);
+      const hx1 = Math.min(x1 - margin, cx + bowlW / 2);
+      const hy0 = Math.max(yFront + margin, cy - bowlD / 2);
+      const hy1 = Math.min(yBack - margin, cy + bowlD / 2);
+      if (hx1 - hx0 > 40 && hy1 - hy0 > 40) hole = {x0: hx0, x1: hx1, y0: hy0, y1: hy1, bowlD};
+    }
+    if (!hole) faces.push({vertices: high, color, outline});
+    else {
+      const topBand = (xa, xb, ya, yb) => {
+        if (xb - xa < 1 || yb - ya < 1) return;
+        quad([[xa, ya, z1], [xb, ya, z1], [xb, yb, z1], [xa, yb, z1]], color, outline);
+      };
+      topBand(x0, x1, yFront, hole.y0);
+      topBand(x0, x1, hole.y1, yBack);
+      topBand(x0, hole.x0, hole.y0, hole.y1);
+      topBand(hole.x1, x1, hole.y0, hole.y1);
+      const basin = z1 - 170;
+      quad([[hole.x0, hole.y0, basin], [hole.x1, hole.y0, basin], [hole.x1, hole.y1, basin], [hole.x0, hole.y1, basin]], '#8b949e', '#6b7280');
+      const wall = (a, b) => quad([
+        [a[0], a[1], basin], [b[0], b[1], basin], [b[0], b[1], z1], [a[0], a[1], z1]
+      ], '#d5dbe1', '#8e98a3');
+      wall([hole.x0, hole.y0], [hole.x1, hole.y0]);
+      wall([hole.x1, hole.y0], [hole.x1, hole.y1]);
+      wall([hole.x1, hole.y1], [hole.x0, hole.y1]);
+      wall([hole.x0, hole.y1], [hole.x0, hole.y0]);
+      const faucet = hw.faucet_model && hw.faucet_model !== 'None';
+      if (faucet) {
+        const extra = Number(hw.faucet_front_extra_mm) > 0 ? Number(hw.faucet_front_extra_mm) : 50;
+        const fx = item.x + item.width / 2 + (Number(hw.faucet_center_x_mm) || 0);
+        const fy = origin + (Number(hw.sink_front_offset_mm) > 0 ? Number(hw.sink_front_offset_mm) : 80) + hole.bowlD + extra;
+        box(fx - 16, fx + 16, fy - 16, fy + 16, z1, z1 + 210, '#f4f7fa', '#9aa3ad');
+        box(fx - 11, fx + 11, Math.min(fy, hole.y1) - 90, fy, z1 + 176, z1 + 198, '#f4f7fa', '#9aa3ad');
+      }
+    }
+    drawnCountertops.add(item.id);
+  }
   if (countertopPreview) {
     const thicknessField = document.querySelector('#accessory-tools [data-kind=countertop] [aria-label="Thickness"]');
     const thickness = Number(thicknessField?.value) || common.top_thickness || 12;
@@ -3945,23 +4081,25 @@ function render3d(rotating) {
       const item = modules.find(entry => entry.id === cab.dataset.id);
       if (!item) continue;
       const number = key => Number(cab.querySelector(`[data-key="${key}"]`)?.value || 0);
-      const frame = cabinetWallFrame(item);
-      const backY = cabinetDepthOrigin(item);
-      const frontY = backY + item.depth + number('front_mm');
-      const rearY = frontY - Math.max(number('rear_mm'), 1);
-      const x0 = item.x - number('left_mm');
-      const x1 = item.x + item.width + number('right_mm');
-      const z1 = common.counter_height;
-      const z0 = z1 - Math.max(thickness, 1);
-      const corner = (lx, ly, z) => project([...wallWorldPoint(frame, lx, ly), z]);
-      const ring = [[x0, rearY], [x1, rearY], [x1, frontY], [x0, frontY]];
-      const low = ring.map(([lx, ly]) => corner(lx, ly, z0));
-      const high = ring.map(([lx, ly]) => corner(lx, ly, z1));
-      if (!top) for (let i = 0; i < 4; i++) {
-        const next = (i + 1) % 4;
-        faces.push({vertices:[low[i], low[next], high[next], high[i]], color:'#eee3b8', outline:'#b7a56d'});
-      }
-      faces.push({vertices:high, color:'#eee3b8', outline:'#b7a56d'});
+      const text = key => cab.querySelector(`[data-key="${key}"]`)?.value || '';
+      const kind = cab.querySelector('.scene-cab-tabs button[aria-pressed="true"]')?.dataset.hw || '';
+      addCountertopSlab(item, {
+        front_mm: number('front_mm'), rear_mm: number('rear_mm'),
+        left_mm: number('left_mm'), right_mm: number('right_mm'), thickness,
+        hardware: kind === 'sink_set' ? {
+          kind, sink_model: text('sink_model'), faucet_model: text('faucet_model'),
+          sink_center_x_mm: number('sink_center_x_mm'), sink_front_offset_mm: number('sink_front_offset_mm'),
+          faucet_center_x_mm: number('faucet_center_x_mm'), faucet_front_extra_mm: number('faucet_front_extra_mm')
+        } : null
+      }, '#f3e2a4', '#c4a15a');
+    }
+  }
+  for (const job of accessoryJobs) {
+    if (job.kind !== 'countertop') continue;
+    for (const row of job.options?.cabinets || []) {
+      const item = modules.find(entry => entry.id === row.id);
+      if (!item || drawnCountertops.has(item.id)) continue;
+      addCountertopSlab(item, {...row, thickness: job.options.thickness_mm}, '#eee3b8', '#b7a56d');
     }
   }
   gl.enable(gl.POLYGON_OFFSET_FILL);

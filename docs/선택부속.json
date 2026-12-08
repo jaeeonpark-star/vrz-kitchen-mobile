@@ -58,13 +58,17 @@
       "thickness_mm": "common.top_thickness",
       "auto_hardware_link": {"true": "Use", "false": "Off", "default": true}
     },
-    "preview_checkbox": {"beside": "생성", "label": "미리보기", "default": false, "shows": "slab on the mobile preview using thickness and F B L R"},
+    "preview_checkbox": {"beside": "생성", "label": "미리보기", "default": false, "shows": "temporary slab from thickness and F B L R; hidden when unchecked"},
+    "generate": "keeps that slab after the button; cancel removes it",
+    "sink_preview": "sink bowl and faucet show on the preview and the generated slab",
     "cabinet_list": {
       "when": "one or more selected cabinets",
       "order": "left to right by x",
       "names": {"lower_storage": "하부수납장", "sink_base": "싱크대장"},
+      "product_chip": "right of the title: sink model · faucet, induction model and color, or Outlet shape",
       "open": true,
       "tabs": ["Sink", "Induction", "Built-in outlet"],
+      "section_boxes": ["hardware settings", "Countertop Extension"],
       "storage_starts_with_no_tab": true,
       "sink_with_auto_connector_starts_on_sink": true,
       "extension_mm": {"F": 0, "B": "max(depth, 650)", "L": 0, "R": 0},
