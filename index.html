@@ -1263,7 +1263,7 @@ select[data-inline-picker][hidden]{display:none!important}
 </style>
 <main>
 
-<div id="preview-shell" data-view="plan"><div class="plan" id="plan-view">
+<div id="preview-shell" data-view="3d"><div class="plan" id="plan-view" hidden>
 <svg id="plan" viewBox="-780 -440 5160 3680" aria-label="빈 주방 평면">
 <defs><pattern id="grid" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#dbe5e5" stroke-width="8"/></pattern></defs>
 <rect id="room" width="3600" height="2800" fill="url(#grid)" stroke="#59616a" stroke-width=".85" vector-effect="non-scaling-stroke"/>
@@ -1272,7 +1272,7 @@ select[data-inline-picker][hidden]{display:none!important}
 <g id="cabinet" hidden><rect fill="#b6ded5" stroke="#006c62" stroke-width="30"/><text text-anchor="middle" fill="#164941" font-size="110" pointer-events="none">하부장</text></g>
 </svg>
 </div>
-<div class="view3d" id="view-3d" hidden>
+<div class="view3d" id="view-3d">
 <canvas id="preview" aria-label="주방 평면과 3D 미리보기"></canvas><div id="wall-markers" aria-label="벽 길이 편집" hidden></div><div id="zone-markers" aria-hidden="true"></div>
 
 </div>
@@ -1284,9 +1284,9 @@ select[data-inline-picker][hidden]{display:none!important}
 
 <button id="open-wall-settings" type="button" aria-label="벽체" aria-expanded="false" aria-controls="wall-settings"><span class="wall-brick-icon" aria-hidden="true"></span><span id="wall-type-label" hidden>벽체</span> <svg class="wall-chevron" aria-hidden="true" viewBox="0 0 9 8"><path fill="currentColor" d="M1.2 1h6.6q.7 0 .3.65L5 7q-.5.75-1 0L.9 1.65Q.5 1 1.2 1Z"/></svg></button><button id="wall-joint" type="button" aria-label="모서리 직각 연결" aria-pressed="false" title="현재 사선 연결 · 눌러서 직각 연결" hidden><span class="wall-joint-icon" aria-hidden="true"></span></button></div>
 <div id="preview-mode-tools">
-<button id="show-plan" type="button" aria-label="평면" aria-pressed="true"><svg class="view-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path opacity=".6" d="M2 4h20v16H2z"/><path opacity=".82" d="M2 4h20v5H7v11H2z"/><path d="M2 4h20v2H4v14H2z"/><path fill="none" stroke="#f5f6f7" stroke-width="1.1" d="M8 10h14M8 10v10m7-16v6"/></svg></button>
+<button id="show-plan" type="button" aria-label="평면" aria-pressed="false"><svg class="view-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path opacity=".6" d="M2 4h20v16H2z"/><path opacity=".82" d="M2 4h20v5H7v11H2z"/><path d="M2 4h20v2H4v14H2z"/><path fill="none" stroke="#f5f6f7" stroke-width="1.1" d="M8 10h14M8 10v10m7-16v6"/></svg></button>
+<button id="show-3d" type="button" aria-label="3D" aria-pressed="true"><span class="view-icon view-icon-3d" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span></button>
 <button id="show-elevation" type="button" aria-label="입면" aria-pressed="false"><svg class="view-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path opacity=".6" d="m2 6 4-3h16l-3 3z"/><path opacity=".82" d="M2 7h16v14H2z"/><path d="m19 7 3-3v14l-3 3z"/><path fill="none" stroke="#f5f6f7" stroke-width="1.1" d="M10 7v14m-3-8v3m6-3v3"/></svg></button>
-<button id="show-3d" type="button" aria-label="3D" aria-pressed="false"><span class="view-icon view-icon-3d" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span></button>
 </div>
 </nav>
 <div id="view-tools-tip" class="toolbar-tip" role="tooltip" hidden></div>
@@ -1604,7 +1604,7 @@ function shadeHardwareMeshes(meshes) {
   shadedHardware.set(meshes, shaded);
   return shaded;
 }
-let selected = null, defaultShape = null, defaultSinkShape = null, common = null, viewMode = 'plan';
+let selected = null, defaultShape = null, defaultSinkShape = null, common = null, viewMode = '3d';
 const commonKeys = ['counter_height','top_thickness','kick_height','thickness','door_thickness',
   'back_panel_t','rear_setback','support_width','mokchanel_type','mok_l_width','mok_l_height',
   'mok_i_width','mok_i_height','u_front_gap','storage_hinge_use'];
@@ -4097,7 +4097,7 @@ function render3d(rotating) {
       const hy1 = Math.min(yBack - margin, cy + bowlD / 2);
       if (hx1 - hx0 > 40 && hy1 - hy0 > 40) hole = {x0: hx0, x1: hx1, y0: hy0, y1: hy1, bowlD, cx, cy, doorY, frontOffset};
     }
-    if (!hole || alpha < 1) pushFace(high, color, outline);
+    if (!hole) pushFace(high, color, outline);
     else {
       const topBand = (xa, xb, ya, yb) => {
         if (xb - xa < 1 || yb - ya < 1) return;
@@ -4147,7 +4147,7 @@ function render3d(rotating) {
           sink_center_x_mm: number('sink_center_x_mm'), sink_front_offset_mm: number('sink_front_offset_mm'),
           faucet_center_x_mm: number('faucet_center_x_mm'), faucet_front_extra_mm: number('faucet_front_extra_mm')
         } : null
-      }, '#f3e2a4', '#c4a15a', 0.42);
+      }, '#eee3b8', '#b7a56d', 0.42);
     }
   }
   for (const job of accessoryJobs) {
@@ -4499,6 +4499,7 @@ preview.addEventListener('wheel', event => {
   requestPreviewRender();
 }, {passive:false});
 window.addEventListener('resize', render3d);
+switchView('3d');
 
 function parseShape(data) {
   const options = data.vrz_inputs;
@@ -4567,7 +4568,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=14", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=15", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
