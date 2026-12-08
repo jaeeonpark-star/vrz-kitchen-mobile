@@ -61,7 +61,7 @@
     },
     "preview_checkbox": {"beside": "생성", "label": "미리보기", "default": false, "shows": "temporary slab at 42% opacity with the sink opening, bowl and faucet visible; one plate, edges only on the outer rim and the sink opening; hidden when unchecked; generated slab is opaque"},
     "generate": "keeps that slab after the button; cancel removes it",
-    "sink_preview": "SketchUp Campoforte sink bowl and Basic Faucet on the preview and the generated slab",
+    "sink_preview": "Every sink list choice (None, Campoforte 630/730/830/860/960) and faucet choice updates the preview and the generated slab immediately. None removes the opening and bowl.",
     "scroll": "preview and the second icon row stay fixed; the panels below scroll",
     "cabinet_list": {
       "when": "one or more selected cabinets",

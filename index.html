@@ -3201,6 +3201,7 @@ function renderAccessories() {
             if (!turnOff) tab.setAttribute('aria-pressed', 'true');
             fillCountertopHardware(hw, turnOff ? null : (hardware?.kind === kind ? hardware : defaultCountertopHardwareKind(kind)));
             syncCountertopProduct(cab);
+            render3d();
           };
           tabs.append(tab);
         }
@@ -3277,8 +3278,11 @@ function renderAccessories() {
           render3d();
         });
         apply.after(preview);
-        fields.addEventListener('input', () => { if (countertopPreview) render3d(); });
-        fields.addEventListener('change', () => { if (countertopPreview) render3d(); });
+        const refreshCountertop = () => {
+          if (countertopPreview || accessoryJobs.some(job => job.kind === 'countertop')) render3d();
+        };
+        fields.addEventListener('input', refreshCountertop);
+        fields.addEventListener('change', refreshCountertop);
       }
     }
     if (existing) {
@@ -4132,24 +4136,39 @@ function render3d(rotating) {
     }
     drawnCountertops.add(item.id);
   }
+  function readSceneCabinet(cab) {
+    if (!cab) return null;
+    const number = key => Number(cab.querySelector(`[data-key="${key}"]`)?.value || 0);
+    const text = key => cab.querySelector(`[data-key="${key}"]`)?.value || '';
+    const kind = cab.querySelector('.scene-cab-tabs button[aria-pressed="true"]')?.dataset.hw || '';
+    const spec = {
+      front_mm: number('front_mm'), rear_mm: number('rear_mm'),
+      left_mm: number('left_mm'), right_mm: number('right_mm'),
+      hardware: null
+    };
+    if (kind === 'sink_set') spec.hardware = {
+      kind, sink_model: text('sink_model'), faucet_model: text('faucet_model'),
+      sink_center_x_mm: number('sink_center_x_mm'), sink_front_offset_mm: number('sink_front_offset_mm'),
+      faucet_center_x_mm: number('faucet_center_x_mm'), faucet_front_extra_mm: number('faucet_front_extra_mm')
+    };
+    else if (kind === 'induction') spec.hardware = {
+      kind, induction_model: text('induction_model'), induction_variant: text('induction_variant') || 'black',
+      induction_center_x_mm: number('induction_center_x_mm'), induction_front_offset_mm: number('induction_front_offset_mm')
+    };
+    else if (kind === 'flush_outlet') spec.hardware = {
+      kind, mode: text('flush_outlet_mode') || 'rect_158x74',
+      flush_outlet_dx_mm: number('flush_outlet_dx_mm'), flush_outlet_dy_mm: number('flush_outlet_dy_mm')
+    };
+    return spec;
+  }
   if (countertopPreview) {
     const thicknessField = document.querySelector('#accessory-tools [data-kind=countertop] [aria-label="Thickness"]');
     const thickness = Number(thicknessField?.value) || common.top_thickness || 12;
     for (const cab of document.querySelectorAll('#accessory-tools [data-kind=countertop] .scene-cab')) {
       const item = modules.find(entry => entry.id === cab.dataset.id);
-      if (!item) continue;
-      const number = key => Number(cab.querySelector(`[data-key="${key}"]`)?.value || 0);
-      const text = key => cab.querySelector(`[data-key="${key}"]`)?.value || '';
-      const kind = cab.querySelector('.scene-cab-tabs button[aria-pressed="true"]')?.dataset.hw || '';
-      addCountertopSlab(item, {
-        front_mm: number('front_mm'), rear_mm: number('rear_mm'),
-        left_mm: number('left_mm'), right_mm: number('right_mm'), thickness,
-        hardware: kind === 'sink_set' ? {
-          kind, sink_model: text('sink_model'), faucet_model: text('faucet_model'),
-          sink_center_x_mm: number('sink_center_x_mm'), sink_front_offset_mm: number('sink_front_offset_mm'),
-          faucet_center_x_mm: number('faucet_center_x_mm'), faucet_front_extra_mm: number('faucet_front_extra_mm')
-        } : null
-      }, '#eee3b8', '#b7a56d', 0.42);
+      const spec = readSceneCabinet(cab);
+      if (!item || !spec) continue;
+      addCountertopSlab(item, {...spec, thickness}, '#eee3b8', '#b7a56d', 0.42);
     }
   }
   for (const job of accessoryJobs) {
@@ -4157,7 +4176,10 @@ function render3d(rotating) {
     for (const row of job.options?.cabinets || []) {
       const item = modules.find(entry => entry.id === row.id);
       if (!item || drawnCountertops.has(item.id)) continue;
-      addCountertopSlab(item, {...row, thickness: job.options.thickness_mm}, '#eee3b8', '#b7a56d');
+      const live = readSceneCabinet(document.querySelector(`#accessory-tools [data-kind=countertop] .scene-cab[data-id="${row.id}"]`));
+      const spec = {...row, thickness: job.options.thickness_mm};
+      if (live) spec.hardware = live.hardware;
+      addCountertopSlab(item, spec, '#eee3b8', '#b7a56d');
     }
   }
   function paintFaces(list) {
@@ -4572,7 +4594,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=17", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=18", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
