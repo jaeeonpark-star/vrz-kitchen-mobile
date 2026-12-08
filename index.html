@@ -4075,15 +4075,16 @@ function render3d(rotating) {
     let hole = null;
     if (cut) {
       const [bowlW, bowlD] = cut;
-      const front = origin;
+      const doorY = origin + item.depth;
+      const frontOffset = Number(hw.sink_front_offset_mm) > 0 ? Number(hw.sink_front_offset_mm) : 80;
       const cx = item.x + item.width / 2 + (Number(hw.sink_center_x_mm) || 0);
-      const cy = front + (Number(hw.sink_front_offset_mm) > 0 ? Number(hw.sink_front_offset_mm) : 80) + bowlD / 2;
+      const cy = doorY - frontOffset - bowlD / 2;
       const margin = 16;
       const hx0 = Math.max(x0 + margin, cx - bowlW / 2);
       const hx1 = Math.min(x1 - margin, cx + bowlW / 2);
       const hy0 = Math.max(yFront + margin, cy - bowlD / 2);
       const hy1 = Math.min(yBack - margin, cy + bowlD / 2);
-      if (hx1 - hx0 > 40 && hy1 - hy0 > 40) hole = {x0: hx0, x1: hx1, y0: hy0, y1: hy1, bowlD, cx, cy};
+      if (hx1 - hx0 > 40 && hy1 - hy0 > 40) hole = {x0: hx0, x1: hx1, y0: hy0, y1: hy1, bowlD, cx, cy, doorY, frontOffset};
     }
     if (!hole) faces.push({vertices: high, color, outline});
     else {
@@ -4100,7 +4101,7 @@ function render3d(rotating) {
           const positions = mesh.positions || [];
           const vertices = [];
           for (let i = 0; i < positions.length; i += 3) {
-            vertices.push(corner(ox + positions[i], oy + positions[i + 1], oz + positions[i + 2]));
+            vertices.push(corner(ox + positions[i], oy - positions[i + 1], oz + positions[i + 2]));
           }
           if (!vertices.length) continue;
           rendered.push({vertices, triangles: vertices.map((_, index) => index), edges: [], color: mesh.color, outline: mesh.color});
@@ -4109,9 +4110,8 @@ function render3d(rotating) {
       addHardwareMesh(window.VRZ_HARDWARE_SINKS?.[hw.sink_model], hole.cx, hole.cy, z0 - 1);
       if (hw.faucet_model && hw.faucet_model !== 'None') {
         const fx = item.x + item.width / 2 + (Number(hw.faucet_center_x_mm) || 0);
-        const frontOffset = Number(hw.sink_front_offset_mm) > 0 ? Number(hw.sink_front_offset_mm) : 80;
         const extra = Number(hw.faucet_front_extra_mm);
-        const fy = origin + frontOffset + hole.bowlD + (Number.isFinite(extra) ? extra : 50);
+        const fy = hole.doorY - hole.frontOffset - hole.bowlD - (Number.isFinite(extra) ? extra : 50);
         addHardwareMesh(window.VRZ_HARDWARE_FAUCET, fx, fy, z1);
       }
     }
@@ -4541,7 +4541,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=9", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=10", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
