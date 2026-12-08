@@ -1479,6 +1479,8 @@ select[data-inline-picker][hidden]{display:none!important}
 </dialog>
 <script src="./vrz_default_lower_storage.js"></script>
 <script src="./vrz_default_sink_base.js"></script>
+<script src="./vrz_hardware_sink.js"></script>
+<script src="./vrz_hardware_faucet.js"></script>
 <script id="vrz-original-icons" type="application/json">{"channel":{"inner":"<g fill=\"none\" stroke=\"#059669\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19V8h6v11\"/><path d=\"M11 19V5h8v14\"/></g>","viewBox":"0 0 24 24"},"door":{"inner":"<g fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"5\" width=\"6\" height=\"14\" rx=\"1.5\"/><rect x=\"13\" y=\"5\" width=\"6\" height=\"14\" rx=\"1.5\"/></g>","viewBox":"0 0 24 24"},"hinge":{"inner":"<g fill=\"none\" stroke=\"#c2410c\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8\" r=\"2.5\"/><circle cx=\"9\" cy=\"16\" r=\"2.5\"/><path d=\"M11.5 8H18\"/><path d=\"M11.5 16H18\"/><path d=\"M18 8v8\"/></g>","viewBox":"0 0 24 24"},"shelf":{"inner":"<g fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9h16\"/><path d=\"M4 13h16\"/><path d=\"M4 17h16\"/></g>","viewBox":"0 0 24 24"},"ep_filler":{"inner":"<g fill=\"none\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\" stroke=\"#98A3B3\"/><rect x=\"14\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\" stroke=\"#98A3B3\"/></g>","viewBox":"0 0 24 24"},"continuous_mokchanel":{"inner":"<g fill=\"none\" stroke=\"#059669\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19V8h6v11\"/><path d=\"M11 19V5h8v14\"/></g>","viewBox":"0 0 24 24"},"kickboard":{"inner":"<g fill=\"none\" stroke=\"#92400e\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"12\" rx=\"1.5\"/><path d=\"M4 17h16\" stroke=\"#d97706\" stroke-width=\"2.5\"/></g>","viewBox":"0 0 24 24"},"countertop":{"inner":"<g fill=\"none\" stroke=\"#4f46e5\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M5 12v5\"/><path d=\"M19 12v5\"/></g>","viewBox":"0 0 24 24"}}</script>
 <script id="storage-card-definition" type="application/json">[{"key":"channel","title":"Wood Channel"},{"key":"door","title":"Door"},{"key":"hinge","title":"hinge"},{"key":"shelf","title":"Shelf"}]</script>
 <script id="template" type="application/json">{"counter_height":900,"top_thickness":12,"kick_height":100,"thickness":15,"door_thickness":18,"body_height":788,"width":1000,"depth":580,"door_count":2,"mokchanel_type":"L","door_options":[{"height":25,"width":4,"panel_height":763,"hinge":"left","open":false},{"height":25,"width":4,"panel_height":763,"hinge":"right","open":false}],"material_rows":{"mat_upper_body":{"mode":"color","color":"#bfc5cc","texture":""},"mat_upper_open":{"mode":"color","color":"#e8e1d5","texture":""},"mat_upper_door":{"mode":"color","color":"#e8e1d5","texture":""},"mat_upper_epf":{"mode":"color","color":"#e8e1d5","texture":""},"mat_upper_light":{"mode":"color","color":"#e8e1d5","texture":""},"mat_top":{"mode":"color","color":"#eee3b8","texture":""},"mat_lower_body":{"mode":"color","color":"#bfc5cc","texture":""},"mat_lower_open":{"mode":"color","color":"#e8e1d5","texture":""},"mat_lower_door":{"mode":"color","color":"#e8e1d5","texture":""},"mat_lower_epf":{"mode":"color","color":"#e8e1d5","texture":""},"mat_kick":{"mode":"color","color":"#e8e1d5","texture":""}},"filler_use":"no","filler_width":20,"filler_depth":100,"filler_height":788,"ep_use":"no","ep_width":20,"ep_depth":601,"ep_height":888,"back_panel_t":3,"rear_setback":15,"support_width":70,"corner_left_width":650,"corner_right_width":450,"corner_handing":"left","u_front_gap":3,"storage_door_split_layout":"1_2","knife_holder_use":false,"knife_offset_left":50,"knife_offset_bottom":150,"sink_hinge_use":false,"sink_hinge_inset_bottom_mm":110,"sink_hinge_inset_top_mm":110,"sink_hinge_count":2,"sink_hinge_positions":null,"storage_hinge_use":false,"storage_hinge_inset_bottom_mm":110,"storage_hinge_inset_top_mm":110,"storage_hinge_count":2,"storage_hinge_positions":null,"mok_l_width":40,"mok_l_height":60,"mok_i_width":18,"mok_i_height":60,"shelf_count":1,"shelf_width":970,"shelf_depth":492,"shelf_front_inset_mm":70,"shelf_types":["adjustable"]}</script>
@@ -1567,6 +1569,39 @@ byId('preview-door-toggle').onclick = () => {
 const accessoryTargets = new Set();
 let accessoryMode = false;
 let countertopPreview = false;
+const shadedHardware = new WeakMap();
+function shadeHardwareMeshes(meshes) {
+  const cached = shadedHardware.get(meshes);
+  if (cached) return cached;
+  const groups = new Map();
+  const light = [0.28, -0.62, 0.73];
+  const lightLength = Math.hypot(light[0], light[1], light[2]);
+  light[0] /= lightLength; light[1] /= lightLength; light[2] /= lightLength;
+  for (const mesh of meshes || []) {
+    const positions = mesh.positions || [];
+    const chrome = mesh.color === '#969696';
+    const base = chrome ? [236, 240, 244] : [197, 204, 211];
+    for (let i = 0; i < positions.length; i += 9) {
+      const ax = positions[i], ay = positions[i + 1], az = positions[i + 2];
+      const bx = positions[i + 3], by = positions[i + 4], bz = positions[i + 5];
+      const cx = positions[i + 6], cy = positions[i + 7], cz = positions[i + 8];
+      const nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
+      const ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+      const nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+      const facing = Math.abs(nx * light[0] + ny * light[1] + nz * light[2]) / (Math.hypot(nx, ny, nz) || 1);
+      const shade = chrome ? 0.28 + 0.95 * facing * facing : 0.46 + 0.62 * facing;
+      const step = Math.round(shade * 10) / 10;
+      const rgb = base.map(channel => Math.max(0, Math.min(255, Math.round(channel * step))));
+      const color = '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
+      const dest = groups.get(color) || [];
+      dest.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+      groups.set(color, dest);
+    }
+  }
+  const shaded = [...groups.entries()].map(([color, positions]) => ({color, positions}));
+  shadedHardware.set(meshes, shaded);
+  return shaded;
+}
 let selected = null, defaultShape = null, defaultSinkShape = null, common = null, viewMode = 'plan';
 const commonKeys = ['counter_height','top_thickness','kick_height','thickness','door_thickness',
   'back_panel_t','rear_setback','support_width','mokchanel_type','mok_l_width','mok_l_height',
@@ -4048,7 +4083,7 @@ function render3d(rotating) {
       const hx1 = Math.min(x1 - margin, cx + bowlW / 2);
       const hy0 = Math.max(yFront + margin, cy - bowlD / 2);
       const hy1 = Math.min(yBack - margin, cy + bowlD / 2);
-      if (hx1 - hx0 > 40 && hy1 - hy0 > 40) hole = {x0: hx0, x1: hx1, y0: hy0, y1: hy1, bowlD};
+      if (hx1 - hx0 > 40 && hy1 - hy0 > 40) hole = {x0: hx0, x1: hx1, y0: hy0, y1: hy1, bowlD, cx, cy};
     }
     if (!hole) faces.push({vertices: high, color, outline});
     else {
@@ -4060,42 +4095,24 @@ function render3d(rotating) {
       topBand(x0, x1, hole.y1, yBack);
       topBand(x0, hole.x0, hole.y0, hole.y1);
       topBand(hole.x1, x1, hole.y0, hole.y1);
-      const steel = '#e4eaef', steelEdge = '#7c8792', floor = '#6e787f';
-      const lip = 18, belly = Math.min(78, (hole.x1 - hole.x0) * 0.18, (hole.y1 - hole.y0) * 0.18);
-      const rx0 = hole.x0 + lip, rx1 = hole.x1 - lip, ry0 = hole.y0 + lip, ry1 = hole.y1 - lip;
-      const bx0 = hole.x0 + belly, bx1 = hole.x1 - belly, by0 = hole.y0 + belly, by1 = hole.y1 - belly;
-      const rimZ = z1 - 8, basin = z1 - 168;
-      const band = (ax0, ax1, ay0, ay1, ix0, ix1, iy0, iy1, z, fill) => {
-        quad([[ax0, ay0, z], [ax1, ay0, z], [ix1, iy0, z], [ix0, iy0, z]], fill, steelEdge);
-        quad([[ax1, ay0, z], [ax1, ay1, z], [ix1, iy1, z], [ix1, iy0, z]], fill, steelEdge);
-        quad([[ax1, ay1, z], [ax0, ay1, z], [ix0, iy1, z], [ix1, iy1, z]], fill, steelEdge);
-        quad([[ax0, ay1, z], [ax0, ay0, z], [ix0, iy0, z], [ix0, iy1, z]], fill, steelEdge);
+      const addHardwareMesh = (meshes, ox, oy, oz) => {
+        for (const mesh of shadeHardwareMeshes(meshes)) {
+          const positions = mesh.positions || [];
+          const vertices = [];
+          for (let i = 0; i < positions.length; i += 3) {
+            vertices.push(corner(ox + positions[i], oy + positions[i + 1], oz + positions[i + 2]));
+          }
+          if (!vertices.length) continue;
+          rendered.push({vertices, triangles: vertices.map((_, index) => index), edges: [], color: mesh.color, outline: mesh.color});
+        }
       };
-      const slope = (topA, topB, botA, botB, zTop, zBot) => quad([
-        [...topA, zTop], [...topB, zTop], [...botB, zBot], [...botA, zBot]
-      ], steel, steelEdge);
-      band(hole.x0, hole.x1, hole.y0, hole.y1, rx0, rx1, ry0, ry1, rimZ, steel);
-      slope([rx0, ry0], [rx1, ry0], [bx0, by0], [bx1, by0], rimZ, basin);
-      slope([rx1, ry0], [rx1, ry1], [bx1, by0], [bx1, by1], rimZ, basin);
-      slope([rx1, ry1], [rx0, ry1], [bx1, by1], [bx0, by1], rimZ, basin);
-      slope([rx0, ry1], [rx0, ry0], [bx0, by1], [bx0, by0], rimZ, basin);
-      quad([[bx0, by0, basin], [bx1, by0, basin], [bx1, by1, basin], [bx0, by1, basin]], floor, steelEdge);
-      const drain = 22;
-      const dx = (bx0 + bx1) / 2, dy = (by0 + by1) / 2;
-      box(dx - drain, dx + drain, dy - drain, dy + drain, basin - 10, basin + 1, '#3d454c', '#2a3036');
-      const faucet = hw.faucet_model && hw.faucet_model !== 'None';
-      if (faucet) {
-        const chrome = '#fbfcfd', chromeEdge = '#6f7882';
+      addHardwareMesh(window.VRZ_HARDWARE_SINKS?.[hw.sink_model], hole.cx, hole.cy, z0 - 1);
+      if (hw.faucet_model && hw.faucet_model !== 'None') {
         const fx = item.x + item.width / 2 + (Number(hw.faucet_center_x_mm) || 0);
-        const deck0 = Math.min(hole.y1 + 4, yBack - 52);
-        const deck1 = Math.min(yBack - 4, deck0 + 46);
-        const mouth = (hole.y0 + hole.y1) / 2;
-        box(fx - 42, fx + 42, deck0, deck1, z1, z1 + 10, chrome, chromeEdge);
-        box(fx - 16, fx + 16, deck0 + 8, deck1 - 8, z1 + 10, z1 + 188, chrome, chromeEdge);
-        box(fx + 14, fx + 78, deck0 + 12, deck0 + 26, z1 + 96, z1 + 114, chrome, chromeEdge);
-        box(fx - 16, fx + 16, mouth + 20, deck1, z1 + 164, z1 + 196, chrome, chromeEdge);
-        box(fx - 14, fx + 14, mouth - 8, mouth + 28, z1 + 118, z1 + 172, chrome, chromeEdge);
-        box(fx - 12, fx + 12, mouth - 16, mouth + 8, z1 + 64, z1 + 124, chrome, chromeEdge);
+        const frontOffset = Number(hw.sink_front_offset_mm) > 0 ? Number(hw.sink_front_offset_mm) : 80;
+        const extra = Number(hw.faucet_front_extra_mm);
+        const fy = origin + frontOffset + hole.bowlD + (Number.isFinite(extra) ? extra : 50);
+        addHardwareMesh(window.VRZ_HARDWARE_FAUCET, fx, fy, z1);
       }
     }
     drawnCountertops.add(item.id);
@@ -4524,7 +4541,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=8", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=9", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();

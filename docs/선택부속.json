@@ -60,7 +60,7 @@
     },
     "preview_checkbox": {"beside": "생성", "label": "미리보기", "default": false, "shows": "temporary slab from thickness and F B L R; hidden when unchecked"},
     "generate": "keeps that slab after the button; cancel removes it",
-    "sink_preview": "sloped sink bowl and deck faucet on the preview and the generated slab",
+    "sink_preview": "SketchUp Campoforte sink bowl and Basic Faucet on the preview and the generated slab",
     "scroll": "preview stays fixed; the panels below scroll",
     "cabinet_list": {
       "when": "one or more selected cabinets",
