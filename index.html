@@ -536,6 +536,10 @@ main{position:relative}
 .common-picker-list button{min-height:32px;padding:3px 6px;border:0;border-radius:0;background:transparent;text-align:left;font-size:.82rem;font-weight:650}
 .common-picker-list button[aria-pressed=true],.common-picker-list button:hover{background:#fff3e7;color:#9a3412}
 main{max-width:min(560px,100%);overflow-x:clip}#wall-markers{overflow:hidden}
+html,body{height:100%;overflow:hidden}
+main{height:100dvh;max-height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#preview-shell{flex:none}
+#workspace-scroll{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto}
 #front-tools,#front-tools-right{gap:0}
 #front-tools button{position:relative;flex:0 0 34px;width:34px;min-height:38px}
 #front-tools button:hover:not(:disabled),#front-tools button[aria-expanded=true],#front-tools button[aria-pressed=true]{
@@ -1293,6 +1297,7 @@ select[data-inline-picker][hidden]{display:none!important}
 <span id="camera-tools-tip" class="toolbar-tip" role="tooltip" hidden></span>
 </nav>
 </div></div>
+<div id="workspace-scroll">
 <div id="toolbar-shell"><div id="front-tools" role="group" aria-label="VRZ 작업 도구"><div id="front-tools-left">
 <button id="save" type="button" aria-label="파일 저장" disabled><span class="save-icon" aria-hidden="true"></span></button>
 
@@ -1457,6 +1462,7 @@ select[data-inline-picker][hidden]{display:none!important}
 </div>
 <p id="status" role="status"></p>
 </section>
+</div>
 </main>
 <dialog id="mobile-help" aria-labelledby="mobile-help-title">
 <form method="dialog">
@@ -4054,22 +4060,42 @@ function render3d(rotating) {
       topBand(x0, x1, hole.y1, yBack);
       topBand(x0, hole.x0, hole.y0, hole.y1);
       topBand(hole.x1, x1, hole.y0, hole.y1);
-      const basin = z1 - 170;
-      quad([[hole.x0, hole.y0, basin], [hole.x1, hole.y0, basin], [hole.x1, hole.y1, basin], [hole.x0, hole.y1, basin]], '#8b949e', '#6b7280');
-      const wall = (a, b) => quad([
-        [a[0], a[1], basin], [b[0], b[1], basin], [b[0], b[1], z1], [a[0], a[1], z1]
-      ], '#d5dbe1', '#8e98a3');
-      wall([hole.x0, hole.y0], [hole.x1, hole.y0]);
-      wall([hole.x1, hole.y0], [hole.x1, hole.y1]);
-      wall([hole.x1, hole.y1], [hole.x0, hole.y1]);
-      wall([hole.x0, hole.y1], [hole.x0, hole.y0]);
+      const steel = '#e4eaef', steelEdge = '#7c8792', floor = '#6e787f';
+      const lip = 18, belly = Math.min(78, (hole.x1 - hole.x0) * 0.18, (hole.y1 - hole.y0) * 0.18);
+      const rx0 = hole.x0 + lip, rx1 = hole.x1 - lip, ry0 = hole.y0 + lip, ry1 = hole.y1 - lip;
+      const bx0 = hole.x0 + belly, bx1 = hole.x1 - belly, by0 = hole.y0 + belly, by1 = hole.y1 - belly;
+      const rimZ = z1 - 8, basin = z1 - 168;
+      const band = (ax0, ax1, ay0, ay1, ix0, ix1, iy0, iy1, z, fill) => {
+        quad([[ax0, ay0, z], [ax1, ay0, z], [ix1, iy0, z], [ix0, iy0, z]], fill, steelEdge);
+        quad([[ax1, ay0, z], [ax1, ay1, z], [ix1, iy1, z], [ix1, iy0, z]], fill, steelEdge);
+        quad([[ax1, ay1, z], [ax0, ay1, z], [ix0, iy1, z], [ix1, iy1, z]], fill, steelEdge);
+        quad([[ax0, ay1, z], [ax0, ay0, z], [ix0, iy0, z], [ix0, iy1, z]], fill, steelEdge);
+      };
+      const slope = (topA, topB, botA, botB, zTop, zBot) => quad([
+        [...topA, zTop], [...topB, zTop], [...botB, zBot], [...botA, zBot]
+      ], steel, steelEdge);
+      band(hole.x0, hole.x1, hole.y0, hole.y1, rx0, rx1, ry0, ry1, rimZ, steel);
+      slope([rx0, ry0], [rx1, ry0], [bx0, by0], [bx1, by0], rimZ, basin);
+      slope([rx1, ry0], [rx1, ry1], [bx1, by0], [bx1, by1], rimZ, basin);
+      slope([rx1, ry1], [rx0, ry1], [bx1, by1], [bx0, by1], rimZ, basin);
+      slope([rx0, ry1], [rx0, ry0], [bx0, by1], [bx0, by0], rimZ, basin);
+      quad([[bx0, by0, basin], [bx1, by0, basin], [bx1, by1, basin], [bx0, by1, basin]], floor, steelEdge);
+      const drain = 22;
+      const dx = (bx0 + bx1) / 2, dy = (by0 + by1) / 2;
+      box(dx - drain, dx + drain, dy - drain, dy + drain, basin - 10, basin + 1, '#3d454c', '#2a3036');
       const faucet = hw.faucet_model && hw.faucet_model !== 'None';
       if (faucet) {
-        const extra = Number(hw.faucet_front_extra_mm) > 0 ? Number(hw.faucet_front_extra_mm) : 50;
+        const chrome = '#fbfcfd', chromeEdge = '#6f7882';
         const fx = item.x + item.width / 2 + (Number(hw.faucet_center_x_mm) || 0);
-        const fy = origin + (Number(hw.sink_front_offset_mm) > 0 ? Number(hw.sink_front_offset_mm) : 80) + hole.bowlD + extra;
-        box(fx - 16, fx + 16, fy - 16, fy + 16, z1, z1 + 210, '#f4f7fa', '#9aa3ad');
-        box(fx - 11, fx + 11, Math.min(fy, hole.y1) - 90, fy, z1 + 176, z1 + 198, '#f4f7fa', '#9aa3ad');
+        const deck0 = Math.min(hole.y1 + 4, yBack - 52);
+        const deck1 = Math.min(yBack - 4, deck0 + 46);
+        const mouth = (hole.y0 + hole.y1) / 2;
+        box(fx - 42, fx + 42, deck0, deck1, z1, z1 + 10, chrome, chromeEdge);
+        box(fx - 16, fx + 16, deck0 + 8, deck1 - 8, z1 + 10, z1 + 188, chrome, chromeEdge);
+        box(fx + 14, fx + 78, deck0 + 12, deck0 + 26, z1 + 96, z1 + 114, chrome, chromeEdge);
+        box(fx - 16, fx + 16, mouth + 20, deck1, z1 + 164, z1 + 196, chrome, chromeEdge);
+        box(fx - 14, fx + 14, mouth - 8, mouth + 28, z1 + 118, z1 + 172, chrome, chromeEdge);
+        box(fx - 12, fx + 12, mouth - 16, mouth + 8, z1 + 64, z1 + 124, chrome, chromeEdge);
       }
     }
     drawnCountertops.add(item.id);

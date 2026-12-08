@@ -60,7 +60,8 @@
     },
     "preview_checkbox": {"beside": "생성", "label": "미리보기", "default": false, "shows": "temporary slab from thickness and F B L R; hidden when unchecked"},
     "generate": "keeps that slab after the button; cancel removes it",
-    "sink_preview": "sink bowl and faucet show on the preview and the generated slab",
+    "sink_preview": "sloped sink bowl and deck faucet on the preview and the generated slab",
+    "scroll": "preview stays fixed; the panels below scroll",
     "cabinet_list": {
       "when": "one or more selected cabinets",
       "order": "left to right by x",
