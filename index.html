@@ -4193,6 +4193,13 @@ function parseShape(data) {
 </script>
 <script>
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    if (event.data?.type === "VRZ_FORCE_RELOAD" && !reloading) {
+      reloading = true;
+      location.reload();
+    }
+  });
+  navigator.serviceWorker.register("./sw.js?v=5").then((reg) => reg.update()).catch(() => {});
 }
 </script>
