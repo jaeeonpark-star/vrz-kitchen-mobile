@@ -965,6 +965,13 @@ select[data-inline-picker][hidden]{display:none!important}
 #storage-card .knife-offset-row{display:flex;align-items:center;gap:4px}
 #storage-card .knife-offset-row input{width:calc(4ch + 10px)}
 #storage-card .knife-note{margin:0;font-size:11px;font-weight:400;line-height:1.35;color:#667085}
+#storage-card > details > .detail-options{
+  margin:2px 0 6px;padding:8px;border:1px solid #ED9874;border-radius:10px;
+  background:#fff;box-sizing:border-box;
+}
+#storage-card > details > .detail-options .detail-options{
+  margin:0;padding:0;border:0;border-radius:0;background:transparent;
+}
 #storage-card :is([data-key=door],[data-key=shelf]) .quick-options select:last-child{width:var(--card-state-w)}
 #storage-card :is(.channel-notch,.hinge-params){grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px}
 #storage-card :is(.channel-notch,.hinge-params) label,#storage-card .hinge-positions label{
@@ -4645,7 +4652,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=19", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=20", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
