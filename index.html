@@ -3836,10 +3836,14 @@ function buildRotationBuffers(faces,meshes,worldPoints){
   }
   for(const face of faces){
     const points=face.vertices.map(point=>worldPoints.get(point));
-    const triangles=[], edges=[];
-    for(let i=1;i<points.length-1;i++)triangles.push(0,i,i+1);
+    if (!face.edgesOnly) {
+      const triangles=[];
+      for(let i=1;i<points.length-1;i++)triangles.push(0,i,i+1);
+      addBatch(fills,face.color,points,triangles);
+    }
+    if (face.outline === false) continue;
+    const edges=[];
     for(let i=0;i<points.length;i++)edges.push(i,(i+1)%points.length);
-    addBatch(fills,face.color,points,triangles);
     addBatch(outlines,face.outline || '#59616a',points,edges);
   }
   for(const mesh of meshes){
@@ -4056,7 +4060,7 @@ function render3d(rotating) {
     const z1 = common.counter_height;
     const z0 = z1 - Math.max(Number(spec.thickness) || common.top_thickness || 12, 1);
     const corner = (lx, ly, z) => project([...wallWorldPoint(frame, lx, ly), z]);
-    const pushFace = (vertices, fill, edge) => faces.push({vertices, color: fill, outline: edge, alpha});
+    const pushFace = (vertices, fill, edge, edgesOnly = false) => faces.push({vertices, color: fill, outline: edge, alpha, edgesOnly});
     const quad = (ring, fill, edge) => pushFace(ring.map(([lx, ly, z]) => corner(lx, ly, z)), fill, edge);
     const box = (xa, xb, ya, yb, za, zb, fill, edge) => {
       if (xb - xa < 1 || yb - ya < 1 || zb - za < 0.4) return;
@@ -4097,12 +4101,14 @@ function render3d(rotating) {
     else {
       const topBand = (xa, xb, ya, yb) => {
         if (xb - xa < 1 || yb - ya < 1) return;
-        quad([[xa, ya, z1], [xb, ya, z1], [xb, yb, z1], [xa, yb, z1]], color, outline);
+        quad([[xa, ya, z1], [xb, ya, z1], [xb, yb, z1], [xa, yb, z1]], color, false);
       };
       topBand(x0, x1, yFront, hole.y0);
       topBand(x0, x1, hole.y1, yBack);
       topBand(x0, hole.x0, hole.y0, hole.y1);
       topBand(hole.x1, x1, hole.y0, hole.y1);
+      const rim = [[hole.x0, hole.y0, z1], [hole.x1, hole.y0, z1], [hole.x1, hole.y1, z1], [hole.x0, hole.y1, z1]];
+      pushFace(rim.map(([lx, ly, z]) => corner(lx, ly, z)), color, outline, true);
     }
     if (hole) {
       const addHardwareMesh = (meshes, ox, oy, oz, aboveSlab = false) => {
@@ -4156,6 +4162,7 @@ function render3d(rotating) {
   }
   function paintFaces(list) {
     for (const face of list) {
+      if (face.edgesOnly) continue;
       const triangles=[];
       for(let i=1;i<face.vertices.length-1;i++)triangles.push(0,i,i+1);
       drawVertices(face.vertices,triangles,gl.TRIANGLES,face.color,true,true,face.alpha ?? 1);
@@ -4193,6 +4200,7 @@ function render3d(rotating) {
     if (!strokes.has(key) || color==='#d32632' || (color==='#c05b32' && strokes.get(key).color!=='#d32632')) strokes.set(key,{a,b,color});
   }
   for (const face of faces) {
+    if (face.outline === false) continue;
     face.vertices.forEach((point,i)=>addEdge(point,face.vertices[(i+1)%face.vertices.length],face.outline || '#59616a'));
   }
   for (const mesh of rendered) {
@@ -4564,7 +4572,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=16", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=17", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
