@@ -2742,7 +2742,14 @@ function fillCountertopHardware(host, hardware) {
     const picks = document.createElement('div');
     picks.className = 'scene-dim';
     picks.append(
-      countertopSelect('sink_model', hardware.sink_model || 'Campoforte 730', [['None','None'],['Campoforte 730','Campoforte 730']], 'Sink'),
+      countertopSelect('sink_model', hardware.sink_model || 'Campoforte 730', [
+        ['None','None'],
+        ['Campoforte 630','Campoforte 630'],
+        ['Campoforte 730','Campoforte 730'],
+        ['Campoforte 830','Campoforte 830'],
+        ['Campoforte 860','Campoforte 860'],
+        ['Campoforte 960','Campoforte 960']
+      ], 'Sink'),
       countertopSelect('faucet_model', hardware.faucet_model || 'Basic Faucet (Ø35)', [['None','None'],['Basic Faucet (Ø35)','Basic Faucet (Ø35)']], 'Faucet')
     );
     host.append(
@@ -4211,6 +4218,6 @@ if ("serviceWorker" in navigator) {
       location.reload();
     }
   });
-  navigator.serviceWorker.register("./sw.js?v=6").then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.register("./sw.js?v=7").then((reg) => reg.update()).catch(() => {});
 }
 </script>

@@ -73,7 +73,7 @@
       "badge": "선택 N개"
     },
     "hardware_choices": {
-      "sink_model": ["None", "Campoforte 730"],
+      "sink_model": ["None", "Campoforte 630", "Campoforte 730", "Campoforte 830", "Campoforte 860", "Campoforte 960"],
       "faucet_model": ["None", "Basic Faucet (Ø35)"],
       "induction_model": ["None", "2 Burner", "3 Burner", "2 gas cooktops", "3 gas cooktops"],
       "induction_variant": ["Black", "White"],
