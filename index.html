@@ -953,6 +953,18 @@ select[data-inline-picker][hidden]{display:none!important}
 #storage-card .detail-options input::-webkit-inner-spin-button{appearance:none}
 #storage-card .detail-options input[readonly]{background:#f0f2f5}
 #storage-card [data-key=channel] .quick-options select{width:84px}
+#storage-card [data-key=knife] .knife-combined{
+  width:84px;height:var(--card-field-h);min-height:var(--card-field-h);
+  padding:0 4px;text-align:left;font-size:12px;font-weight:600;cursor:pointer;
+  border:1px solid #98a3b3;border-radius:4px;background:#fff;color:#172334;
+}
+#storage-card [data-key=knife] .knife-combined::placeholder{color:#94a3b8;font-weight:500}
+#storage-card .knife-offset{gap:4px}
+#storage-card .knife-offset-shell{display:flex;align-items:center;justify-content:flex-start;gap:8px}
+#storage-card .knife-offset-title,#storage-card .knife-offset-row{font-size:11px;font-weight:700;color:#3a4049}
+#storage-card .knife-offset-row{display:flex;align-items:center;gap:4px}
+#storage-card .knife-offset-row input{width:calc(4ch + 10px)}
+#storage-card .knife-note{margin:0;font-size:11px;font-weight:400;line-height:1.35;color:#667085}
 #storage-card :is([data-key=door],[data-key=shelf]) .quick-options select:last-child{width:var(--card-state-w)}
 #storage-card :is(.channel-notch,.hinge-params){grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px}
 #storage-card :is(.channel-notch,.hinge-params) label,#storage-card .hinge-positions label{
@@ -2644,16 +2656,55 @@ function renderStorageCard(item) {
         detail:shelfOn ? shelfDetails() : null
       };
     },
-    // PC 카드06 Knife Holder: 사용 체크 + M.OFF(도어 만남선에서 안쪽) · B.OFF(도어 하단에서 위)
+    // PC 카드06: 행에는 L50 / B150 요약만. M.OFF·B.OFF는 펼친 OFFSET.
     knife:() => {
       const useKnife = data.knife_holder_use === undefined ? true : isOn(data.knife_holder_use);
-      const mOff = control('M.OFF (mm)', data.knife_offset_left ?? 50, null, value => { data.knife_offset_left = value; });
-      const bOff = control('B.OFF (mm)', data.knife_offset_bottom ?? 150, null, value => { data.knife_offset_bottom = value; });
+      const left = data.knife_offset_left ?? 50;
+      const bottom = data.knife_offset_bottom ?? 150;
+      const combined = document.createElement('input');
+      combined.type = 'text';
+      combined.readOnly = true;
+      combined.className = 'knife-combined';
+      combined.setAttribute('aria-label', 'Knife Holder L / B');
+      combined.title = '클릭하면 오프셋 입력이 열립니다.';
+      if (useKnife) combined.value = `L${left} / B${bottom}`;
+      else { combined.value = ''; combined.placeholder = 'L / B'; }
+      combined.addEventListener('click', () => {
+        if (!useKnife) return;
+        const panel = combined.closest('details');
+        if (panel) panel.open = true;
+      });
+      const mOff = control('M.OFF (mm)', left, null, value => { data.knife_offset_left = value; });
+      const bOff = control('B.OFF (mm)', bottom, null, value => { data.knife_offset_bottom = value; });
+      mOff.title = '도어 만남선(정면 우측)에서 안쪽 mm';
+      bOff.title = '도어 판 하단에서 위로 mm';
       mOff.disabled = bOff.disabled = !useKnife;
+      const detail = document.createElement('div');
+      detail.className = 'detail-options knife-offset';
+      const shell = document.createElement('div');
+      shell.className = 'knife-offset-shell';
+      const title = document.createElement('span');
+      title.className = 'knife-offset-title';
+      title.textContent = 'OFFSET';
+      title.title = 'Knife holder meet/bottom offsets (M.OFF · B.OFF)';
+      const row = document.createElement('div');
+      row.className = 'knife-offset-row';
+      const mLabel = document.createElement('span');
+      mLabel.textContent = 'M.OFF';
+      mLabel.title = '도어 만남선(정면 우측)에서 안쪽 mm — 기본 50';
+      const bLabel = document.createElement('span');
+      bLabel.textContent = 'B.OFF';
+      bLabel.title = '도어 판 하단에서 위로 mm — 기본 150';
+      row.append(mLabel, mOff, bLabel, bOff);
+      const note = document.createElement('p');
+      note.className = 'knife-note';
+      note.textContent = 'M.OFF = 인접 도어와 맞닿는 변(만남선)에서 안쪽. 경첩 쪽 여백이 아님. SKP 220×230mm.';
+      shell.append(title, row);
+      detail.append(shell, note);
       return {
         toggle:boolean('Knife Holder',useKnife,on => { data.knife_holder_use = on; }),
-        quick:[mOff,bOff],
-        detail:null
+        quick:[combined],
+        detail
       };
     },
   };
@@ -4594,7 +4645,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=18", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=19", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
