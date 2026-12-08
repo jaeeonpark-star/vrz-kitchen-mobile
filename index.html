@@ -3339,6 +3339,7 @@ function renderAccessories() {
       }
       if (existing) existing.options = options;
       else accessoryJobs.push({kind:definition.kind,module_ids:ids,options});
+      if (definition.kind === 'countertop') countertopPreview = false;
       renderAccessories();
       render3d();
       byId('accessory-status').textContent=definition.title+' 생성을 예약했습니다. SketchUp에서 프로젝트를 열면 만들어집니다.';
@@ -4566,7 +4567,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=13", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=14", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
