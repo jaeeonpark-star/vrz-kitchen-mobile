@@ -960,10 +960,14 @@ select[data-inline-picker][hidden]{display:none!important}
 }
 #storage-card [data-key=knife] .knife-combined::placeholder{color:#94a3b8;font-weight:500}
 #storage-card .knife-offset{gap:4px}
-#storage-card .knife-offset-shell{display:flex;align-items:center;justify-content:flex-start;gap:8px}
+/* PC 카드06: Channel Notch 동형 — 왼쪽 OFFSET, 오른쪽 M.OFF / B.OFF */
+#storage-card .knife-offset-shell{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;
+}
 #storage-card .knife-offset-title,#storage-card .knife-offset-row{font-size:11px;font-weight:700;color:#3a4049}
-#storage-card .knife-offset-row{display:flex;align-items:center;gap:4px}
-#storage-card .knife-offset-row input{width:calc(4ch + 10px)}
+#storage-card .knife-offset-title{justify-self:start}
+#storage-card .knife-offset-row{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+#storage-card .knife-offset-row input{width:calc(4ch + 10px);flex:none}
 #storage-card .knife-note{margin:0;font-size:11px;font-weight:400;line-height:1.35;color:#667085}
 #storage-card > details > .detail-options{
   margin:2px 0 6px;padding:8px;border:1px solid #ED9874;border-radius:10px;
@@ -4651,7 +4655,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=21", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=22", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
