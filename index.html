@@ -2467,7 +2467,6 @@ function renderStorageCard(item) {
     function row(fields, header = false) {
       const line = document.createElement('div');
       line.className = 'door-detail-row';
-      line.classList.toggle('no-swing-side',doorCount === 2 && !isSink);
       line.classList.toggle('door-detail-head',header);
       for (const field of fields) {
         if (typeof field === 'string') {
@@ -2480,8 +2479,8 @@ function renderStorageCard(item) {
       }
       values.append(line);
     }
-    // 싱크대장(PC 카드06 도어 상세)은 도어 수와 관계없이 L/R 열을 보여준다
-    row(['','DW−','H−','DH',...(doorCount !== 2 || isSink ? ['L/R'] : []),'C/O'],true);
+    // PC 카드05·06 도어 상세는 도어 수와 관계없이 L/R 열을 보여준다
+    row(['','DW−','H−','DH','L/R','C/O'],true);
     for (let i=0; i<doorCount; i++) {
       const door = doorAt(i);
       const label = 'D'+(i+1);
@@ -2493,7 +2492,7 @@ function renderStorageCard(item) {
           door.panel_height = Math.max(standard,value)+data.body_height-bodyHeight(item);
           door.panel_height = storageDoorHeight(item,door)+data.body_height-bodyHeight(item);
         }),
-        ...(doorCount !== 2 || isSink ? [side(i)] : []),swing(i)
+        side(i),swing(i)
       ]);
     }
     if (doorCount === 3) {
@@ -4652,7 +4651,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=20", { updateViaCache: "none" }).then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=21", { updateViaCache: "none" }).then((reg) => {
     reg.update();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") reg.update();
