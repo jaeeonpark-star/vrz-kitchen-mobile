@@ -246,9 +246,13 @@ main:not(:has(#wall-controls:not([hidden]))) #wall-markers[data-cabinets-present
 #accessory-tools .scene-ind-h{justify-self:center;font-size:12px;font-weight:700;color:#3a4049;line-height:1.1;white-space:nowrap}
 #accessory-tools .scene-ind-cell{display:flex;justify-content:center;min-width:0}
 #accessory-tools .scene-ind :is(.scene-ind-h,.scene-ind-cell)[hidden]{display:none}
-#accessory-tools .scene-ind .common-picker{flex:none;width:max-content;max-width:100%}
+#accessory-tools .scene-ind .common-picker{flex:none;width:max-content;max-width:none}
 #accessory-tools .scene-ind .common-picker>button{
-  width:auto;max-width:16ch;height:26px;min-height:26px;padding:0 16px 0 6px;text-align:right;
+  position:relative;display:block;width:auto;max-width:none;height:26px;min-height:26px;
+  padding:0 16px 0 6px;text-align:right;white-space:nowrap;overflow:visible;
+}
+#accessory-tools .scene-ind .common-picker>button::after{
+  position:absolute;right:4px;top:50%;margin-top:-3px;flex:none;
 }
 #accessory-tools .scene-ind .common-picker-list{top:calc(100% + 2px);left:auto;right:0;z-index:30;min-width:100%;width:max-content}
 #accessory-tools .scene-ind input[type=number]{width:calc(4ch + 10px);height:26px;min-height:26px}
