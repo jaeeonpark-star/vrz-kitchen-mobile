@@ -234,9 +234,39 @@ main:not(:has(#wall-controls:not([hidden]))) #wall-markers[data-cabinets-present
 #accessory-tools .scene-ext span{font-size:12px;font-weight:700;color:#3a4049;text-align:center}
 #accessory-tools .scene-ext .scene-ext-name{text-align:left}
 #accessory-tools .scene-ext input{width:100%;height:28px;min-height:28px;text-align:center}
-#accessory-tools .scene-cab-hw{display:grid;gap:4px;margin-top:6px}
+#accessory-tools .scene-cab-hw{display:grid;gap:2px;margin-top:4px;container-type:inline-size;container-name:cabhw}
 #accessory-tools .scene-cab-hw .scene-dim{width:100%}
 #accessory-tools .scene-cab-hw .common-picker{flex:1 1 0;width:auto;min-width:0}
+#accessory-tools .scene-ind{
+  display:grid;width:100%;min-width:0;align-items:center;box-sizing:border-box;
+  grid-template-columns:max-content max-content calc(4ch + 10px) calc(4ch + 10px);
+  justify-content:space-between;column-gap:8px;row-gap:2px;
+}
+#accessory-tools .scene-ind.is-gas{grid-template-columns:max-content calc(4ch + 10px) calc(4ch + 10px)}
+#accessory-tools .scene-ind-h{justify-self:center;font-size:12px;font-weight:700;color:#3a4049;line-height:1.1;white-space:nowrap}
+#accessory-tools .scene-ind-cell{display:flex;justify-content:center;min-width:0}
+#accessory-tools .scene-ind :is(.scene-ind-h,.scene-ind-cell)[hidden]{display:none}
+#accessory-tools .scene-ind .common-picker{flex:none;width:max-content;max-width:100%}
+#accessory-tools .scene-ind .common-picker>button{
+  width:auto;max-width:16ch;height:26px;min-height:26px;padding:0 16px 0 6px;text-align:right;
+}
+#accessory-tools .scene-ind .common-picker-list{top:calc(100% + 2px);left:auto;right:0;z-index:30;min-width:100%;width:max-content}
+#accessory-tools .scene-ind input[type=number]{width:calc(4ch + 10px);height:26px;min-height:26px}
+#accessory-tools .common-picker.is-locked>button{padding-right:6px;cursor:default}
+#accessory-tools .common-picker.is-locked>button::after{content:none}
+@container cabhw (max-width:290px){
+  #accessory-tools .scene-ind,#accessory-tools .scene-ind.is-gas{
+    grid-template-columns:max-content max-content;justify-content:start;column-gap:16px;
+  }
+  #accessory-tools .scene-ind .scene-ind-h:nth-child(1){grid-column:1;grid-row:1}
+  #accessory-tools .scene-ind .scene-ind-h.scene-ind-color{grid-column:2;grid-row:1}
+  #accessory-tools .scene-ind .scene-ind-h:nth-child(3){grid-column:1;grid-row:3}
+  #accessory-tools .scene-ind .scene-ind-h:nth-child(4){grid-column:2;grid-row:3}
+  #accessory-tools .scene-ind .scene-ind-cell:nth-child(5){grid-column:1;grid-row:2}
+  #accessory-tools .scene-ind .scene-ind-cell.scene-ind-color{grid-column:2;grid-row:2}
+  #accessory-tools .scene-ind .scene-ind-cell:nth-child(7){grid-column:1;grid-row:4}
+  #accessory-tools .scene-ind .scene-ind-cell:nth-child(8){grid-column:2;grid-row:4}
+}
 #accessory-tools .scene-coord-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
 #accessory-tools .scene-coord-name{flex:none;font-size:13px;font-weight:700;color:#3a4049;text-transform:none}
 #accessory-tools .scene-coord-fields{display:inline-flex;align-items:center;gap:4px;margin-left:auto;min-width:0}
@@ -1549,40 +1579,49 @@ function installInlinePicker(select){
     trigger.setAttribute('aria-expanded','false');
     if(openPicker?.wrapper===wrapper)openPicker=null;
   }
+  function fillChoices(){
+    const signature=[...select.options].map(option=>[option.value,option.textContent,option.disabled].join('\t')).join('\n');
+    if(list.dataset.signature===signature)return;
+    list.dataset.signature=signature;
+    list.replaceChildren();
+    for(const option of select.options){
+      const choice=document.createElement('button');
+      choice.type='button';
+      choice.textContent=option.textContent;
+      choice.dataset.value=option.value;
+      choice.disabled=option.disabled;
+      choice.onclick=()=>{
+        close();
+        trigger.focus({preventScroll:true});
+        if(select.value===option.value)return;
+        select.value=option.value;
+        sync();
+        select.dispatchEvent(new Event('input',{bubbles:true}));
+        const card = select.closest('#storage-card');
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+        if (card && !trigger.isConnected) {
+          const label = trigger.getAttribute('aria-label');
+          const replacement = [...card.querySelectorAll('.common-picker>button')]
+            .find(button => button.getAttribute('aria-label') === label);
+          replacement?.focus({preventScroll:true});
+        }
+      };
+      list.append(choice);
+    }
+  }
   function sync(){
+    fillChoices();
+    const single=select.options.length<2;
+    wrapper.classList.toggle('is-locked',single);
     const text=select.selectedOptions[0]?.textContent ?? '';
     trigger.textContent=text;
     trigger.setAttribute('aria-label',[label,text].filter(Boolean).join(' '));
     trigger.disabled=select.disabled;
-    if(trigger.disabled)close();
+    if(trigger.disabled||single)close();
     for(const choice of list.children)choice.setAttribute('aria-pressed',String(choice.dataset.value===select.value));
   }
-  for(const option of select.options){
-    const choice=document.createElement('button');
-    choice.type='button';
-    choice.textContent=option.textContent;
-    choice.dataset.value=option.value;
-    choice.disabled=option.disabled;
-    choice.onclick=()=>{
-      close();
-      trigger.focus({preventScroll:true});
-      if(select.value===option.value)return;
-      select.value=option.value;
-      sync();
-      select.dispatchEvent(new Event('input',{bubbles:true}));
-      const card = select.closest('#storage-card');
-      select.dispatchEvent(new Event('change',{bubbles:true}));
-      if (card && !trigger.isConnected) {
-        const label = trigger.getAttribute('aria-label');
-        const replacement = [...card.querySelectorAll('.common-picker>button')]
-          .find(button => button.getAttribute('aria-label') === label);
-        replacement?.focus({preventScroll:true});
-      }
-    };
-    list.append(choice);
-  }
   trigger.onclick=()=>{
-    if(!list.hidden){close();return;}
+    if(select.disabled||select.options.length<2||!list.hidden){close();return;}
     openPicker?.close();
     openPicker={wrapper,close};
     list.hidden=false;
@@ -2732,6 +2771,17 @@ function countertopCoordRow(name, xKey, xValue, yKey, yValue, yTitle) {
   row.append(label, fields);
   return row;
 }
+function inductionColorChoices(model) {
+  if (/gas/.test(model)) return [];
+  if (model === '2 Burner') return [['black','Black']];
+  return [['black','Black'],['white','White']];
+}
+function wrapIndCoord(input) {
+  const cell = document.createElement('span');
+  cell.className = 'scene-ind-cell';
+  cell.append(input);
+  return cell;
+}
 function fillCountertopHardware(host, hardware) {
   host.replaceChildren();
   if (!hardware?.kind) return;
@@ -2761,18 +2811,45 @@ function fillCountertopHardware(host, hardware) {
   }
   if (hardware.kind === 'induction') {
     title.textContent = 'Induction Settings';
-    const picks = document.createElement('div');
-    picks.className = 'scene-dim';
-    const burners = countertopSelect('induction_model', hardware.induction_model || '3 Burner', [
+    const model = hardware.induction_model || '3 Burner';
+    const colorChoices = inductionColorChoices(model);
+    const variant = colorChoices.some(([value]) => value === hardware.induction_variant) ? hardware.induction_variant : 'black';
+    const burners = countertopSelect('induction_model', model, [
       ['None','None'],['2 Burner','2 Burner'],['3 Burner','3 Burner'],['2 gas cooktops','2 gas cooktops'],['3 gas cooktops','3 gas cooktops']
     ], 'Burners');
-    const color = countertopSelect('induction_variant', hardware.induction_variant || 'black', [['black','Black'],['white','White']], 'Color');
-    const colorName = document.createElement('span');
-    colorName.textContent = 'Color';
-    picks.append(burners, colorName, color);
-    const syncColor = () => { colorName.hidden = color.hidden = /gas/.test(burners.value); };
+    const color = countertopSelect('induction_variant', colorChoices.length ? variant : 'black', colorChoices.length ? colorChoices : [['black','Black']], 'Color');
+    const matrix = document.createElement('div');
+    matrix.className = 'scene-ind';
+    const colorHead = document.createElement('span');
+    colorHead.className = 'scene-ind-h scene-ind-color';
+    colorHead.textContent = 'Color';
+    const colorCell = document.createElement('span');
+    colorCell.className = 'scene-ind-cell scene-ind-color';
+    colorCell.append(color);
+    const headers = ['Burners','X','Y'].map(text => {
+      const span = document.createElement('span');
+      span.className = 'scene-ind-h';
+      span.textContent = text;
+      return span;
+    });
+    const burnerCell = document.createElement('span');
+    burnerCell.className = 'scene-ind-cell';
+    burnerCell.append(burners);
+    matrix.append(headers[0], colorHead, headers[1], headers[2], burnerCell, colorCell,
+      wrapIndCoord(countertopNumber('induction_center_x_mm', hardware.induction_center_x_mm)),
+      wrapIndCoord(countertopNumber('induction_front_offset_mm', hardware.induction_front_offset_mm ?? 70)));
+    const syncColor = () => {
+      const choices = inductionColorChoices(burners.value);
+      const previous = color.value;
+      color.replaceChildren(...(choices.length ? choices : [['black','Black']]).map(([value,text]) => new Option(text, value)));
+      color.value = choices.some(([value]) => value === previous) ? previous : 'black';
+      const gas = choices.length === 0;
+      matrix.classList.toggle('is-gas', gas);
+      colorHead.hidden = colorCell.hidden = gas;
+      syncInlinePicker(color);
+    };
     burners.addEventListener('change', syncColor);
-    host.append(title, picks, countertopCoordRow('Induction', 'induction_center_x_mm', hardware.induction_center_x_mm, 'induction_front_offset_mm', hardware.induction_front_offset_mm ?? 70, 'Y'));
+    host.append(title, matrix);
     syncColor();
     return;
   }
@@ -4212,12 +4289,26 @@ function parseShape(data) {
 <script>
 if ("serviceWorker" in navigator) {
   let reloading = false;
+  const reloadOnce = () => {
+    if (reloading) return;
+    const last = Number(sessionStorage.getItem("vrz-reloaded") || 0);
+    if (Date.now() - last < 4000) return;
+    reloading = true;
+    sessionStorage.setItem("vrz-reloaded", String(Date.now()));
+    location.reload();
+  };
   navigator.serviceWorker.addEventListener("message", (event) => {
-    if (event.data?.type === "VRZ_FORCE_RELOAD" && !reloading) {
-      reloading = true;
-      location.reload();
-    }
+    if (event.data?.type === "VRZ_FORCE_RELOAD") reloadOnce();
   });
-  navigator.serviceWorker.register("./sw.js?v=7").then((reg) => reg.update()).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", reloadOnce);
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) reloadOnce();
+  });
+  navigator.serviceWorker.register("./sw.js?v=8", { updateViaCache: "none" }).then((reg) => {
+    reg.update();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") reg.update();
+    });
+  }).catch(() => {});
 }
 </script>

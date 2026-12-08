@@ -76,7 +76,8 @@
       "sink_model": ["None", "Campoforte 630", "Campoforte 730", "Campoforte 830", "Campoforte 860", "Campoforte 960"],
       "faucet_model": ["None", "Basic Faucet (Ø35)"],
       "induction_model": ["None", "2 Burner", "3 Burner", "2 gas cooktops", "3 gas cooktops"],
-      "induction_variant": ["Black", "White"],
+      "induction_layout": "Burners Color X Y on one row; wrap to Burners Color then X Y when narrower than 290px",
+      "induction_variant": {"2 Burner": ["Black"], "3 Burner": ["Black", "White"]},
       "gas_hides_color": true,
       "flush_outlet": ["None", "Round", "Rect"]
     }
