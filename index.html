@@ -187,7 +187,11 @@ main:not(:has(#wall-controls:not([hidden]))) #wall-markers[data-cabinets-present
   box-sizing:border-box;width:100%;min-width:0;height:28px;min-height:28px;padding:0 14px 0 2px;text-align:right;
   font-family:var(--vrz-suit-ui-bold);font-size:12px;font-weight:500;font-synthesis:none;color:#111827;
 }
-#accessory-tools .scene-panel:has(.vrz-ep-grid){padding:8px 8px;overflow:hidden}
+#accessory-tools .scene-panel:has(.vrz-ep-grid){padding:8px;overflow:visible}
+#accessory-tools .scene-panel:has(.vrz-ep-grid) .vrz-ep-grid .common-picker{z-index:12}
+#accessory-tools .scene-panel:has(.vrz-ep-grid) .vrz-ep-grid .common-picker-list{
+  z-index:20;min-width:max(100%,7.5ch);width:max-content;max-width:min(160px,70vw);
+}
 #accessory-tools .scene-block{display:grid;gap:6px;margin-bottom:14px}
 #accessory-tools .scene-head{display:flex;align-items:center;gap:8px;min-height:28px;padding-bottom:2px}
 #accessory-tools .scene-head .option-label{flex:0 0 auto;font-size:15px;font-weight:700;color:#111}
