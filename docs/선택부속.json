@@ -58,7 +58,7 @@
       "thickness_mm": "common.top_thickness",
       "auto_hardware_link": {"true": "Use", "false": "Off", "default": true}
     },
-    "preview_checkbox": false,
+    "preview_checkbox": {"beside": "생성", "label": "미리보기", "default": false, "shows": "slab on the mobile preview using thickness and F B L R"},
     "cabinet_list": {
       "when": "one or more selected cabinets",
       "order": "left to right by x",
@@ -87,7 +87,6 @@
     "마감재 두께",
     "full-width 적용 button",
     "EP / 휠라 title",
-    "Countertop Preview",
     "SketchUp-live geometry"
   ]
 }

@@ -290,6 +290,13 @@ main:not(:has(#wall-controls:not([hidden]))) #wall-markers[data-cabinets-present
   flex:none;width:auto;height:26px;min-height:26px;padding:2px 10px;border-radius:5px;
   font-size:13px;font-weight:700;line-height:1;white-space:nowrap;
 }
+#accessory-tools .scene-ct-preview{
+  display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;
+  font-size:12px;font-weight:700;color:#3a4049;white-space:nowrap;
+}
+#accessory-tools .scene-ct-preview input{
+  width:15px;height:15px;min-width:15px;min-height:15px;margin:0;padding:0;accent-color:#006c62;
+}
 #accessory-tools .vrz-accessory-dim-row input{width:100%;min-width:0;padding-inline:4px;text-align:center;font-size:.83rem}
 #accessory-tools .vrz-accessory-dim-row{display:flex;gap:8px;flex-wrap:wrap}
 #accessory-tools .vrz-accessory-dim-row label{display:grid;grid-template-columns:auto minmax(45px,1fr);gap:5px;flex:1 1 auto;font-size:.76rem;font-weight:650}
@@ -1539,6 +1546,7 @@ byId('preview-door-toggle').onclick = () => {
 };
 const accessoryTargets = new Set();
 let accessoryMode = false;
+let countertopPreview = false;
 let selected = null, defaultShape = null, defaultSinkShape = null, common = null, viewMode = 'plan';
 const commonKeys = ['counter_height','top_thickness','kick_height','thickness','door_thickness',
   'back_panel_t','rear_setback','support_width','mokchanel_type','mok_l_width','mok_l_height',
@@ -3157,6 +3165,24 @@ function renderAccessories() {
         if (!apply.disabled) fields.requestSubmit();
       });
       title.after(apply);
+      if (definition.kind === 'countertop') {
+        const preview = document.createElement('label');
+        preview.className = 'scene-ct-preview';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = countertopPreview;
+        box.setAttribute('aria-label', '미리보기');
+        const text = document.createElement('span');
+        text.textContent = '미리보기';
+        preview.append(box, text);
+        box.addEventListener('change', () => {
+          countertopPreview = box.checked;
+          render3d();
+        });
+        apply.after(preview);
+        fields.addEventListener('input', () => { if (countertopPreview) render3d(); });
+        fields.addEventListener('change', () => { if (countertopPreview) render3d(); });
+      }
     }
     if (existing) {
       const remove = document.createElement('button');
@@ -3912,6 +3938,32 @@ function render3d(rotating) {
   }
   const rendered=sceneMeshes.map(mesh=>({...mesh,vertices:mesh.vertices.map(project)}));
   cabinetHitMeshes=rendered;
+  if (countertopPreview) {
+    const thicknessField = document.querySelector('#accessory-tools [data-kind=countertop] [aria-label="Thickness"]');
+    const thickness = Number(thicknessField?.value) || common.top_thickness || 12;
+    for (const cab of document.querySelectorAll('#accessory-tools [data-kind=countertop] .scene-cab')) {
+      const item = modules.find(entry => entry.id === cab.dataset.id);
+      if (!item) continue;
+      const number = key => Number(cab.querySelector(`[data-key="${key}"]`)?.value || 0);
+      const frame = cabinetWallFrame(item);
+      const backY = cabinetDepthOrigin(item);
+      const frontY = backY + item.depth + number('front_mm');
+      const rearY = frontY - Math.max(number('rear_mm'), 1);
+      const x0 = item.x - number('left_mm');
+      const x1 = item.x + item.width + number('right_mm');
+      const z1 = common.counter_height;
+      const z0 = z1 - Math.max(thickness, 1);
+      const corner = (lx, ly, z) => project([...wallWorldPoint(frame, lx, ly), z]);
+      const ring = [[x0, rearY], [x1, rearY], [x1, frontY], [x0, frontY]];
+      const low = ring.map(([lx, ly]) => corner(lx, ly, z0));
+      const high = ring.map(([lx, ly]) => corner(lx, ly, z1));
+      if (!top) for (let i = 0; i < 4; i++) {
+        const next = (i + 1) % 4;
+        faces.push({vertices:[low[i], low[next], high[next], high[i]], color:'#eee3b8', outline:'#b7a56d'});
+      }
+      faces.push({vertices:high, color:'#eee3b8', outline:'#b7a56d'});
+    }
+  }
   gl.enable(gl.POLYGON_OFFSET_FILL);
   faces.forEach(face => {
     const triangles=[];
